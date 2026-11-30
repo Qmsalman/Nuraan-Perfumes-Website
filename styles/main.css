@@ -8719,3 +8719,306 @@ img {
   .wardrobe-modal-headline { font-size: 1.6rem; }
   .wardrobe-tier-btn { grid-template-columns: 62px 1fr auto; gap: 10px; padding: 11px 10px; }
 }
+
+/* ==============================================================================
+   15. LUXURY ATELIER MOBILE DRAWER NAVIGATION & HAMBURGER TRIGGER
+   Clean Latin Luxury • Warm Ivory (#FAF6EE) & Antique Brass (#C5A059)
+   ============================================================================== */
+.mobile-header-actions {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mobile-menu-toggle {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(197, 160, 89, 0.08);
+    border: 1px solid rgba(197, 160, 89, 0.38);
+    border-radius: 8px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mobile-menu-toggle:active {
+    background: rgba(197, 160, 89, 0.18);
+    transform: scale(0.96);
+  }
+
+  .mobile-menu-toggle .hamburger-bar {
+    display: block;
+    width: 19px;
+    height: 2px;
+    background: #8C6A2E;
+    border-radius: 2px;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    margin: 2.2px auto;
+  }
+
+  .mobile-menu-toggle.is-active .bar-1 {
+    transform: translateY(6.4px) rotate(45deg);
+  }
+  .mobile-menu-toggle.is-active .bar-2 {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  .mobile-menu-toggle.is-active .bar-3 {
+    transform: translateY(-6.4px) rotate(-45deg);
+  }
+}
+
+/* Drawer Overlay (Frosted Backdrop) */
+.mobile-nav-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 15, 18, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 99998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-nav-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Drawer Container */
+.mobile-nav-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 86vw;
+  max-width: 370px;
+  height: 100%;
+  background: #FAF6EE;
+  box-shadow: -10px 0 35px rgba(0, 0, 0, 0.38);
+  z-index: 99999;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border-left: 1px solid rgba(197, 160, 89, 0.32);
+}
+
+.mobile-nav-overlay.active .mobile-nav-drawer {
+  transform: translateX(0);
+}
+
+/* Drawer Header */
+.mobile-nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 10px;
+}
+
+.mobile-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-nav-brand-title {
+  font-family: var(--font-royal, 'Cinzel', serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #163028;
+}
+
+.mobile-nav-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(197, 160, 89, 0.1);
+  border: 1px solid rgba(197, 160, 89, 0.3);
+  color: #8C6A2E;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mobile-nav-close-btn:active {
+  background: rgba(197, 160, 89, 0.25);
+  transform: scale(0.92);
+}
+
+.mobile-nav-subline {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: #8C6A2E;
+  padding: 0 20px 10px;
+  font-weight: 600;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
+.mobile-nav-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(197, 160, 89, 0.4), rgba(197, 160, 89, 0.1));
+  margin: 0 20px 14px;
+}
+
+/* Navigation List */
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px;
+  flex: 1;
+}
+
+.mobile-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(197, 160, 89, 0.22);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.mobile-nav-item:active,
+.mobile-nav-item:hover {
+  background: #FFFFFF;
+  border-color: rgba(197, 160, 89, 0.6);
+  transform: translateX(-2px);
+  box-shadow: 0 4px 14px rgba(197, 160, 89, 0.12);
+}
+
+.mobile-nav-item-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.mobile-nav-label {
+  font-family: var(--font-royal, 'Cinzel', serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #163028;
+  line-height: 1.25;
+}
+
+.mobile-nav-desc {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.74rem;
+  color: #6F695D;
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+.mobile-nav-arrow {
+  color: #C5A059;
+  font-size: 0.88rem;
+  transition: transform 0.2s ease;
+}
+
+.mobile-nav-item:hover .mobile-nav-arrow {
+  transform: translateX(3px);
+}
+
+.mobile-nav-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: #163028;
+  color: #FAF6EE;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #C5A059;
+}
+
+/* Drawer Footer */
+.mobile-nav-footer {
+  margin-top: auto;
+  padding: 16px 18px 24px;
+  background: rgba(255, 255, 255, 0.55);
+  border-top: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+.mobile-nav-concierge-title {
+  font-family: var(--font-royal, 'Cinzel', serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8C6A2E;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.mobile-nav-concierge-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.mobile-nav-cta-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.mobile-nav-cta-btn.wa-btn {
+  background: #25D366;
+  color: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(37, 211, 102, 0.25);
+}
+
+.mobile-nav-cta-btn.ig-btn {
+  background: #C13584;
+  color: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(193, 53, 132, 0.25);
+}
+
+.mobile-nav-cta-btn:active {
+  transform: scale(0.97);
+}
+
+.mobile-nav-shipping-note {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: #8C6A2E;
+  text-align: center;
+  margin-top: 12px;
+  font-weight: 600;
+}
