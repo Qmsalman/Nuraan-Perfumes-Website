@@ -4315,3 +4315,83 @@ function setupWardrobePopupAutoTrigger() {
   };
   window.addEventListener('scroll', checkScroll, { passive: true });
 }
+
+// ==============================================================================
+// 15. LUXURY ATELIER MOBILE DRAWER NAVIGATION CONTROLLER
+// ==============================================================================
+window.toggleMobileMenu = function() {
+  const overlay = document.getElementById('mobile-nav-overlay');
+  if (!overlay) return;
+
+  const isOpen = overlay.classList.contains('active');
+  if (isOpen) {
+    window.closeMobileMenu();
+  } else {
+    window.openMobileMenu();
+  }
+};
+
+window.openMobileMenu = function() {
+  const overlay = document.getElementById('mobile-nav-overlay');
+  const toggleBtn = document.getElementById('mobile-menu-toggle-btn');
+  if (!overlay) return;
+
+  overlay.classList.add('active');
+  overlay.setAttribute('aria-hidden', 'false');
+  if (toggleBtn) {
+    toggleBtn.classList.add('is-active');
+    toggleBtn.setAttribute('aria-expanded', 'true');
+  }
+  document.body.style.overflow = 'hidden';
+};
+
+window.closeMobileMenu = function() {
+  const overlay = document.getElementById('mobile-nav-overlay');
+  const toggleBtn = document.getElementById('mobile-menu-toggle-btn');
+  if (!overlay) return;
+
+  overlay.classList.remove('active');
+  overlay.setAttribute('aria-hidden', 'true');
+  if (toggleBtn) {
+    toggleBtn.classList.remove('is-active');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+  }
+  document.body.style.overflow = '';
+};
+
+window.handleMobileNavClick = function(targetSelector) {
+  window.closeMobileMenu();
+  if (!targetSelector) return;
+  setTimeout(() => {
+    const el = document.querySelector(targetSelector);
+    if (el) {
+      const header = document.querySelector('.site-header');
+      const headerOffset = header ? header.offsetHeight : 60;
+      const elementPosition = el.getBoundingClientRect().top + window.pageYOffset;
+      const offsetPosition = Math.max(0, elementPosition - headerOffset);
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+  }, 180);
+};
+
+// Global escape key & resize listeners for mobile drawer
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const overlay = document.getElementById('mobile-nav-overlay');
+    if (overlay && overlay.classList.contains('active')) {
+      window.closeMobileMenu();
+    }
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth > 768) {
+    const overlay = document.getElementById('mobile-nav-overlay');
+    if (overlay && overlay.classList.contains('active')) {
+      window.closeMobileMenu();
+    }
+  }
+}, { passive: true });
