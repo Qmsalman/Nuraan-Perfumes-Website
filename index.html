@@ -497,8 +497,98 @@
           <span class="pill-count-badge" id="header-selection-badge" style="display: none; width: 18px; height: 18px; font-size: 0.68rem; background: var(--accent-gold); color: #fff; border-radius: 50%; align-items: center; justify-content: center; margin-left: 3px;">0</span>
         </button>
       </nav>
+    <!-- Mobile Header Actions (Visible on Mobile) -->
+    <div class="mobile-header-actions">
+      <button type="button" class="mobile-menu-toggle" id="mobile-menu-toggle-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+        <span class="hamburger-bar bar-1"></span>
+        <span class="hamburger-bar bar-2"></span>
+        <span class="hamburger-bar bar-3"></span>
+      </button>
     </div>
-  </header>
+  </div>
+</header>
+
+<!-- MOBILE SLIDE-OUT LUXURY NAVIGATION DRAWER -->
+<div class="mobile-nav-overlay" id="mobile-nav-overlay" onclick="if(event.target === this) closeMobileMenu()" aria-hidden="true">
+  <aside class="mobile-nav-drawer" id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu">
+    <!-- Drawer Header -->
+    <div class="mobile-nav-header">
+      <div class="mobile-nav-brand">
+        <img src="assets/brand/favicon.svg" alt="Nuraan Emblem" width="22" height="22" style="border-radius: 4px;">
+        <span class="mobile-nav-brand-title">NURAAN PERFUMES</span>
+      </div>
+      <button type="button" class="mobile-nav-close-btn" onclick="closeMobileMenu()" aria-label="Close menu">✕</button>
+    </div>
+
+    <div class="mobile-nav-subline">100% Pure Alcohol-Free Attars • Artisanal 12ml Roll-Ons</div>
+    <div class="mobile-nav-divider"></div>
+
+    <!-- Navigation Links -->
+    <nav class="mobile-nav-links" aria-label="Mobile Sections">
+      <a href="#combos" class="mobile-nav-item" onclick="handleMobileNavClick('#combos')">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">Curated Gift Sets</span>
+          <span class="mobile-nav-desc">Handcrafted 6 × 3ml Discovery Coffrets</span>
+        </div>
+        <span class="mobile-nav-arrow">➔</span>
+      </a>
+
+      <a href="#custom-builder" class="mobile-nav-item" onclick="handleMobileNavClick('#custom-builder')">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">Build Your Attar Box</span>
+          <span class="mobile-nav-desc">Custom 6-Flacon Luxury Coffret</span>
+        </div>
+        <span class="mobile-nav-arrow">➔</span>
+      </a>
+
+      <a href="#catalog" class="mobile-nav-item" onclick="handleMobileNavClick('#catalog')">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">The 12ml Collection</span>
+          <span class="mobile-nav-desc">French, Arabic & Pure Oud Roll-Ons</span>
+        </div>
+        <span class="mobile-nav-arrow">➔</span>
+      </a>
+
+      <button type="button" class="mobile-nav-item mobile-nav-btn-item" onclick="closeMobileMenu(); openScentFinderModal();">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">✦ Find Your Scent</span>
+          <span class="mobile-nav-desc">Interactive Fragrance Profiler</span>
+        </div>
+        <span class="mobile-nav-badge">Quiz</span>
+      </button>
+
+      <button type="button" class="mobile-nav-item mobile-nav-btn-item" onclick="closeMobileMenu(); openTrackingModal();">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">Track Consignment</span>
+          <span class="mobile-nav-desc">Real-time Order & Delivery Status</span>
+        </div>
+        <span class="mobile-nav-arrow">➔</span>
+      </button>
+
+      <a href="#faq-section" class="mobile-nav-item" onclick="handleMobileNavClick('#faq-section')">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">FAQ & Purity Promise</span>
+          <span class="mobile-nav-desc">Alcohol-Free Sourcing & Longevity</span>
+        </div>
+        <span class="mobile-nav-arrow">➔</span>
+      </a>
+    </nav>
+
+    <!-- Drawer Footer & Quick Concierge -->
+    <div class="mobile-nav-footer">
+      <div class="mobile-nav-concierge-title">Direct Luxury Concierge</div>
+      <div class="mobile-nav-concierge-actions">
+        <a href="https://wa.me/918591059608" target="_blank" rel="noopener noreferrer" class="mobile-nav-cta-btn wa-btn">
+          <span>WhatsApp Order</span>
+        </a>
+        <a href="https://ig.me/m/nuraan_perfumes" onclick="closeMobileMenu(); window.triggerFloatingInstagramDM(event); return false;" class="mobile-nav-cta-btn ig-btn">
+          <span>Instagram DM</span>
+        </a>
+      </div>
+      <div class="mobile-nav-shipping-note">✦ Free Express Insured Shipping Across India ✦</div>
+    </div>
+  </aside>
+</div>
 
   <!-- 3. HERO SECTION WITH LUXURY VISUAL SHOWCASE -->
   <section class="hero-section" id="hero">
