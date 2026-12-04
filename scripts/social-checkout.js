@@ -279,9 +279,9 @@ Thank you!`;
       }
     });
 
-    // 1. 12ml bottles calculations
-    const n12 = bottles12ml.length;
-    const subtotal12ml = bottles12ml.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+    // 1. 12ml bottles calculations (sum of item quantities)
+    const n12 = bottles12ml.reduce((sum, b) => sum + (Number(b.qty) || 1), 0);
+    const subtotal12ml = bottles12ml.reduce((sum, b) => sum + ((Number(b.price) || 0) * (Number(b.qty) || 1)), 0);
     let disc12Pct = 0;
     let disc12Label = '';
 
@@ -302,8 +302,8 @@ Thank you!`;
     const disc12Amount = Math.round(subtotal12ml * disc12Pct);
     const payable12ml = subtotal12ml - disc12Amount;
 
-    // 2. Gift sets calculations (Universal pooling across all variants)
-    const nSets = giftSets.length;
+    // 2. Gift sets calculations (Universal pooling across all variants, sum of quantities)
+    const nSets = giftSets.reduce((sum, s) => sum + (Number(s.qty) || 1), 0);
     const subtotalSets = nSets * 999;
     let payableSets = 0;
     let discSetsLabel = '';
@@ -330,7 +330,7 @@ Thank you!`;
     const discSetsAmount = subtotalSets - payableSets;
 
     // 3. Other items
-    const subtotalOther = otherItems.reduce((sum, o) => sum + (Number(o.price) || 0), 0);
+    const subtotalOther = otherItems.reduce((sum, o) => sum + ((Number(o.price) || 0) * (Number(o.qty) || 1)), 0);
 
     // 4. Repeat Patron / Order ID Discount Engine
     let repeatDiscountAmount = 0;
@@ -347,12 +347,22 @@ Thank you!`;
     const totalDiscount = disc12Amount + discSetsAmount + repeatDiscountAmount;
     const finalPayable = Math.max(0, (payable12ml + payableSets + subtotalOther) - repeatDiscountAmount);
 
+    // 5. Free 1ml Tester Vials (1 per 12ml bottle + 3 per Gift Set)
+    const freeVials12ml = n12 * 1;
+    const freeVialsSets = nSets * 3;
+    const totalFreeVials = freeVials12ml + freeVialsSets;
+    const totalItemsQty = list.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+
     return {
       bottles12ml,
       giftSets,
       otherItems,
       n12,
       nSets,
+      totalItemsQty,
+      freeVials12ml,
+      freeVialsSets,
+      totalFreeVials,
       subtotal12ml,
       disc12Pct,
       disc12Label,
@@ -395,10 +405,13 @@ Thank you!`;
         (item.size && (item.size.toLowerCase().includes('set') || item.size.toLowerCase().includes('coffret') || item.size.toLowerCase().includes('box'))) ||
         (item.name && item.name.toLowerCase().includes('gift set'))
       );
+      const qty = Number(item.qty) || 1;
       const sizeTag = isSet ? '6 × 3ml Precision Coffret' : (item.size === '12ml' ? '12ml Precision Roll-on' : '3ml Discovery Option');
       const unitP = item.price || (isSet ? 999 : 499);
+      const lineTotal = unitP * qty;
       const skuTag = item.sku ? ` [${item.sku}]` : '';
-      itemsFormatted += `  ${idx + 1}. *${item.name}*${skuTag} (${sizeTag}) — ${currency}${unitP.toLocaleString('en-IN')}\n`;
+      const qtyTag = qty > 1 ? `${qty} × ` : '';
+      itemsFormatted += `  ${idx + 1}. ${qtyTag}*${item.name}*${skuTag} (${sizeTag}) — ${currency}${lineTotal.toLocaleString('en-IN')}\n`;
       if (item.customNotes) {
         itemsFormatted += `     └ *Custom Scents:* ${item.customNotes}\n`;
       }
@@ -419,9 +432,15 @@ Thank you!`;
     }
 
     const countDetails = [];
-    if (summary.n12 > 0) countDetails.push(`${summary.n12} × 12ml Bottles`);
-    if (summary.nSets > 0) countDetails.push(`${summary.nSets} × Gift Sets`);
-    if (summary.otherItems.length > 0) countDetails.push(`${summary.otherItems.length} × Other Items`);
+    if (summary.n12 > 0) countDetails.push(`${summary.n12} × 12ml Bottle${summary.n12 > 1 ? 's' : ''}`);
+    if (summary.nSets > 0) countDetails.push(`${summary.nSets} × Gift Set${summary.nSets > 1 ? 's' : ''}`);
+    if (summary.otherItems.length > 0) {
+      const nOther = summary.otherItems.reduce((s, o) => s + (Number(o.qty) || 1), 0);
+      countDetails.push(`${nOther} × Other Item${nOther > 1 ? 's' : ''}`);
+    }
+    const freeVialLine = summary.totalFreeVials > 0
+      ? `\n• *Complimentary Tester Vials:* ${summary.totalFreeVials} × 1ml Free Vial${summary.totalFreeVials > 1 ? 's' : ''} (Curated by Nuraan)`
+      : '';
 
     const message = 
 `✦ *NEW MULTI-ITEM ORDER — ${brandName.toUpperCase()}* ✦
@@ -430,7 +449,7 @@ Hello Nuraan Perfumes,
 I would like to place an order for the following items:
 
 ${itemsFormatted}
-• *Total Items:* ${items.length} Product${items.length > 1 ? 's' : ''} (${countDetails.join(', ')})${discountBreakdown}
+• *Total Items:* ${summary.totalItemsQty} Piece${summary.totalItemsQty > 1 ? 's' : ''} (${countDetails.join(', ')})${freeVialLine}${discountBreakdown}
 • *Total Payable:* ${currency}${summary.finalPayable.toLocaleString('en-IN')}
 • *Shipping:* Free Express All-India Dispatch
 
@@ -464,11 +483,14 @@ Thank you!`;
 
     const summary = SocialCheckout.calculateCartSummary(items);
     const itemSummaries = items.map(item => {
-      let desc = `${item.name}${item.sku ? ' [' + item.sku + ']' : ''} (${item.size || '12ml'})`;
+      const qty = Number(item.qty) || 1;
+      const qtyPrefix = qty > 1 ? `${qty} × ` : '';
+      let desc = `${qtyPrefix}${item.name}${item.sku ? ' [' + item.sku + ']' : ''} (${item.size || '12ml'})`;
       if (item.customNotes) desc += ` [Scents: ${item.customNotes}]`;
       return desc;
     }).join(", ");
-    const summaryText = `Nuraan Perfumes Cart Inquiry (${items.length} items • ${currency}${summary.finalPayable.toLocaleString('en-IN')}): ${itemSummaries}`;
+    const vialNote = summary.totalFreeVials > 0 ? ` + ${summary.totalFreeVials} Free 1ml Vials` : '';
+    const summaryText = `Nuraan Perfumes Cart Inquiry (${summary.totalItemsQty} pcs${vialNote} • ${currency}${summary.finalPayable.toLocaleString('en-IN')}): ${itemSummaries}`;
 
     SocialCheckout.openInstagramDM(igHandle, summaryText, `✓ Copied cart summary! Opening Instagram DM...`);
   },

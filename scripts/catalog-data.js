@@ -1082,6 +1082,110 @@ const NURAAN_CATALOG = [
     seasons: ["winter","rainy","all-season"],
     price3mlOption: 299,
     image: "https://lh3.googleusercontent.com/d/1tpfhc9XnPD1DWiuVpmA1sKKG_SmF1g8_=w600-h600-c-rw"
+  },
+  {
+    id: "wood-glare",
+    sku: "NP-OD-WG-12ML",
+    name: "Wood Glare",
+    inspiration: "Hatkora",
+    fragranticaDna: "Hatkora Wood Profile",
+    collection: "Oud",
+    category: "Oud",
+    badge: "Reserve Citrus Oud",
+    tagline: "Wild Assamese Hatkora citrus & smoky aged agarwood",
+    description: "A luminous, commanding blend of sun-ripened Assamese Hatkora wild citrus, spiced ginger, and deep resinous agarwood. Bright, zesty, and deeply woody with an unforgettable trail.",
+    accords: ["Hatkora Citrus", "Aged Agarwood", "Warm Amber", "Spiced Cedar"],
+    botanicals: [
+      {
+        type: "citrus",
+        name: "Assamese Hatkora",
+        role: "Wild Citrus • Top",
+        desc: "Rare aromatic wild citrus rind from Assam lending a bright, resinous zest."
+      },
+      {
+        type: "spice",
+        name: "Saffron & Ginger",
+        role: "Radiant Heat • Heart",
+        desc: "Warm crushed ginger and Kashmiri saffron bridging fresh citrus and deep wood."
+      },
+      {
+        type: "oud",
+        name: "Smoky Agarwood",
+        role: "Resinous Anchor • Base",
+        desc: "Aged Assam agarwood and dry ambergris anchoring the scent for 18+ hours*."
+      }
+    ],
+    notes: {
+      top: ["Assamese Hatkora Citrus","Wild Lemon Zest","Peach Blossom"],
+      heart: ["Crushed Ginger","Kashmiri Saffron","Rosewood","Lavender"],
+      base: ["Aged Agarwood (Oud)","Sandalwood","Ambergris","White Musk"]
+    },
+    longevity: "Up to 18+ Hours on Skin",
+    sillage: "Radiant, Crisp & Commanding",
+    season: "All Season • Day to Evening",
+    bottleColor: "#4A3520",
+    price12ml: 699,
+    originalMrp: 16500,
+    occasions: ["office","party","casual"],
+    seasons: ["summer","all-season"],
+    price3mlOption: 399,
+    image: "assets/images/single-wood-glare.jpg",
+    images: [
+      "assets/images/single-wood-glare.jpg",
+      "assets/images/social/wood-glare-sensory-guide.jpg"
+    ]
+  },
+  {
+    id: "pink-pepper",
+    sku: "NP-WM-PP-12ML",
+    name: "Pink Pepper",
+    inspiration: "Pink Pepper",
+    fragranticaDna: "Pink Peppercorn Floral Profile",
+    collection: "Women",
+    category: "Women",
+    badge: "Vibrant Floral Spice",
+    tagline: "Sparkling pink peppercorn, dewy rose & velvety musk",
+    description: "A chic, effervescent blend of crushed rosy pink peppercorns, fresh peony petals, and warm creamy musk. Effortlessly magnetic for workdays, brunches, and evening dinners.",
+    accords: ["Pink Pepper", "Dewy Rose", "Creamy Musk", "Warm Amber"],
+    botanicals: [
+      {
+        type: "spice",
+        name: "Pink Peppercorn",
+        role: "Sparkling Spice • Top",
+        desc: "Bright, rosy, slightly sweet pink peppercorns that lift the opening with modern poise."
+      },
+      {
+        type: "rose",
+        name: "Damask Rose & Peony",
+        role: "Floral Heart",
+        desc: "Soft dewy rose and lush pink peony petals wrapped in airy warmth."
+      },
+      {
+        type: "musk",
+        name: "Velvet White Musk",
+        role: "Silken Base",
+        desc: "Clean skin-hugging white musk and sandalwood lasting 16+ hours*."
+      }
+    ],
+    notes: {
+      top: ["Crushed Pink Pepper","Bergamot","Mandarin Zest"],
+      heart: ["Damask Rose","Pink Peony","Jasmine Petals"],
+      base: ["Velvet White Musk","Sandalwood","Warm Amber","Patchouli"]
+    },
+    longevity: "Up to 16+ Hours on Skin",
+    sillage: "Chic, Sparkling & Magnetic",
+    season: "All Season • Day & Evening",
+    bottleColor: "#B84A62",
+    price12ml: 499,
+    originalMrp: 13500,
+    occasions: ["office","party","casual"],
+    seasons: ["all-season","summer","winter"],
+    price3mlOption: 299,
+    image: "assets/images/single-pink-pepper.jpg",
+    images: [
+      "assets/images/single-pink-pepper.jpg",
+      "assets/images/social/pink-pepper-sensory-guide.jpg"
+    ]
   }
 ];
 
@@ -1140,9 +1244,9 @@ const NURAAN_COMBOS = [
     name: "Women's Gift Set",
     collection: "Women",
     badge: "Nuraan's Women's Pick",
-    tagline: "Velvet Oud • Garden Bloom • Black Night • Golden Musk • Island Kiss • Wazir",
-    description: "A versatile feminine luxury wardrobe ranging from dewy night-blooming tuberose and tropical frangipani to velvety suede and dark amber.",
-    itemsIncluded: ["Velvet Oud", "Garden Bloom", "Black Night", "Golden Musk", "Island Kiss", "Wazir"],
+    tagline: "Velvet Oud • Garden Bloom • Black Night • Golden Musk • Island Kiss • Pink Pepper",
+    description: "A versatile feminine luxury wardrobe ranging from dewy night-blooming tuberose and sparkling pink peppercorn to velvety suede and dark amber.",
+    itemsIncluded: ["Velvet Oud", "Garden Bloom", "Black Night", "Golden Musk", "Island Kiss", "Pink Pepper"],
     price: 999,
     regularPrice: 999,
     mrp: 2499,
@@ -1162,9 +1266,9 @@ const NURAAN_COMBOS = [
     name: "Oud Gift Set",
     collection: "Oud",
     badge: "Nuraan's Oud Pick",
-    tagline: "Bayan • Camel Oud • Amir Majlis • Safwan Oud • Surkh Oud • Raqeeq",
-    description: "For the true connoisseur of agarwood. Six master 3ml distillations exploring wild Cambodian, Assam Hindi, and bakhoor amber formulations.",
-    itemsIncluded: ["Bayan", "Camel Oud", "Amir Majlis", "Safwan Oud", "Surkh Oud", "Raqeeq"],
+    tagline: "Bayan • Camel Oud • Amir Majlis • Safwan Oud • Surkh Oud • Wood Glare",
+    description: "For the true connoisseur of agarwood. Six master 3ml distillations exploring wild Assamese Hatkora citrus oud, Cambodian, Assam Hindi, and bakhoor amber formulations.",
+    itemsIncluded: ["Bayan", "Camel Oud", "Amir Majlis", "Safwan Oud", "Surkh Oud", "Wood Glare"],
     price: 999,
     regularPrice: 999,
     mrp: 2499,

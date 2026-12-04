@@ -512,7 +512,10 @@ function renderCatalog(products) {
     const inspInfo = getInspirationInfo(product);
     const hasSavings = product.originalMrp && product.originalMrp > activePrice;
     const savingsPct = hasSavings ? Math.round(((product.originalMrp - activePrice) / product.originalMrp) * 100) : 0;
-    const isSelected = (window.selectionList || []).some(item => item.id === product.id && item.size === '12ml');
+    const cartItem = (window.selectionList || []).find(item => item.id === product.id && item.size === '12ml');
+    const itemQty = cartItem ? (Number(cartItem.qty) || 1) : 0;
+    const isSelected = itemQty > 0;
+    const upsellInfo = getUpsellGiftSetInfo(product);
 
     return `
       <article class="perfume-card" id="card-${product.id}" data-category="${product.category}" onclick="openNotesModal('${product.id}')" role="button" tabindex="0" aria-label="Inspect ${product.name} details">
@@ -594,11 +597,26 @@ function renderCatalog(products) {
                 id="btn-sel-compact-${product.id}"
                 onclick="event.stopPropagation(); toggleSelection('${product.id}')"
                 aria-label="Add ${product.name} to Cart"
+                style="display: ${isSelected ? 'none' : 'inline-flex'};"
               >
-                <span class="selection-icon">${isSelected ? '✓' : '+'}</span>
-                <span class="selection-label">${isSelected ? 'In Cart' : 'Add to Cart'}</span>
+                <span class="selection-icon">+</span>
+                <span class="selection-label">Add to Cart</span>
               </button>
+              <div class="qty-stepper-control compact-qty-stepper" id="compact-qty-wrap-${product.id}" style="display: ${isSelected ? 'inline-flex' : 'none'};" onclick="event.stopPropagation()">
+                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', -1)" aria-label="Decrease quantity">−</button>
+                <span class="qty-step-val" id="compact-qty-val-${product.id}">${itemQty || 1}</span>
+                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', 1)" aria-label="Increase quantity">+</button>
+              </div>
             </div>
+          </div>
+
+          <!-- 3ml Gift Set Upsell Strip (Visible on Mobile & Desktop) -->
+          <div class="card-upsell-3ml-strip" onclick="event.stopPropagation()">
+            <span class="upsell-3ml-text">Also available in 3ml gift set</span>
+            <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+              <span>${upsellInfo.ctaLabel}</span>
+              <span>➔</span>
+            </button>
           </div>
 
           <!-- Extended Sensory & Ordering Details (Desktop Full Face View) -->
@@ -651,7 +669,7 @@ function renderCatalog(products) {
                   <span class="price-savings-badge">${isOfferActive ? '✦ Inaugural Launch Offer' : `Save ${savingsPct}%`}</span>
                 ` : ''}
               </div>
-              <span class="price-note">12ml Precision Roll-on • Free Dispatch</span>
+              <span class="price-note">12ml Precision Roll-on • +1 Free 1ml Vial • Free Dispatch</span>
             </div>
 
             <div class="card-order-controls">
@@ -662,10 +680,16 @@ function renderCatalog(products) {
                 id="btn-sel-${product.id}"
                 onclick="toggleSelection('${product.id}')"
                 aria-label="Add ${product.name} to Cart"
+                style="display: ${isSelected ? 'none' : 'flex'};"
               >
-                <span class="selection-icon">${isSelected ? '✓' : '+'}</span>
-                <span class="selection-label">${isSelected ? 'In Cart (12ml) • Remove' : 'Add to Cart'}</span>
+                <span class="selection-icon">+</span>
+                <span class="selection-label">Add to Cart</span>
               </button>
+              <div class="qty-stepper-control desktop-qty-stepper" id="desktop-qty-wrap-${product.id}" style="display: ${isSelected ? 'flex' : 'none'};" onclick="event.stopPropagation()">
+                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', -1)" aria-label="Decrease quantity">−</button>
+                <span class="qty-step-val" id="desktop-qty-val-${product.id}">${itemQty || 1} in Cart</span>
+                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', 1)" aria-label="Increase quantity">+</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1981,15 +2005,19 @@ window.addComboToSelection = function(comboId, openDrawer = true) {
   const isIntroOffer = Boolean(window.NURAAN_CONFIG && window.NURAAN_CONFIG.introductoryOfferEnabled);
   const activePrice = isIntroOffer ? (window.NURAAN_CONFIG.offerPriceCombos || 899) : (combo.price || 999);
 
-  for (let i = 0; i < qty; i++) {
+  const existing = window.selectionList.find(item => item.comboId === combo.id && item.isGiftSet);
+  if (existing) {
+    existing.qty = (Number(existing.qty) || 1) + qty;
+  } else {
     window.selectionList.push({
-      id: `${combo.id}-set-${Date.now()}-${i}`,
+      id: `${combo.id}-set`,
       comboId: combo.id,
       sku: combo.sku || `NP-SET-${combo.id.replace('combo-', '').toUpperCase()}-6X3`,
       name: combo.name,
       collection: 'Curated Gift Set',
       size: '6 × 3ml Gift Coffret',
       price: activePrice,
+      qty: qty,
       bottleColor: '#C5A059',
       isGiftSet: true
     });
@@ -2488,8 +2516,23 @@ window.openNotesModal = function(productId) {
     }
   }
 
+  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
+  if (modalUpsellWrap) {
+    const upsellInfo = getUpsellGiftSetInfo(product);
+    modalUpsellWrap.innerHTML = `
+      <div class="modal-upsell-3ml-box">
+        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+          <span>${upsellInfo.ctaLabel}</span>
+          <span>➔</span>
+        </button>
+      </div>
+    `;
+  }
+
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
+  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 
   // Sync address bar hash for deep-linking & WhatsApp catalog sharing
   if (window.location.hash !== '#' + productId) {
@@ -2746,8 +2789,23 @@ window.openRitualModal = function(id) {
     modalVisual.innerHTML = sourceCard.innerHTML;
   }
 
+  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
+  if (modalUpsellWrap) {
+    const upsellInfo = getUpsellGiftSetInfo(product);
+    modalUpsellWrap.innerHTML = `
+      <div class="modal-upsell-3ml-box">
+        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+          <span>${upsellInfo.ctaLabel}</span>
+          <span>➔</span>
+        </button>
+      </div>
+    `;
+  }
+
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
+  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 };
 
 window.closeRitualModal = function() {
@@ -2828,6 +2886,62 @@ function setupSectionTracking() {
 }
 
 // ==============================================================================
+// 13B. 12ML -> 3ML GIFT SET UPSELL ROUTING
+// ==============================================================================
+function getUpsellGiftSetInfo(product) {
+  const combos = window.NURAAN_COMBOS || [];
+  const pName = (product && product.name ? product.name : '').toLowerCase();
+  const matchedCombo = combos.find(c =>
+    (c.itemsIncluded || []).some(item => item.toLowerCase() === pName)
+  );
+  if (matchedCombo) {
+    return {
+      targetId: `combo-${matchedCombo.id}`,
+      ctaLabel: `View ${matchedCombo.name}`
+    };
+  }
+  return {
+    targetId: 'custom-builder',
+    ctaLabel: 'Build Custom 3ml Box'
+  };
+}
+
+window.jumpToUpsellGiftSet = function(targetId, productName) {
+  if (typeof window.closeNotesModal === 'function') {
+    window.closeNotesModal();
+  }
+  const el = document.getElementById(targetId);
+  if (!el) return;
+
+  // If targeting a combo card inside the horizontal carousel, scroll the carousel track too
+  if (targetId.startsWith('combo-')) {
+    const track = document.getElementById('combos-grid');
+    if (track) {
+      const cards = Array.from(track.querySelectorAll('.combo-card'));
+      const idx = cards.indexOf(el);
+      if (idx !== -1 && typeof window.scrollToComboCard === 'function') {
+        if (typeof window.pauseComboAutoplay === 'function') window.pauseComboAutoplay(true);
+        window.scrollToComboCard(idx);
+      }
+    }
+  }
+
+  const header = document.querySelector('.site-header');
+  const offset = header ? header.offsetHeight + 16 : 76;
+  const top = el.getBoundingClientRect().top + window.pageYOffset - offset;
+  window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+
+  el.classList.remove('upsell-highlight-pulse');
+  void el.offsetWidth;
+  el.classList.add('upsell-highlight-pulse');
+  setTimeout(() => el.classList.remove('upsell-highlight-pulse'), 2400);
+
+  if (window.SocialCheckout && window.SocialCheckout.showToast) {
+    window.SocialCheckout.showToast(`✦ "${productName}" is also available in our 3ml Gift Set!`, 'info');
+  }
+};
+
+// ==============================================================================
 // 14. MULTI-ITEM SCENT SELECTION LIST SYSTEM ("ORDER A COUPLE OF ATTARS")
 // ==============================================================================
 window.selectionList = [];
@@ -2863,6 +2977,7 @@ window.toggleSelection = function(productId) {
       collection: product.collection,
       size: currentSize,
       price: price,
+      qty: 1,
       bottleColor: product.bottleColor || "#C59B27"
     });
     window.SocialCheckout.showToast(`✓ Added "${product.name} (${currentSize})" to your order list!`, "success");
@@ -2877,6 +2992,28 @@ window.toggleSelection = function(productId) {
   }
 
   updateSelectionUI();
+};
+
+window.updateItemQuantity = function(productId, size, delta) {
+  const targetSize = size || productSelectedSizes[productId] || '12ml';
+  const existingIdx = window.selectionList.findIndex(item => item.id === productId && item.size === targetSize);
+  if (existingIdx !== -1) {
+    window.updateCartItemQty(existingIdx, delta);
+  } else if (delta > 0) {
+    window.toggleSelection(productId);
+  }
+};
+
+window.updateCartItemQty = function(index, delta) {
+  if (index < 0 || index >= window.selectionList.length) return;
+  const item = window.selectionList[index];
+  const nextQty = (Number(item.qty) || 1) + delta;
+  if (nextQty <= 0) {
+    window.removeFromSelection(index);
+  } else {
+    item.qty = nextQty;
+    updateSelectionUI();
+  }
 };
 
 window.removeFromSelection = function(index) {
@@ -2922,34 +3059,49 @@ window.closeSelectionDrawer = function() {
 
 function updateSelectionUI() {
   const currency = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.currencySymbol) || "₹";
-  const count = window.selectionList.length;
   
   // Calculate dynamic volume tiers & cross-set bundling
   const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary) 
     ? window.SocialCheckout.calculateCartSummary(window.selectionList) 
-    : { grossSubtotal: 0, finalPayable: 0, totalDiscount: 0, n12: 0, nSets: 0 };
+    : { grossSubtotal: 0, finalPayable: 0, totalDiscount: 0, n12: 0, nSets: 0, totalItemsQty: window.selectionList.length, totalFreeVials: 0 };
+  const count = summary.totalItemsQty !== undefined ? summary.totalItemsQty : window.selectionList.length;
 
-  // 1. Update Card buttons (Desktop Full & Mobile Compact)
+  // 1. Update Card buttons & Quantity Steppers (Desktop Full & Mobile Compact)
   (window.NURAAN_CATALOG || []).forEach(product => {
     const btn = document.getElementById(`btn-sel-${product.id}`);
+    const desktopWrap = document.getElementById(`desktop-qty-wrap-${product.id}`);
+    const desktopVal = document.getElementById(`desktop-qty-val-${product.id}`);
     const compactBtn = document.getElementById(`btn-sel-compact-${product.id}`);
-    const currentSize = productSelectedSizes[product.id] || '12ml';
-    const isSelected = window.selectionList.some(item => item.id === product.id && item.size === currentSize);
+    const compactWrap = document.getElementById(`compact-qty-wrap-${product.id}`);
+    const compactVal = document.getElementById(`compact-qty-val-${product.id}`);
 
-    if (btn) {
+    const currentSize = productSelectedSizes[product.id] || '12ml';
+    const cartItem = window.selectionList.find(item => item.id === product.id && item.size === currentSize);
+    const qty = cartItem ? (Number(cartItem.qty) || 1) : 0;
+    const isSelected = qty > 0;
+
+    if (btn && desktopWrap) {
+      btn.style.display = isSelected ? "none" : "flex";
+      desktopWrap.style.display = isSelected ? "flex" : "none";
+      if (desktopVal) desktopVal.textContent = `${qty} in Cart`;
+    } else if (btn) {
       if (isSelected) {
         btn.classList.add("added");
-        btn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart (${currentSize}) • Remove</span>`;
+        btn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart (${qty}) • Remove</span>`;
       } else {
         btn.classList.remove("added");
         btn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Cart</span>`;
       }
     }
 
-    if (compactBtn) {
+    if (compactBtn && compactWrap) {
+      compactBtn.style.display = isSelected ? "none" : "inline-flex";
+      compactWrap.style.display = isSelected ? "inline-flex" : "none";
+      if (compactVal) compactVal.textContent = String(qty || 1);
+    } else if (compactBtn) {
       if (isSelected) {
         compactBtn.classList.add("added");
-        compactBtn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart</span>`;
+        compactBtn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart (${qty})</span>`;
       } else {
         compactBtn.classList.remove("added");
         compactBtn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Cart</span>`;
@@ -2957,16 +3109,28 @@ function updateSelectionUI() {
     }
   });
 
-  // 1B. Update Active Notes Modal Button
+  // 1B. Update Active Notes Modal Button & Stepper
   const modalSelBtn = document.getElementById("modal-sel-btn");
+  const modalQtyWrap = document.getElementById("modal-qty-stepper-wrap");
   if (modalSelBtn && window.currentModalProductId) {
-    const isModalProdSelected = window.selectionList.some(item => item.id === window.currentModalProductId);
-    if (isModalProdSelected) {
-      modalSelBtn.classList.add("added");
-      modalSelBtn.innerHTML = `<span>✓ In Cart • Remove</span>`;
+    const modalSize = productSelectedSizes[window.currentModalProductId] || '12ml';
+    const modalCartItem = window.selectionList.find(item => item.id === window.currentModalProductId && item.size === modalSize);
+    const modalQty = modalCartItem ? (Number(modalCartItem.qty) || 1) : 0;
+    if (modalQty > 0 && modalQtyWrap) {
+      modalSelBtn.style.display = "none";
+      modalQtyWrap.style.display = "flex";
+      modalQtyWrap.innerHTML = `
+        <div class="qty-stepper-control modal-qty-stepper" style="width: 100%; justify-content: space-between;">
+          <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${window.currentModalProductId}', '${modalSize}', -1)" aria-label="Decrease quantity">−</button>
+          <span class="qty-step-val">${modalQty} × ${modalSize} in Cart</span>
+          <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${window.currentModalProductId}', '${modalSize}', 1)" aria-label="Increase quantity">+</button>
+        </div>
+      `;
     } else {
+      modalSelBtn.style.display = "flex";
+      if (modalQtyWrap) modalQtyWrap.style.display = "none";
       modalSelBtn.classList.remove("added");
-      modalSelBtn.innerHTML = `<span>+ Add to Cart</span>`;
+      modalSelBtn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Cart</span>`;
     }
   }
 
@@ -3045,7 +3209,9 @@ function updateSelectionUI() {
         ];
 
         const chips = availableSets.map(s => {
-          const countInCart = window.selectionList.filter(item => item.comboId === s.id).length;
+          const countInCart = window.selectionList
+            .filter(item => item.comboId === s.id)
+            .reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
           return `<button type="button" class="btn-drawer-quick-set ${countInCart > 0 ? 'added' : ''}" onclick="window.addComboToSelection('${s.id}')">+ ${s.label} ${countInCart > 0 ? `(${countInCart})` : ''}</button>`;
         }).join('');
 
@@ -3081,6 +3247,9 @@ function updateSelectionUI() {
       itemsContainer.innerHTML = window.selectionList.map((item, idx) => {
         const isSet = Boolean(item.isGiftSet || item.isCombo || (item.size && item.size.toLowerCase().includes('set')));
         const formatLabel = isSet ? '6 × 3ml Precision Coffret' : (item.size === '12ml' ? '12ml Luxury Single' : '3ml Discovery Option');
+        const qty = Number(item.qty) || 1;
+        const unitPrice = item.price || (isSet ? 999 : 499);
+        const lineTotal = unitPrice * qty;
         return `
           <div class="drawer-item-card">
             <div class="drawer-item-swatch" style="--item-color: ${item.bottleColor || '#C5A059'};"></div>
@@ -3088,12 +3257,32 @@ function updateSelectionUI() {
               <div class="drawer-item-name">${item.name}</div>
               <div class="drawer-item-format">${formatLabel} • ${item.collection || 'Nuraan'}</div>
               ${item.customNotes ? `<div style="font-size: 0.72rem; color: var(--accent-gold); margin-top: 3px; line-height: 1.35; padding: 4px 6px; background: rgba(197, 160, 89, 0.08); border-radius: 4px; border-left: 2px solid var(--accent-gold);">✦ <strong>Box:</strong> ${item.customNotes}</div>` : ''}
-              <div class="drawer-item-price">${currency}${(item.price || 999).toLocaleString('en-IN')}</div>
+              <div class="drawer-item-price-qty-row">
+                <div class="drawer-item-price">${currency}${lineTotal.toLocaleString('en-IN')}${qty > 1 ? ` <span class="drawer-unit-hint">(${currency}${unitPrice} × ${qty})</span>` : ''}</div>
+                <div class="qty-stepper-control drawer-qty-stepper">
+                  <button type="button" class="qty-step-btn" onclick="window.updateCartItemQty(${idx}, -1)" aria-label="Decrease quantity">−</button>
+                  <span class="qty-step-val">${qty}</span>
+                  <button type="button" class="qty-step-btn" onclick="window.updateCartItemQty(${idx}, 1)" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
             </div>
             <button type="button" class="drawer-item-remove-btn" onclick="removeFromSelection(${idx})" aria-label="Remove item">✕</button>
           </div>
         `;
       }).join("");
+    }
+  }
+
+  // 6B. Update Free 1ml Tester Vials Banner in Drawer
+  const vialsBanner = document.getElementById("drawer-free-vials-banner");
+  const vialsText = document.getElementById("drawer-free-vials-text");
+  if (vialsBanner && vialsText) {
+    const totalVials = summary.totalFreeVials || 0;
+    if (totalVials > 0) {
+      vialsBanner.style.display = "flex";
+      vialsText.innerHTML = `Complimentary: <strong>${totalVials} Free 1ml Tester Vial${totalVials > 1 ? 's' : ''}</strong> included (Curated by Nuraan)`;
+    } else {
+      vialsBanner.style.display = "none";
     }
   }
 
@@ -3199,8 +3388,23 @@ window.triggerSelectionInstagram = function() {
 window.openTrackingModal = function(orderId) {
   const modal = document.getElementById("tracking-modal");
   if (!modal) return;
+  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
+  if (modalUpsellWrap) {
+    const upsellInfo = getUpsellGiftSetInfo(product);
+    modalUpsellWrap.innerHTML = `
+      <div class="modal-upsell-3ml-box">
+        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+          <span>${upsellInfo.ctaLabel}</span>
+          <span>➔</span>
+        </button>
+      </div>
+    `;
+  }
+
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
+  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 
   const input = document.getElementById("tracking-search-input");
   if (orderId && input) {
@@ -4145,8 +4349,23 @@ window.openCoffretScentsModal = function(comboId) {
     `;
   }).join('');
 
+  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
+  if (modalUpsellWrap) {
+    const upsellInfo = getUpsellGiftSetInfo(product);
+    modalUpsellWrap.innerHTML = `
+      <div class="modal-upsell-3ml-box">
+        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+          <span>${upsellInfo.ctaLabel}</span>
+          <span>➔</span>
+        </button>
+      </div>
+    `;
+  }
+
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
+  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 };
 
 window.closeCoffretScentsModal = function() {
