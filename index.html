@@ -1459,6 +1459,77 @@
           <div class="drawer-promo-feedback" id="drawer-promo-feedback" style="display: none;"></div>
         </div>
 
+        <!-- Inline Delivery Details (Right below Coupon / Cart) -->
+        <div class="drawer-shipping-box" id="drawer-shipping-box">
+          <div class="drawer-shipping-header">
+            <span class="drawer-shipping-title">✦ Delivery Details</span>
+            <span class="drawer-shipping-hint" id="drawer-pin-status">Enter PIN to auto-fill</span>
+          </div>
+          <div class="drawer-shipping-grid">
+            <input type="text" id="drawer-ship-name" class="drawer-ship-field" placeholder="Full Name *" autocomplete="name" oninput="window.saveInlineShipping()" />
+            <div class="drawer-shipping-row-2">
+              <input type="tel" id="drawer-ship-phone" class="drawer-ship-field" placeholder="10-Digit Mobile *" maxlength="15" autocomplete="tel" oninput="window.saveInlineShipping()" />
+              <input type="text" id="drawer-ship-pincode" class="drawer-ship-field" placeholder="6-Digit PIN *" maxlength="6" inputmode="numeric" autocomplete="postal-code" oninput="window.handleDrawerPincodeInput(this.value)" />
+            </div>
+            <div class="drawer-shipping-row-2">
+              <select id="drawer-ship-state" class="drawer-ship-field drawer-ship-select" autocomplete="address-level1" onchange="window.saveInlineShipping()">
+                <option value="">Select State / UT *</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Assam">Assam</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Delhi">Delhi (NCT)</option>
+                <option value="Goa">Goa</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jammu & Kashmir">Jammu &amp; Kashmir</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Ladakh">Ladakh</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Manipur">Manipur</option>
+                <option value="Meghalaya">Meghalaya</option>
+                <option value="Mizoram">Mizoram</option>
+                <option value="Nagaland">Nagaland</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Puducherry">Puducherry</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Tripura">Tripura</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Andaman & Nicobar">Andaman &amp; Nicobar</option>
+                <option value="Dadra & Nagar Haveli and Daman & Diu">Dadra &amp; Nagar Haveli / Daman &amp; Diu</option>
+                <option value="Lakshadweep">Lakshadweep</option>
+              </select>
+              <input type="text" id="drawer-ship-city" class="drawer-ship-field" list="indian-cities-list" placeholder="City / District *" autocomplete="address-level2" oninput="window.saveInlineShipping()" />
+              <datalist id="indian-cities-list">
+                <option value="Mumbai"><option value="Delhi"><option value="Bengaluru"><option value="Hyderabad">
+                <option value="Ahmedabad"><option value="Chennai"><option value="Kolkata"><option value="Pune">
+                <option value="Surat"><option value="Jaipur"><option value="Lucknow"><option value="Kanpur">
+                <option value="Nagpur"><option value="Indore"><option value="Thane"><option value="Bhiwandi">
+                <option value="Bhopal"><option value="Visakhapatnam"><option value="Patna"><option value="Vadodara">
+                <option value="Ghaziabad"><option value="Ludhiana"><option value="Agra"><option value="Nashik">
+                <option value="Faridabad"><option value="Meerut"><option value="Rajkot"><option value="Varanasi">
+                <option value="Srinagar"><option value="Aurangabad"><option value="Amritsar"><option value="Navi Mumbai">
+                <option value="Noida"><option value="Gurugram"><option value="Kochi"><option value="Chandigarh">
+                <option value="Coimbatore"><option value="Mysuru"><option value="Guwahati"><option value="Ranchi">
+              </datalist>
+            </div>
+            <textarea id="drawer-ship-address" class="drawer-ship-field" rows="2" placeholder="House / Flat No., Building, Street, Landmark *" style="resize: vertical;" oninput="window.saveInlineShipping()"></textarea>
+          </div>
+          <div class="drawer-ship-error" id="drawer-ship-error"></div>
+        </div>
+
         <div class="drawer-free-vials-banner" id="drawer-free-vials-banner" style="display: none;">
           <span class="vial-sparkle">✦</span>
           <span id="drawer-free-vials-text">Complimentary: <strong>1 Free 1ml Tester Vial</strong> included</span>
@@ -1485,19 +1556,21 @@
           <button type="button" class="btn-primary-brass" id="drawer-upi-btn" onclick="openUpiCheckoutModal()" style="width: 100%; justify-content: center; padding: 12px 16px; margin-bottom: 8px; font-weight: 700; cursor: pointer;">
             <span>⚡ Pay via Any UPI App / QR</span>
           </button>
-          <button type="button" class="btn-order-wa" id="drawer-wa-btn" onclick="triggerSelectionWhatsApp()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
-            </svg>
-            <span>Order Selected Attars on WhatsApp</span>
-          </button>
-          <button type="button" class="btn-inquire-ig" id="drawer-ig-btn" onclick="triggerSelectionInstagram()">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-            </svg>
-            <span>Order Selected Attars on Instagram</span>
-          </button>
-          <button type="button" onclick="clearSelection()" style="background: none; border: none; color: var(--color-text-muted); font-size: 0.78rem; text-decoration: underline; cursor: pointer; padding: 6px; text-align: center;">
+          <div class="drawer-secondary-actions-row">
+            <button type="button" class="btn-order-wa" id="drawer-wa-btn" onclick="triggerSelectionWhatsApp()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+              </svg>
+              <span>WhatsApp</span>
+            </button>
+            <button type="button" class="btn-inquire-ig" id="drawer-ig-btn" onclick="triggerSelectionInstagram()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+              <span>Instagram</span>
+            </button>
+          </div>
+          <button type="button" onclick="clearSelection()" style="background: none; border: none; color: var(--color-text-muted); font-size: 0.75rem; text-decoration: underline; cursor: pointer; padding: 4px; text-align: center;">
             Clear Selection
           </button>
         </div>
@@ -2023,36 +2096,20 @@
   </div>
 
   <!-- 16. DIRECT UPI APP + QR FALLBACK CHECKOUT MODAL -->
-  <div class="modal-overlay" id="upi-payment-modal" role="dialog" aria-modal="true" aria-labelledby="upi-modal-title" onclick="if(event.target === this) closeUpiCheckoutModal()">
-    <div class="modal-window" style="max-width: 460px; padding: 24px; text-align: left; max-height: 92vh; overflow-y: auto;">
-      <button class="modal-close-btn" onclick="closeUpiCheckoutModal()" aria-label="Close UPI payment dialog">✕</button>
-      <div style="text-align: center; margin-bottom: 14px;">
-        <span style="font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); font-weight: 700;">Direct UPI Checkout • 0% Fee</span>
-        <h3 class="modal-title" id="upi-modal-title" style="margin: 4px 0;">Shipping &amp; Payment</h3>
-        <p style="font-size: 0.82rem; color: var(--color-text-muted); margin: 0;">Order Ref: <strong id="upi-modal-order-id" style="color: var(--accent-gold-light);">NRN-0000</strong> • Payable: <strong id="upi-modal-amount" style="color: #fff;">₹0</strong></p>
+  <div class="modal-overlay" id="upi-payment-modal" role="dialog" aria-modal="true" aria-labelledby="upi-modal-title" onclick="if(event.target === this) closeUpiCheckoutModal()" style="z-index: 10050;">
+    <div class="modal-window" style="max-width: 460px; padding: 26px 22px 22px; text-align: left; max-height: 92vh; overflow-y: auto; position: relative;">
+      <button class="modal-close-btn" onclick="closeUpiCheckoutModal()" aria-label="Close UPI payment dialog" style="z-index: 5;">✕</button>
+      <div style="text-align: center; margin-bottom: 14px; padding: 0 28px;">
+        <span style="font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8C6A2E; font-weight: 700;">Direct UPI Checkout • 0% Fee</span>
+        <h3 class="modal-title" id="upi-modal-title" style="margin: 4px 0; color: #163028;">Complete UPI Payment</h3>
+        <p style="font-size: 0.84rem; color: #475569; margin: 0;">Order Ref: <strong id="upi-modal-order-id" style="color: #8C6A2E;">NRN-0000</strong> • Payable: <strong id="upi-modal-amount" style="color: #163028; font-size: 0.96rem;">₹0</strong></p>
       </div>
 
-      <!-- STEP 1: DELIVERY DETAILS -->
-      <div id="upi-shipping-step" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
-        <div style="font-size: 0.76rem; font-weight: 700; color: var(--accent-gold-light); text-transform: uppercase; letter-spacing: 0.06em;">1. Delivery Details (Required Before Payment)</div>
-        <input type="text" id="upi-ship-name" class="drawer-promo-input" placeholder="Full Name *" autocomplete="name" style="width: 100%; box-sizing: border-box;" />
-        <input type="tel" id="upi-ship-phone" class="drawer-promo-input" placeholder="10-Digit WhatsApp / Mobile Number *" maxlength="15" autocomplete="tel" style="width: 100%; box-sizing: border-box;" />
-        <textarea id="upi-ship-address" class="drawer-promo-input" rows="2" placeholder="House / Flat No., Building, Street, Landmark *" style="width: 100%; box-sizing: border-box; resize: vertical; font-family: inherit;"></textarea>
-        <div style="display: grid; grid-template-columns: 1fr 120px; gap: 8px;">
-          <input type="text" id="upi-ship-city" class="drawer-promo-input" placeholder="City &amp; State *" autocomplete="address-level2" style="width: 100%; box-sizing: border-box;" />
-          <input type="text" id="upi-ship-pincode" class="drawer-promo-input" placeholder="6-Digit PIN *" maxlength="6" inputmode="numeric" autocomplete="postal-code" style="width: 100%; box-sizing: border-box;" />
-        </div>
-        <div id="upi-ship-error" style="display: none; font-size: 0.76rem; color: #F87171;"></div>
-        <button type="button" id="upi-continue-btn" class="btn-primary-brass" onclick="proceedToUpiPaymentStep()" style="width: 100%; justify-content: center; padding: 12px 16px; font-weight: 700; cursor: pointer;">
-          <span>Continue to UPI Payment →</span>
-        </button>
-      </div>
-
-      <!-- STEP 2: UPI APP / QR PAYMENT -->
-      <div id="upi-payment-step" style="display: none; text-align: center;">
-        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.76rem; text-align: left;">
-          <span id="upi-ship-summary" style="color: #CBD5E1;"></span>
-          <button type="button" onclick="editUpiShippingStep()" style="background: none; border: none; color: var(--accent-gold-light); text-decoration: underline; cursor: pointer; font-size: 0.74rem;">Edit</button>
+      <!-- DIRECT UPI APP / QR PAYMENT (Shipping collected inline in Cart Drawer) -->
+      <div id="upi-payment-step" style="display: block; text-align: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; background: #FAF6EE; border: 1px solid rgba(197, 160, 89, 0.4); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.76rem; text-align: left;">
+          <span id="upi-ship-summary" style="color: #1E293B; font-weight: 600;"></span>
+          <button type="button" onclick="editUpiShippingStep()" style="background: none; border: none; color: #8C6A2E; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 0.74rem; flex-shrink: 0; margin-left: 8px;">Edit</button>
         </div>
 
         <a id="upi-pay-app-btn" href="#" class="btn-primary-brass" style="display: flex; width: 100%; justify-content: center; padding: 13px 18px; font-weight: 700; text-decoration: none; margin-bottom: 12px;">
@@ -2066,9 +2123,9 @@
           <img id="upi-qr-fallback-img" src="assets/images/upi-qr-fallback.jpg" alt="Nuraan Perfumes UPI QR Code" style="display: none; width: 190px; height: auto; border-radius: 6px;" />
         </div>
 
-        <div style="font-size: 0.76rem; color: #CBD5E1; margin-bottom: 14px; line-height: 1.45;">
-          Payee: <strong id="upi-modal-payee">IRFAN BADAL SHAIKH</strong><br>
-          UPI ID: <code id="upi-modal-vpa" style="color: var(--accent-gold-light);">7710030099-4@ibl</code>
+        <div style="font-size: 0.78rem; color: #334155; margin-bottom: 14px; line-height: 1.5;">
+          Payee: <strong id="upi-modal-payee" style="color: #163028;">IRFAN BADAL SHAIKH</strong><br>
+          UPI ID: <code id="upi-modal-vpa" style="color: #8C6A2E; font-weight: 700;">7710030099-4@ibl</code>
         </div>
 
         <button type="button" class="btn-order-wa" onclick="confirmUpiOrderOnWhatsApp()" style="width: 100%; justify-content: center; padding: 12px 16px;">
