@@ -901,7 +901,7 @@ const NuraanSheetsSync = {
           ? `${nameParts[0]} ${nameParts[nameParts.length - 1].charAt(0)}.` 
           : customerName;
 
-        const rawAmount = parseFloat(String(row[12] || '').replace(/[^0-9.]/g, '')) || 0;
+        const rawAmount = parseFloat(String(row[14] || '').replace(/[^0-9.]/g, '')) || 0;
         const qty = parseInt(row[8], 10) || 1;
 
         parsedOrders.push({
@@ -916,13 +916,13 @@ const NuraanSheetsSync = {
           qty: qty,
           freeVials: parseInt(row[9], 10) || 0,
           orderAmount: rawAmount,
-          paymentStatus: String(row[16] || 'Paid').trim(),
-          status: String(row[17] || 'Processing').trim(),
-          phone: String(row[18] || '').trim(),
-          courier: String(row[19] || 'Express Logistics').trim(),
-          awb: String(row[20] || '-').trim(),
-          trackingUrl: String(row[21] || '').trim(),
-          eta: String(row[22] || 'Estimated 2-3 Business Days').trim()
+          paymentStatus: String(row[18] || 'Paid').trim(),
+          status: String(row[19] || 'Processing').trim(),
+          phone: String(row[20] || '').trim(),
+          courier: String(row[21] || 'Express Logistics').trim(),
+          awb: String(row[22] || '-').trim(),
+          trackingUrl: String(row[23] || '').trim(),
+          eta: String(row[24] || 'Estimated 2-3 Business Days').trim()
         });
       }
 
