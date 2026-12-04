@@ -797,9 +797,9 @@ img {
   flex-direction: column;
   gap: 16px;
   margin-bottom: 36px;
-  position: sticky;
-  top: 72px;
-  z-index: 45;
+  position: relative;
+  top: auto;
+  z-index: 2;
   background: rgba(248, 246, 240, 0.94);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -2957,8 +2957,8 @@ img {
 }
 
 .attar-picker-pill {
-  padding: 8px 14px;
-  border-radius: 20px;
+  padding: 8px 12px;
+  border-radius: 12px;
   background: #FFFFFF;
   border: 1.5px solid var(--color-border);
   font-size: 0.78rem;
@@ -2966,8 +2966,59 @@ img {
   color: var(--color-text-main);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   transition: all 0.2s ease;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-pill-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.picker-pill-notes {
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: #6B6257;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 145px;
+}
+
+.attar-picker-pill.selected .picker-pill-notes {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.picker-pill-inspect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8C6A2E;
+  background: rgba(197, 160, 89, 0.14);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  flex-shrink: 0;
+  margin-left: 2px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.picker-pill-inspect:hover {
+  background: #163028;
+  color: #FAF6EE;
+}
+
+.attar-picker-pill.selected .picker-pill-inspect {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .attar-picker-pill:hover {
