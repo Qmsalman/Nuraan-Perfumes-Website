@@ -1634,21 +1634,29 @@ function renderCustomBoxPillTray() {
       ? product.accords.slice(0, 2).join(' • ')
       : ((product.notes && product.notes.top && product.notes.top.slice(0, 2).join(' • ')) || product.category || 'Pure Attar');
     return `
-      <button 
-        type="button" 
-        class="attar-picker-pill" 
-        id="picker-${product.id}"
-        data-pill-id="${product.id}"
-        onclick="toggleAttarInCustomBox('${product.id}', event)"
-      >
-        ${product.image ? `<img src="${product.image}" alt="${product.name}" class="picker-pill-thumb" loading="lazy" />` : `<span>✦</span>`}
-        <span class="picker-pill-gem" style="display: none; width: 10px; height: 10px; border-radius: 50%; background: ${product.bottleColor || '#C59B27'}; border: 1px solid #D4AF37;"></span>
-        <span class="picker-pill-info">
-          <span class="picker-pill-name">${product.name}</span>
-          <span class="picker-pill-notes">${shortNotes}</span>
-        </span>
-        <span class="picker-pill-inspect" role="button" tabindex="0" title="Inspect ${product.name} scent notes" aria-label="Inspect ${product.name} scent notes" onclick="event.stopPropagation(); openNotesModal('${product.id}')">ⓘ</span>
-      </button>
+      <div class="attar-picker-pill custom-box-mini-card" id="picker-${product.id}" data-pill-id="${product.id}">
+        <button 
+          type="button" 
+          class="custom-box-select-area" 
+          onclick="toggleAttarInCustomBox('${product.id}', event)"
+          aria-label="Select ${product.name} for custom box"
+        >
+          ${product.image ? `<img src="${product.image}" alt="${product.name}" class="picker-pill-thumb" loading="lazy" />` : `<span class="picker-pill-fallback">✦</span>`}
+          <span class="picker-pill-gem" style="display: none; width: 10px; height: 10px; border-radius: 50%; background: ${product.bottleColor || '#C59B27'}; border: 1px solid #D4AF37;"></span>
+          <span class="picker-pill-info">
+            <span class="picker-pill-name">${product.name}</span>
+            <span class="picker-pill-notes">${shortNotes}</span>
+          </span>
+        </button>
+        <button 
+          type="button" 
+          class="custom-box-inspect-footer" 
+          onclick="event.stopPropagation(); openNotesModal('${product.id}', { fromCustomBox: true })"
+          aria-label="Inspect ${product.name} notes and details"
+        >
+          Inspect Notes ↗
+        </button>
+      </div>
     `;
   }).join("");
 
@@ -1664,12 +1672,13 @@ function updateCustomBoxPillStates() {
     const pill = document.getElementById(`picker-${p.id}`);
     if (pill) {
       const isSelected = selectedIds.includes(p.id);
+      const selectBtn = pill.querySelector('.custom-box-select-area');
       if (isSelected) {
         pill.classList.add("selected");
-        pill.disabled = false;
+        if (selectBtn) selectBtn.disabled = false;
       } else {
         pill.classList.remove("selected");
-        pill.disabled = isFull;
+        if (selectBtn) selectBtn.disabled = isFull;
       }
     }
   });
@@ -2303,10 +2312,12 @@ window.resetFilters = function() {
  */
 let currentModalProductId = null;
 
-window.openNotesModal = function(productId) {
+window.openNotesModal = function(productId, opts) {
   const product = (window.NURAAN_CATALOG || []).find(p => p.id === productId);
   if (!product) return;
 
+  const fromCustomBox = Boolean(opts && opts.fromCustomBox);
+  window._notesModalFromCustomBox = fromCustomBox;
   currentModalProductId = productId;
   const modal = document.getElementById("notes-modal");
   if (!modal) return;
@@ -2511,35 +2522,66 @@ window.openNotesModal = function(productId) {
     currency: 'INR'
   });
 
+  const pricingRow = modal.querySelector(".modal-pricing-row");
   const modalSelBtn = document.getElementById("modal-sel-btn");
-  if (modalSelBtn) {
-    const isSelected = window.selectionList.some(item => item.id === productId && item.size === (is12ml ? '12ml' : '3ml'));
-    if (isSelected) {
-      modalSelBtn.classList.add("added");
-      modalSelBtn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart (${is12ml ? '12ml' : '3ml'}) • Remove</span>`;
-    } else {
-      modalSelBtn.classList.remove("added");
-      modalSelBtn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Cart</span>`;
-    }
-  }
-
+  const modalQtyWrap = document.getElementById("modal-qty-stepper-wrap");
   const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
-  if (modalUpsellWrap) {
-    const upsellInfo = getUpsellGiftSetInfo(product);
-    modalUpsellWrap.innerHTML = `
-      <div class="modal-upsell-3ml-box">
-        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
-        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
-          <span>${upsellInfo.ctaLabel}</span>
-          <span>➔</span>
-        </button>
-      </div>
-    `;
+
+  if (fromCustomBox) {
+    if (pricingRow) pricingRow.style.display = "none";
+    if (modalQtyWrap) modalQtyWrap.style.display = "none";
+    if (modalUpsellWrap) modalUpsellWrap.innerHTML = "";
+    if (modalSelBtn) {
+      modalSelBtn.style.display = "flex";
+      const inCustomBox = (customBoxState && customBoxState.selectedAttars || []).some(p => p.id === productId);
+      const boxCount = (customBoxState && customBoxState.selectedAttars || []).length;
+      modalSelBtn.classList.toggle("added", inCustomBox);
+      if (inCustomBox) {
+        modalSelBtn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Custom Box • Remove</span>`;
+      } else if (boxCount >= 6) {
+        modalSelBtn.innerHTML = `<span class="selection-icon">✦</span><span class="selection-label">Custom Box Full (6/6 Selected)</span>`;
+      } else {
+        modalSelBtn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Custom Box (${boxCount}/6)</span>`;
+      }
+      modalSelBtn.onclick = () => {
+        if (typeof window.toggleAttarInCustomBox === 'function') {
+          window.toggleAttarInCustomBox(productId);
+        }
+        window.closeNotesModal();
+      };
+    }
+  } else {
+    if (pricingRow) pricingRow.style.display = "";
+    if (modalSelBtn) {
+      modalSelBtn.onclick = () => {
+        if (currentModalProductId) toggleSelection(currentModalProductId);
+      };
+      const isSelected = window.selectionList.some(item => item.id === productId && item.size === (is12ml ? '12ml' : '3ml'));
+      if (isSelected) {
+        modalSelBtn.classList.add("added");
+        modalSelBtn.innerHTML = `<span class="selection-icon">✓</span><span class="selection-label">In Cart (${is12ml ? '12ml' : '3ml'}) • Remove</span>`;
+      } else {
+        modalSelBtn.classList.remove("added");
+        modalSelBtn.innerHTML = `<span class="selection-icon">+</span><span class="selection-label">Add to Cart</span>`;
+      }
+    }
+    if (modalUpsellWrap) {
+      const upsellInfo = getUpsellGiftSetInfo(product);
+      modalUpsellWrap.innerHTML = `
+        <div class="modal-upsell-3ml-box">
+          <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+          <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+            <span>${upsellInfo.ctaLabel}</span>
+            <span>➔</span>
+          </button>
+        </div>
+      `;
+    }
   }
 
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
-  if (typeof updateSelectionUI === 'function') updateSelectionUI();
+  if (!fromCustomBox && typeof updateSelectionUI === 'function') updateSelectionUI();
 
   // Sync address bar hash for deep-linking & WhatsApp catalog sharing
   if (window.location.hash !== '#' + productId) {
@@ -2796,23 +2838,8 @@ window.openRitualModal = function(id) {
     modalVisual.innerHTML = sourceCard.innerHTML;
   }
 
-  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
-  if (modalUpsellWrap) {
-    const upsellInfo = getUpsellGiftSetInfo(product);
-    modalUpsellWrap.innerHTML = `
-      <div class="modal-upsell-3ml-box">
-        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
-        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
-          <span>${upsellInfo.ctaLabel}</span>
-          <span>➔</span>
-        </button>
-      </div>
-    `;
-  }
-
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
-  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 };
 
 window.closeRitualModal = function() {
@@ -3116,10 +3143,10 @@ function updateSelectionUI() {
     }
   });
 
-  // 1B. Update Active Notes Modal Button & Stepper
+  // 1B. Update Active Notes Modal Button & Stepper (skip when inspecting from Custom Box)
   const modalSelBtn = document.getElementById("modal-sel-btn");
   const modalQtyWrap = document.getElementById("modal-qty-stepper-wrap");
-  if (modalSelBtn && window.currentModalProductId) {
+  if (modalSelBtn && window.currentModalProductId && !window._notesModalFromCustomBox) {
     const modalSize = productSelectedSizes[window.currentModalProductId] || '12ml';
     const modalCartItem = window.selectionList.find(item => item.id === window.currentModalProductId && item.size === modalSize);
     const modalQty = modalCartItem ? (Number(modalCartItem.qty) || 1) : 0;
@@ -4507,23 +4534,8 @@ window.openCoffretScentsModal = function(comboId) {
     `;
   }).join('');
 
-  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
-  if (modalUpsellWrap) {
-    const upsellInfo = getUpsellGiftSetInfo(product);
-    modalUpsellWrap.innerHTML = `
-      <div class="modal-upsell-3ml-box">
-        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
-        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
-          <span>${upsellInfo.ctaLabel}</span>
-          <span>➔</span>
-        </button>
-      </div>
-    `;
-  }
-
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
-  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 };
 
 window.closeCoffretScentsModal = function() {
