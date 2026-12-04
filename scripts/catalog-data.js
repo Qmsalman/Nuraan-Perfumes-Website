@@ -1129,10 +1129,10 @@ const NURAAN_CATALOG = [
     occasions: ["office","party","casual"],
     seasons: ["summer","all-season"],
     price3mlOption: 399,
-    image: "assets/images/single-wood-glare.jpg",
+    image: "https://lh3.googleusercontent.com/d/11YWuRqTkqDGu9lG-9PyHoA-uOnVE7bcK=w600-h600-c-rw",
     images: [
-      "assets/images/single-wood-glare.jpg",
-      "assets/images/social/wood-glare-sensory-guide.jpg"
+      "https://lh3.googleusercontent.com/d/11YWuRqTkqDGu9lG-9PyHoA-uOnVE7bcK=w1000-h1000-rw",
+      "https://lh3.googleusercontent.com/d/12hNlCer4dLcRue1uit_EWjbqq9A4Ha65=w1000-h1250-rw"
     ]
   },
   {
@@ -1181,10 +1181,10 @@ const NURAAN_CATALOG = [
     occasions: ["office","party","casual"],
     seasons: ["all-season","summer","winter"],
     price3mlOption: 299,
-    image: "assets/images/single-pink-pepper.jpg",
+    image: "https://lh3.googleusercontent.com/d/1ICr0tki89k3tkF7D1r7XDirFidyZRAEl=w600-h600-c-rw",
     images: [
-      "assets/images/single-pink-pepper.jpg",
-      "assets/images/social/pink-pepper-sensory-guide.jpg"
+      "https://lh3.googleusercontent.com/d/1ICr0tki89k3tkF7D1r7XDirFidyZRAEl=w1000-h1000-rw",
+      "https://lh3.googleusercontent.com/d/1zAziyJDt4t-AD-pO5onOsINGjOnbbkpH=w1000-h1250-rw"
     ]
   }
 ];

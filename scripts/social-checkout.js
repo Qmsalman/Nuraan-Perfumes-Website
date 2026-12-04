@@ -336,21 +336,38 @@ Thank you!`;
     let repeatDiscountAmount = 0;
     let repeatDiscountPct = 0;
     let repeatOrderId = '';
+    const basePayable = payable12ml + payableSets + subtotalOther;
     if (window.appliedRepeatDiscount && window.appliedRepeatDiscount.pct) {
       repeatDiscountPct = window.appliedRepeatDiscount.pct;
       repeatOrderId = window.appliedRepeatDiscount.orderId;
-      const basePayable = payable12ml + payableSets + subtotalOther;
       repeatDiscountAmount = Math.round(basePayable * (repeatDiscountPct / 100));
     }
 
-    const grossSubtotal = subtotal12ml + subtotalSets + subtotalOther;
-    const totalDiscount = disc12Amount + discSetsAmount + repeatDiscountAmount;
-    const finalPayable = Math.max(0, (payable12ml + payableSets + subtotalOther) - repeatDiscountAmount);
+    // 4B. First-Time Visitor WELCOME100 Discount (Non-stackable with bundle tiers or Repeat Patron)
+    const config = window.NURAAN_CONFIG || {};
+    const welcomeEnabled = config.welcome100Enabled !== false;
+    const welcomeMin = Number(config.welcome100MinOrder) || 799;
+    const welcomeDisc = Number(config.welcome100Discount) || 100;
+    let welcome100Amount = 0;
+    if (
+      welcomeEnabled &&
+      window.appliedWelcome100 === true &&
+      repeatDiscountAmount === 0 &&
+      disc12Amount === 0 &&
+      discSetsAmount === 0 &&
+      basePayable >= welcomeMin
+    ) {
+      welcome100Amount = welcomeDisc;
+    }
 
-    // 5. Free 1ml Tester Vials (1 per 12ml bottle + 3 per Gift Set)
-    const freeVials12ml = n12 * 1;
-    const freeVialsSets = nSets * 3;
-    const totalFreeVials = freeVials12ml + freeVialsSets;
+    const grossSubtotal = subtotal12ml + subtotalSets + subtotalOther;
+    const totalDiscount = disc12Amount + discSetsAmount + repeatDiscountAmount + welcome100Amount;
+    const finalPayable = Math.max(0, basePayable - repeatDiscountAmount - welcome100Amount);
+
+    // 5. Free 1ml Tester Vials (Disabled: 1ml vials currently out of stock)
+    const freeVials12ml = 0;
+    const freeVialsSets = 0;
+    const totalFreeVials = 0;
     const totalItemsQty = list.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
 
     return {
@@ -375,6 +392,7 @@ Thank you!`;
       repeatDiscountAmount,
       repeatDiscountPct,
       repeatOrderId,
+      welcome100Amount,
       grossSubtotal,
       totalDiscount,
       finalPayable
@@ -384,7 +402,7 @@ Thank you!`;
   /**
    * Order a Multi-Item Scent Selection List on WhatsApp
    */
-  orderSelectionListOnWhatsApp: function(items, totalAmount) {
+  orderSelectionListOnWhatsApp: function(items, totalAmount, upiOrderMeta) {
     const config = window.NURAAN_CONFIG || {};
     const phone = config.whatsappNumber || "918591059608";
     const brandName = config.brandName || "Nuraan Perfumes";
@@ -396,6 +414,9 @@ Thank you!`;
     }
 
     const summary = SocialCheckout.calculateCartSummary(items);
+    if (summary.welcome100Amount > 0 && typeof window.markWelcome100Redeemed === 'function') {
+      window.markWelcome100Redeemed();
+    }
 
     let itemsFormatted = "";
     items.forEach((item, idx) => {
@@ -429,6 +450,9 @@ Thank you!`;
       if (summary.repeatDiscountAmount > 0) {
         discountBreakdown += `• *Repeat Patron Reward (${summary.repeatDiscountPct}% OFF via #${summary.repeatOrderId}):* -${currency}${summary.repeatDiscountAmount.toLocaleString('en-IN')}\n`;
       }
+      if (summary.welcome100Amount > 0) {
+        discountBreakdown += `• *First-Time Welcome Offer (${config.welcome100Code || 'WELCOME100'}):* -${currency}${summary.welcome100Amount.toLocaleString('en-IN')}\n`;
+      }
     }
 
     const countDetails = [];
@@ -438,9 +462,25 @@ Thank you!`;
       const nOther = summary.otherItems.reduce((s, o) => s + (Number(o.qty) || 1), 0);
       countDetails.push(`${nOther} × Other Item${nOther > 1 ? 's' : ''}`);
     }
-    const freeVialLine = summary.totalFreeVials > 0
-      ? `\n• *Complimentary Tester Vials:* ${summary.totalFreeVials} × 1ml Free Vial${summary.totalFreeVials > 1 ? 's' : ''} (Curated by Nuraan)`
+    const freeVialLine = '';
+    const paymentLine = upiOrderMeta && upiOrderMeta.orderId
+      ? `\n• *UPI Payment Reference:* Order #${upiOrderMeta.orderId} (Paid via UPI to ${upiOrderMeta.upiId || config.upiId || ''})`
       : '';
+    const nextStepLine = upiOrderMeta && upiOrderMeta.orderId
+      ? `I have completed the UPI payment of ${currency}${summary.finalPayable.toLocaleString('en-IN')} with Order Ref #${upiOrderMeta.orderId}. Please confirm dispatch.`
+      : `Please share your UPI / GPay / Bank details and confirm estimated delivery timeline.`;
+
+    const shippingBlock = (upiOrderMeta && upiOrderMeta.shipping)
+      ? `*My Shipping Information:*
+Name: ${upiOrderMeta.shipping.name}
+Delivery Address: ${upiOrderMeta.shipping.address}
+City & Pincode: ${upiOrderMeta.shipping.city} - ${upiOrderMeta.shipping.pincode}
+Contact Phone: ${upiOrderMeta.shipping.phone}`
+      : `*My Shipping Information:*
+Name: 
+Delivery Address: 
+City & Pincode: 
+Contact Phone: `;
 
     const message = 
 `✦ *NEW MULTI-ITEM ORDER — ${brandName.toUpperCase()}* ✦
@@ -451,15 +491,11 @@ I would like to place an order for the following items:
 ${itemsFormatted}
 • *Total Items:* ${summary.totalItemsQty} Piece${summary.totalItemsQty > 1 ? 's' : ''} (${countDetails.join(', ')})${freeVialLine}${discountBreakdown}
 • *Total Payable:* ${currency}${summary.finalPayable.toLocaleString('en-IN')}
-• *Shipping:* Free Express All-India Dispatch
+• *Shipping:* Free Express All-India Dispatch${paymentLine}
 
-Please share your UPI / GPay / Bank details and confirm estimated delivery timeline.
+${nextStepLine}
 
-*My Shipping Information:*
-Name: 
-Delivery Address: 
-City & Pincode: 
-Contact Phone: 
+${shippingBlock}
 
 Thank you!`;
 

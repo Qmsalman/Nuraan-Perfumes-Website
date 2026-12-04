@@ -23,7 +23,7 @@ const NURAAN_CONFIG = {
   googleMapsUrl: "https://www.google.com/maps/place/Nuraan+Perfumes/data=!4m2!3m1!1s0x3be7c39092405663:0xb15275cbcba777f4",
 
   // Hero Section Custom Banner Image (Leave empty to use built-in luxury artwork, or paste Google Drive / CDN link)
-  heroBannerUrl: "",
+  heroBannerUrl: "assets/images/hero-desktop.jpg",
   
   // Currency & Region
   currencySymbol: "₹",
@@ -60,6 +60,17 @@ const NURAAN_CONFIG = {
   // Custom "Build Your Own" 6-Piece Gift Set Price:
   customBox3mlPrice: 999,   // Standard Price for Custom 6-Piece Box (Switches to offerPriceCustomBox when offer_zone_enabled is TRUE)
   customBoxMRP: 2499,
+
+  // First-Time Visitor Welcome Offer (Controlled via Google Sheet Website Control Panel)
+  welcome100Enabled: true,
+  welcome100Code: "WELCOME100",
+  welcome100Discount: 100,
+  welcome100MinOrder: 799,
+
+  // Direct UPI Payment Configuration (Overridable via Google Sheet Control Panel)
+  upiId: "7710030099-4@ibl",
+  upiPayeeName: "IRFAN BADAL SHAIKH",
+  upiFallbackQrImage: "assets/images/upi-qr-fallback.jpg",
 
   // Google Sheets Live Sync (Pricing & Olfactory Notes)
   googleSheet: {

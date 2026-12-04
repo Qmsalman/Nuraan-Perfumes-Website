@@ -3273,16 +3273,39 @@ function updateSelectionUI() {
     }
   }
 
-  // 6B. Update Free 1ml Tester Vials Banner in Drawer
+  // 6B. Free 1ml Tester Vials Banner (Hidden: 1ml vials currently out of stock)
   const vialsBanner = document.getElementById("drawer-free-vials-banner");
-  const vialsText = document.getElementById("drawer-free-vials-text");
-  if (vialsBanner && vialsText) {
-    const totalVials = summary.totalFreeVials || 0;
-    if (totalVials > 0) {
-      vialsBanner.style.display = "flex";
-      vialsText.innerHTML = `Complimentary: <strong>${totalVials} Free 1ml Tester Vial${totalVials > 1 ? 's' : ''}</strong> included (Curated by Nuraan)`;
+  if (vialsBanner) {
+    vialsBanner.style.display = "none";
+  }
+
+  // 6C. First-Time Visitor WELCOME100 Quick-Apply Button
+  const cfg = window.NURAAN_CONFIG || {};
+  const w100Enabled = cfg.welcome100Enabled !== false;
+  const w100Min = Number(cfg.welcome100MinOrder) || 799;
+  const w100Disc = Number(cfg.welcome100Discount) || 100;
+  const w100Code = cfg.welcome100Code || "WELCOME100";
+  const w100Btn = document.getElementById("drawer-welcome100-cta");
+  if (w100Btn) {
+    const redeemed = typeof window.hasWelcome100Flag === 'function' && window.hasWelcome100Flag('nuraan_welcome100_redeemed');
+    const hasBundleOrRepeat = (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.repeatDiscountAmount > 0);
+    const basePayable = summary.payable12ml + summary.payableSets + (summary.otherItems || []).reduce((s, o) => s + (Number(o.price) || 0) * (Number(o.qty) || 1), 0);
+
+    if (!w100Enabled || redeemed || hasBundleOrRepeat || count === 0) {
+      w100Btn.style.display = "none";
+    } else if (window.appliedWelcome100 && summary.welcome100Amount > 0) {
+      w100Btn.style.display = "flex";
+      w100Btn.classList.add("applied");
+      w100Btn.innerHTML = `<span>✓ ${w100Code} Applied (-${currency}${w100Disc})</span><span style="font-size:0.72rem;opacity:0.8;">Remove</span>`;
+    } else if (basePayable >= w100Min) {
+      w100Btn.style.display = "flex";
+      w100Btn.classList.remove("applied");
+      w100Btn.innerHTML = `<span>✦ First-Time Visitor? Tap to Apply <strong>${w100Code}</strong> (-${currency}${w100Disc})</span>`;
     } else {
-      vialsBanner.style.display = "none";
+      const diff = w100Min - basePayable;
+      w100Btn.style.display = "flex";
+      w100Btn.classList.remove("applied");
+      w100Btn.innerHTML = `<span>✦ Add ${currency}${diff.toLocaleString('en-IN')} more to unlock <strong>${w100Code}</strong> (-${currency}${w100Disc} on first order)</span>`;
     }
   }
 
@@ -3304,6 +3327,8 @@ function updateSelectionUI() {
   const drawerTotal = document.getElementById("drawer-total-amount");
   if (drawerTotal) drawerTotal.textContent = `${currency}${summary.finalPayable.toLocaleString('en-IN')}`;
 
+  const drawerUpiBtn = document.getElementById("drawer-upi-btn");
+  if (drawerUpiBtn) drawerUpiBtn.disabled = count === 0;
   const drawerWaBtn = document.getElementById("drawer-wa-btn");
   if (drawerWaBtn) drawerWaBtn.disabled = count === 0;
   const drawerIgBtn = document.getElementById("drawer-ig-btn");
@@ -3316,15 +3341,101 @@ function updateSelectionUI() {
 }
 window.updateSelectionUI = updateSelectionUI;
 
+window.hasWelcome100Flag = function(name) {
+  try {
+    if (localStorage.getItem(name) === '1') return true;
+  } catch (e) {}
+  return document.cookie.split('; ').some(row => row.startsWith(name + '=1'));
+};
+
+window.setWelcome100Flag = function(name, days = 90) {
+  try {
+    localStorage.setItem(name, '1');
+  } catch (e) {}
+  const maxAge = days * 24 * 60 * 60;
+  document.cookie = `${name}=1; max-age=${maxAge}; path=/; SameSite=Lax`;
+};
+
+window.markWelcome100Redeemed = function() {
+  window.setWelcome100Flag('nuraan_welcome100_redeemed', 90);
+  window.setWelcome100Flag('nuraan_welcome100_seen', 90);
+};
+
+window.toggleWelcome100Offer = function() {
+  const cfg = window.NURAAN_CONFIG || {};
+  const feedback = document.getElementById("drawer-promo-feedback");
+  if (cfg.welcome100Enabled === false) {
+    if (feedback) {
+      feedback.textContent = "WELCOME100 is currently paused.";
+      feedback.className = "drawer-promo-feedback error";
+      feedback.style.display = "block";
+    }
+    return;
+  }
+  if (window.hasWelcome100Flag('nuraan_welcome100_redeemed')) {
+    if (feedback) {
+      feedback.textContent = "WELCOME100 is valid once per first-time customer.";
+      feedback.className = "drawer-promo-feedback error";
+      feedback.style.display = "block";
+    }
+    return;
+  }
+  if (window.appliedWelcome100) {
+    window.appliedWelcome100 = false;
+    if (feedback) feedback.style.display = "none";
+    window.updateSelectionUI();
+    return;
+  }
+  const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary)
+    ? window.SocialCheckout.calculateCartSummary(window.selectionList)
+    : { grossSubtotal: 0, disc12Amount: 0, discSetsAmount: 0, repeatDiscountAmount: 0, payable12ml: 0, payableSets: 0, otherItems: [] };
+  const minOrder = Number(cfg.welcome100MinOrder) || 799;
+  const basePayable = (summary.payable12ml || 0) + (summary.payableSets || 0);
+
+  if (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.repeatDiscountAmount > 0) {
+    if (feedback) {
+      feedback.textContent = "WELCOME100 cannot be combined with bundle or Repeat Patron discounts.";
+      feedback.className = "drawer-promo-feedback error";
+      feedback.style.display = "block";
+    }
+    return;
+  }
+  if (basePayable < minOrder) {
+    if (feedback) {
+      feedback.textContent = `Add ₹${(minOrder - basePayable).toLocaleString('en-IN')} more (min order ₹${minOrder}) to apply WELCOME100.`;
+      feedback.className = "drawer-promo-feedback error";
+      feedback.style.display = "block";
+    }
+    return;
+  }
+
+  window.appliedWelcome100 = true;
+  if (feedback) {
+    feedback.innerHTML = `✓ <strong>WELCOME100 Applied!</strong> ₹${Number(cfg.welcome100Discount) || 100} off your first order.`;
+    feedback.className = "drawer-promo-feedback success";
+    feedback.style.display = "block";
+  }
+  window.updateSelectionUI();
+};
+
 window.applyRepeatOrderDiscount = function() {
   const input = document.getElementById("drawer-promo-input");
   const feedback = document.getElementById("drawer-promo-feedback");
   if (!input || !feedback) return;
   const raw = input.value.trim();
   if (!raw) {
-    feedback.textContent = "Please enter your previous Order ID (e.g. NP-1001).";
+    feedback.textContent = "Enter WELCOME100 (first order ₹799+) or your previous Order ID (e.g. NP-1001).";
     feedback.className = "drawer-promo-feedback error";
     feedback.style.display = "block";
+    return;
+  }
+
+  const cfg = window.NURAAN_CONFIG || {};
+  const w100Code = (cfg.welcome100Code || "WELCOME100").toUpperCase();
+  if (raw.toUpperCase() === w100Code) {
+    window.appliedRepeatDiscount = null;
+    window.appliedWelcome100 = false;
+    window.toggleWelcome100Offer();
     return;
   }
 
@@ -4507,16 +4618,28 @@ window.updateCatalogWardrobeTracker = function() {
 };
 
 function setupWardrobePopupAutoTrigger() {
-  if (sessionStorage.getItem('nuraan_wardrobe_popup_seen')) return;
+  const cfg = window.NURAAN_CONFIG || {};
+  const alreadySeen = typeof window.hasWelcome100Flag === 'function'
+    ? (window.hasWelcome100Flag('nuraan_welcome100_seen') || window.hasWelcome100Flag('nuraan_welcome100_redeemed'))
+    : !!localStorage.getItem('nuraan_welcome100_seen');
+  if (alreadySeen) return;
 
   let triggered = false;
   const triggerPopup = () => {
     if (triggered) return;
     triggered = true;
-    sessionStorage.setItem('nuraan_wardrobe_popup_seen', '1');
+    if (typeof window.setWelcome100Flag === 'function') {
+      window.setWelcome100Flag('nuraan_welcome100_seen', 90);
+    } else {
+      try { localStorage.setItem('nuraan_welcome100_seen', '1'); } catch (e) {}
+    }
     window.removeEventListener('scroll', checkScroll);
     clearTimeout(timerId);
-    window.openWardrobeOfferModal();
+    if (cfg.welcome100Enabled !== false && typeof window.openWelcome100Toast === 'function') {
+      window.openWelcome100Toast();
+    } else {
+      window.openWardrobeOfferModal();
+    }
   };
 
   // Timer trigger after 7 seconds
@@ -4536,7 +4659,160 @@ function setupWardrobePopupAutoTrigger() {
 }
 
 // ==============================================================================
-// 15. LUXURY ATELIER MOBILE DRAWER NAVIGATION CONTROLLER
+// 16. DIRECT UPI APP + QR FALLBACK CHECKOUT & WELCOME100 TOAST
+// ==============================================================================
+window._currentUpiOrderMeta = null;
+
+window.openWelcome100Toast = function() {
+  const cfg = window.NURAAN_CONFIG || {};
+  if (cfg.welcome100Enabled === false) return;
+  const el = document.getElementById('welcome100-toast');
+  if (!el) return;
+  const codeEl = document.getElementById('welcome100-toast-code');
+  const discEl = document.getElementById('welcome100-toast-disc');
+  const minEl = document.getElementById('welcome100-toast-min');
+  if (codeEl) codeEl.textContent = cfg.welcome100Code || 'WELCOME100';
+  if (discEl) discEl.textContent = `₹${Number(cfg.welcome100Discount) || 100}`;
+  if (minEl) minEl.textContent = `₹${Number(cfg.welcome100MinOrder) || 799}`;
+  el.style.display = 'flex';
+};
+
+window.closeWelcome100Toast = function() {
+  const el = document.getElementById('welcome100-toast');
+  if (el) el.style.display = 'none';
+};
+
+window.openUpiCheckoutModal = function() {
+  if (!window.selectionList || window.selectionList.length === 0) {
+    if (window.SocialCheckout) window.SocialCheckout.showToast("Your Cart is empty! Add scents first.", "error");
+    return;
+  }
+
+  const cfg = window.NURAAN_CONFIG || {};
+  const summary = window.SocialCheckout.calculateCartSummary(window.selectionList);
+  const amount = Number(summary.finalPayable || 0);
+  if (amount <= 0) return;
+
+  const orderId = 'NRN-' + String(Math.floor(1000 + Math.random() * 9000));
+  const upiId = cfg.upiId || '7710030099-4@ibl';
+  const payeeName = cfg.upiPayeeName || 'IRFAN BADAL SHAIKH';
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
+
+  window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount };
+
+  const modal = document.getElementById('upi-payment-modal');
+  const amtEl = document.getElementById('upi-modal-amount');
+  const orderEl = document.getElementById('upi-modal-order-id');
+  const payeeEl = document.getElementById('upi-modal-payee');
+  const vpaEl = document.getElementById('upi-modal-vpa');
+  const appBtn = document.getElementById('upi-pay-app-btn');
+  const qrBox = document.getElementById('upi-qr-box');
+  const fallbackImg = document.getElementById('upi-qr-fallback-img');
+
+  if (amtEl) amtEl.textContent = `₹${amount.toLocaleString('en-IN')}`;
+  if (orderEl) orderEl.textContent = orderId;
+  if (payeeEl) payeeEl.textContent = payeeName;
+  if (vpaEl) vpaEl.textContent = upiId;
+  if (appBtn) appBtn.href = upiUri;
+
+  if (qrBox && fallbackImg) {
+    qrBox.innerHTML = '';
+    fallbackImg.style.display = 'none';
+    try {
+      if (typeof window.QRCode === 'function') {
+        new window.QRCode(qrBox, {
+          text: upiUri,
+          width: 190,
+          height: 190,
+          colorDark: '#14171E',
+          colorLight: '#FFFFFF',
+          correctLevel: window.QRCode.CorrectLevel.H
+        });
+      } else {
+        fallbackImg.src = cfg.upiFallbackQrImage || 'assets/images/upi-qr-fallback.jpg';
+        fallbackImg.style.display = 'block';
+      }
+    } catch (err) {
+      fallbackImg.src = cfg.upiFallbackQrImage || 'assets/images/upi-qr-fallback.jpg';
+      fallbackImg.style.display = 'block';
+    }
+  }
+
+  // Pre-fill saved shipping details if available
+  try {
+    const saved = JSON.parse(localStorage.getItem('nuraan_shipping_info') || 'null');
+    if (saved) {
+      if (document.getElementById('upi-ship-name')) document.getElementById('upi-ship-name').value = saved.name || '';
+      if (document.getElementById('upi-ship-phone')) document.getElementById('upi-ship-phone').value = saved.phone || '';
+      if (document.getElementById('upi-ship-address')) document.getElementById('upi-ship-address').value = saved.address || '';
+      if (document.getElementById('upi-ship-city')) document.getElementById('upi-ship-city').value = saved.city || '';
+      if (document.getElementById('upi-ship-pincode')) document.getElementById('upi-ship-pincode').value = saved.pincode || '';
+    }
+  } catch (e) {}
+
+  // Always start on Step 1 (Shipping) before revealing UPI payment
+  const shipStep = document.getElementById('upi-shipping-step');
+  const payStep = document.getElementById('upi-payment-step');
+  const errEl = document.getElementById('upi-ship-error');
+  if (shipStep) shipStep.style.display = 'flex';
+  if (payStep) payStep.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
+
+  if (modal) modal.classList.add('active');
+};
+
+window.proceedToUpiPaymentStep = function() {
+  const name = (document.getElementById('upi-ship-name')?.value || '').trim();
+  const phone = (document.getElementById('upi-ship-phone')?.value || '').replace(/\s+/g, '');
+  const address = (document.getElementById('upi-ship-address')?.value || '').trim();
+  const city = (document.getElementById('upi-ship-city')?.value || '').trim();
+  const pincode = (document.getElementById('upi-ship-pincode')?.value || '').trim();
+  const errEl = document.getElementById('upi-ship-error');
+
+  const showErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
+  };
+
+  if (name.length < 2) return showErr('Please enter your full name.');
+  if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) return showErr('Please enter a valid 10-digit Indian mobile/WhatsApp number.');
+  if (address.length < 6) return showErr('Please enter your complete delivery address.');
+  if (city.length < 2) return showErr('Please enter your city & state.');
+  if (!/^\d{6}$/.test(pincode)) return showErr('Please enter a valid 6-digit PIN code.');
+
+  if (errEl) errEl.style.display = 'none';
+  const shipping = { name, phone, address, city, pincode };
+  window._currentUpiOrderMeta = Object.assign(window._currentUpiOrderMeta || {}, { shipping });
+  try { localStorage.setItem('nuraan_shipping_info', JSON.stringify(shipping)); } catch (e) {}
+
+  const sumEl = document.getElementById('upi-ship-summary');
+  if (sumEl) sumEl.textContent = `${name} • ${phone} • ${city} (${pincode})`;
+
+  const shipStep = document.getElementById('upi-shipping-step');
+  const payStep = document.getElementById('upi-payment-step');
+  if (shipStep) shipStep.style.display = 'none';
+  if (payStep) payStep.style.display = 'block';
+};
+
+window.editUpiShippingStep = function() {
+  const shipStep = document.getElementById('upi-shipping-step');
+  const payStep = document.getElementById('upi-payment-step');
+  if (shipStep) shipStep.style.display = 'flex';
+  if (payStep) payStep.style.display = 'none';
+};
+
+window.closeUpiCheckoutModal = function() {
+  const modal = document.getElementById('upi-payment-modal');
+  if (modal) modal.classList.remove('active');
+};
+
+window.confirmUpiOrderOnWhatsApp = function() {
+  const meta = window._currentUpiOrderMeta || {};
+  window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, meta.amount || 0, meta);
+  window.closeUpiCheckoutModal();
+};
 // ==============================================================================
 window.toggleMobileMenu = function() {
   const overlay = document.getElementById('mobile-nav-overlay');

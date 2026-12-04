@@ -501,6 +501,32 @@ const NuraanSheetsSync = {
           console.log(`[Nuraan Sheets Sync] ✓ Offer Zone enabled: ${isEnabled}`);
           break;
         }
+        case 'welcome100_enabled':
+        case 'enable_welcome100': {
+          const isEnabled = val.toLowerCase() === 'true' || val.toLowerCase() === 'yes' || val.toLowerCase() === 'enable' || val.toLowerCase() === '1';
+          config.welcome100Enabled = isEnabled;
+          console.log(`[Nuraan Sheets Sync] ✓ WELCOME100 enabled: ${isEnabled}`);
+          break;
+        }
+        case 'welcome100_discount': {
+          const num = parseFloat(val.replace(/[^\d.]/g, ''));
+          if (!isNaN(num) && num >= 0) config.welcome100Discount = num;
+          break;
+        }
+        case 'welcome100_min_order': {
+          const num = parseFloat(val.replace(/[^\d.]/g, ''));
+          if (!isNaN(num) && num >= 0) config.welcome100MinOrder = num;
+          break;
+        }
+        case 'upi_id':
+        case 'upi_vpa': {
+          if (val && val.includes('@')) config.upiId = val.trim();
+          break;
+        }
+        case 'upi_payee_name': {
+          if (val) config.upiPayeeName = val.trim();
+          break;
+        }
         case 'offer_name':
         case 'offer_campaign_name': {
           if (val) {
@@ -875,8 +901,8 @@ const NuraanSheetsSync = {
           ? `${nameParts[0]} ${nameParts[nameParts.length - 1].charAt(0)}.` 
           : customerName;
 
-        const rawAmount = parseFloat(String(row[11] || '').replace(/[^0-9.]/g, '')) || 0;
-        const qty = parseInt(row[7], 10) || 1;
+        const rawAmount = parseFloat(String(row[12] || '').replace(/[^0-9.]/g, '')) || 0;
+        const qty = parseInt(row[8], 10) || 1;
 
         parsedOrders.push({
           orderId: rawId,
@@ -884,18 +910,19 @@ const NuraanSheetsSync = {
           maskedName: maskedName,
           date: String(row[2] || '').trim(),
           city: String(row[4] || '').trim(),
-          productType: String(row[5] || '').trim(),
-          items: qty > 1 ? `${qty} × ${String(row[6] || '').trim()}` : String(row[6] || '').trim(),
+          address: String(row[5] || '').trim(),
+          productType: String(row[6] || '').trim(),
+          items: qty > 1 ? `${qty} × ${String(row[7] || '').trim()}` : String(row[7] || '').trim(),
           qty: qty,
-          freeVials: parseInt(row[8], 10) || 0,
+          freeVials: parseInt(row[9], 10) || 0,
           orderAmount: rawAmount,
-          paymentStatus: String(row[15] || 'Paid').trim(),
-          status: String(row[16] || 'Processing').trim(),
-          phone: String(row[17] || '').trim(),
-          courier: String(row[18] || 'Express Logistics').trim(),
-          awb: String(row[19] || '-').trim(),
-          trackingUrl: String(row[20] || '').trim(),
-          eta: String(row[21] || 'Estimated 2-3 Business Days').trim()
+          paymentStatus: String(row[16] || 'Paid').trim(),
+          status: String(row[17] || 'Processing').trim(),
+          phone: String(row[18] || '').trim(),
+          courier: String(row[19] || 'Express Logistics').trim(),
+          awb: String(row[20] || '-').trim(),
+          trackingUrl: String(row[21] || '').trim(),
+          eta: String(row[22] || 'Estimated 2-3 Business Days').trim()
         });
       }
 
