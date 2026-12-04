@@ -1630,6 +1630,9 @@ function renderCustomBoxPillTray() {
 
   const products = window.NURAAN_CATALOG || [];
   tray.innerHTML = products.map(product => {
+    const shortNotes = (product.accords && product.accords.length)
+      ? product.accords.slice(0, 2).join(' • ')
+      : ((product.notes && product.notes.top && product.notes.top.slice(0, 2).join(' • ')) || product.category || 'Pure Attar');
     return `
       <button 
         type="button" 
@@ -1640,7 +1643,11 @@ function renderCustomBoxPillTray() {
       >
         ${product.image ? `<img src="${product.image}" alt="${product.name}" class="picker-pill-thumb" loading="lazy" />` : `<span>✦</span>`}
         <span class="picker-pill-gem" style="display: none; width: 10px; height: 10px; border-radius: 50%; background: ${product.bottleColor || '#C59B27'}; border: 1px solid #D4AF37;"></span>
-        <span class="picker-pill-name">${product.name}</span>
+        <span class="picker-pill-info">
+          <span class="picker-pill-name">${product.name}</span>
+          <span class="picker-pill-notes">${shortNotes}</span>
+        </span>
+        <span class="picker-pill-inspect" role="button" tabindex="0" title="Inspect ${product.name} scent notes" aria-label="Inspect ${product.name} scent notes" onclick="event.stopPropagation(); openNotesModal('${product.id}')">ⓘ</span>
       </button>
     `;
   }).join("");
@@ -3279,7 +3286,13 @@ function updateSelectionUI() {
     vialsBanner.style.display = "none";
   }
 
-  // 6C. First-Time Visitor WELCOME100 Quick-Apply Button
+  // 6C. First-Time Visitor WELCOME100 Quick-Apply Button & Promo Box Visibility
+  const promoBox = document.querySelector(".drawer-promo-box");
+  if (promoBox) {
+    const isDiscountEligible = (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.repeatDiscountAmount > 0 || summary.welcome100Amount > 0);
+    promoBox.style.display = isDiscountEligible ? "none" : "block";
+  }
+
   const cfg = window.NURAAN_CONFIG || {};
   const w100Enabled = cfg.welcome100Enabled !== false;
   const w100Min = Number(cfg.welcome100MinOrder) || 799;
@@ -3479,6 +3492,30 @@ window.applyRepeatOrderDiscount = function() {
   window.updateSelectionUI();
 };
 
+window.generateNextOrderId = function() {
+  let maxNum = 1000;
+  const pools = [
+    (window.NuraanSheetsSync && window.NuraanSheetsSync.orders) || [],
+    window.NURAAN_SAMPLE_ORDERS || []
+  ];
+  pools.forEach(list => {
+    list.forEach(o => {
+      const m = String(o && o.orderId || '').match(/^NP-(\d+)$/i);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (!isNaN(n) && n > maxNum) maxNum = n;
+      }
+    });
+  });
+  try {
+    const localMax = parseInt(localStorage.getItem('nuraan_last_order_num') || '0', 10);
+    if (!isNaN(localMax) && localMax > maxNum) maxNum = localMax;
+  } catch (e) {}
+  const nextNum = maxNum + 1;
+  try { localStorage.setItem('nuraan_last_order_num', String(nextNum)); } catch (e) {}
+  return 'NP-' + String(nextNum);
+};
+
 window.triggerSelectionWhatsApp = function() {
   const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary) 
     ? window.SocialCheckout.calculateCartSummary(window.selectionList) 
@@ -3486,9 +3523,10 @@ window.triggerSelectionWhatsApp = function() {
   const shipping = typeof window.getValidatedInlineShipping === 'function'
     ? window.getValidatedInlineShipping(false)
     : null;
-  const meta = shipping ? { shipping } : null;
+  const orderId = window.generateNextOrderId();
+  const meta = shipping ? { shipping, orderId } : { orderId };
   if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
-    window.logOrderToGoogleSheet('WhatsApp', summary, shipping, 'WA-' + String(Math.floor(1000 + Math.random() * 9000)));
+    window.logOrderToGoogleSheet('WhatsApp', summary, shipping, orderId);
   }
   window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, summary.finalPayable, meta);
 };
@@ -3501,7 +3539,7 @@ window.triggerSelectionInstagram = function() {
     ? window.getValidatedInlineShipping(false)
     : null;
   if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
-    window.logOrderToGoogleSheet('Instagram', summary, shipping, 'IG-' + String(Math.floor(1000 + Math.random() * 9000)));
+    window.logOrderToGoogleSheet('Instagram', summary, shipping, window.generateNextOrderId());
   }
   window.SocialCheckout.inquireSelectionListOnInstagram(window.selectionList, summary.finalPayable, shipping);
 };
@@ -3764,15 +3802,26 @@ window.showSiteQuizResult = function() {
 
     const cfg = window.NURAAN_CONFIG || {};
     const isOffer = Boolean(cfg.introductoryOfferEnabled);
-    const topBottle = isRoyal ? { id: 'surkh-oud', name: 'Surkh Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 649) : 699, regularPrice: 699, desc: 'Aged Assam agarwood & spiced Taif rose. Pure opulent projection.' }
-                    : isSmoky ? { id: 'monarch', name: 'Monarch', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, regularPrice: 499, desc: 'Fruity pineapple, birch smoke & royal musk. A confident beast-mode sillage.' }
-                    : { id: 'garnet-540', name: 'Garnet 540', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, regularPrice: 499, desc: 'Sweet saffron, amber crystals & cedar warmth. Delicious, warm, and gets compliments everywhere.' };
+    const catalog = window.NURAAN_CATALOG || [];
+    const combos = window.NURAAN_COMBOS || [];
+    const getProdMrp = (id, fallback) => {
+      const p = catalog.find(x => x.id === id);
+      return (p && p.originalMrp) ? p.originalMrp : fallback;
+    };
+    const getComboMrp = (id, fallback) => {
+      const c = combos.find(x => x.id === id);
+      return (c && c.mrp) ? c.mrp : fallback;
+    };
 
-    const secondBottle = isFresh ? { id: 'regent', name: 'Regent', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, regularPrice: 499, desc: 'Italian orange blossom, black pepper & Mysore sandalwood. Gentlemanly freshness.' }
-                       : { id: 'cedar', name: 'Cedar', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, regularPrice: 499, desc: 'Calm mountain cedarwood, spiced cypress & warm tonka. Clean and grounding.' };
+    const topBottle = isRoyal ? { id: 'surkh-oud', name: 'Surkh Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 649) : 699, mrp: getProdMrp('surkh-oud', 3500), desc: 'Aged Assam agarwood & spiced Taif rose. Pure opulent projection.' }
+                    : isSmoky ? { id: 'monarch', name: 'Monarch', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('monarch', 32000), desc: 'Fruity pineapple, birch smoke & royal musk. A confident beast-mode sillage.' }
+                    : { id: 'garnet-540', name: 'Garnet 540', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('garnet-540', 28000), desc: 'Sweet saffron, amber crystals & cedar warmth. Delicious, warm, and gets compliments everywhere.' };
 
-    const giftBox = isRoyal ? { id: 'combo-oud', name: 'Oud Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, regularPrice: 999, desc: 'Experience Surkh Oud, Velvet Oud, Safwan Oud, and 3 more in a royal box.' }
-                            : { id: 'combo-french', name: 'French Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, regularPrice: 999, desc: 'Includes Garnet 540 and Regent, plus Monarch, Cedar, Victor & Rumo in a coffret.' };
+    const secondBottle = isFresh ? { id: 'regent', name: 'Regent', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('regent', 8500), desc: 'Italian orange blossom, black pepper & Mysore sandalwood. Gentlemanly freshness.' }
+                       : { id: 'cedar', name: 'Cedar', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('cedar', 16500), desc: 'Calm mountain cedarwood, spiced cypress & warm tonka. Clean and grounding.' };
+
+    const giftBox = isRoyal ? { id: 'combo-oud', name: 'Oud Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-oud', 2499), desc: 'Experience Surkh Oud, Velvet Oud, Safwan Oud, and 3 more in a royal box.' }
+                            : { id: 'combo-french', name: 'French Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-french', 2499), desc: 'Includes Garnet 540 and Regent, plus Monarch, Cedar, Victor & Rumo in a coffret.' };
 
     const isTopInCart = window.selectionList.some(item => item.id === topBottle.id);
     const isSecondInCart = window.selectionList.some(item => item.id === secondBottle.id);
@@ -3788,7 +3837,7 @@ window.showSiteQuizResult = function() {
         <div>
           <div class="rec-price-row">
             <span class="rec-price">₹${topBottle.price}</span>
-            <span class="rec-mrp">₹${topBottle.regularPrice}</span>
+            ${topBottle.mrp > topBottle.price ? `<span class="rec-mrp">MRP ₹${topBottle.mrp.toLocaleString('en-IN')}</span>` : ''}
             <span style="font-size: 0.72rem; color: #059669; font-weight: 700;">12ml Roll-on</span>
           </div>
           <div class="rec-card-single-action" style="margin-top: 10px;">
@@ -3808,7 +3857,7 @@ window.showSiteQuizResult = function() {
         <div>
           <div class="rec-price-row">
             <span class="rec-price">₹${secondBottle.price}</span>
-            <span class="rec-mrp">₹${secondBottle.regularPrice}</span>
+            ${secondBottle.mrp > secondBottle.price ? `<span class="rec-mrp">MRP ₹${secondBottle.mrp.toLocaleString('en-IN')}</span>` : ''}
             <span style="font-size: 0.72rem; color: #059669; font-weight: 700;">12ml Roll-on</span>
           </div>
           <div class="rec-card-single-action" style="margin-top: 10px;">
@@ -3828,7 +3877,7 @@ window.showSiteQuizResult = function() {
         <div>
           <div class="rec-price-row">
             <span class="rec-price">₹${giftBox.price}</span>
-            <span class="rec-mrp">₹${giftBox.regularPrice}</span>
+            ${giftBox.mrp > giftBox.price ? `<span class="rec-mrp">MRP ₹${giftBox.mrp.toLocaleString('en-IN')}</span>` : ''}
             <span style="font-size: 0.72rem; color: #059669; font-weight: 700;">6 × 3ml Box</span>
           </div>
           <div class="rec-card-single-action" style="margin-top: 10px;">
@@ -4831,7 +4880,9 @@ window.openUpiCheckoutModal = function() {
   const amount = Number(summary.finalPayable || 0);
   if (amount <= 0) return;
 
-  const orderId = 'NRN-' + String(Math.floor(1000 + Math.random() * 9000));
+  const orderId = typeof window.generateNextOrderId === 'function'
+    ? window.generateNextOrderId()
+    : 'NP-' + String(Math.floor(1003 + Math.random() * 900));
   const upiId = cfg.upiId || '7710030099-4@ibl';
   const payeeName = cfg.upiPayeeName || 'IRFAN BADAL SHAIKH';
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
