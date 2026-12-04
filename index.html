@@ -340,7 +340,7 @@
               "@type": "Product",
               "@id": "https://nuraanperfumes.in/#combo-oud",
               "name": "Oud Discovery Gift Set • 6 × 3ml Precision Roll-Ons",
-              "description": "Six aged Assam agarwood, amber, and spice attars (Camel Oud, Amir Majlis, Safwan Oud, Surkh Oud, Velvet Oud, Black Night) in a luxury coffret.",
+              "description": "Six aged Assam agarwood, amber, and spice attars (Bayan, Camel Oud, Amir Majlis, Safwan Oud, Surkh Oud, Wood Glare) in a luxury coffret.",
               "image": "https://lh3.googleusercontent.com/d/1hXwPFeQJa2ZS9lmqUwu6vTWOsrvmKcoB=w800-h800-rw",
               "sku": "NP-SET-OUD-6X3",
               "brand": { "@type": "Brand", "name": "Nuraan Perfumes" },
@@ -469,7 +469,7 @@
 
   <!-- 1. PROMOTIONAL ANNOUNCEMENT BAR -->
   <aside class="announcement-bar" id="announcement-bar" aria-label="Announcement">
-    <span id="announcement-text">✦ 100% Pure Alcohol-Free Attars • Precision Roll-on Bottles • Inquire & Order via WhatsApp & Instagram ✦</span>
+    <span id="announcement-text">✦ 100% Pure Alcohol-Free Attars • 1 Free 1ml Tester Vial per 12ml Bottle • 3 Free Vials per Gift Set ✦</span>
     <a href="#track" onclick="openTrackingModal(); return false;" class="announcement-track-link">Track Consignment ➔</a>
   </aside>
 
@@ -799,6 +799,10 @@
           Six handcrafted precision roll-on attars (6 × 3ml) presented in our bespoke gift coffrets. 
           Explore the distinct French, Arabic, Women's, and Oud wardrobes.
         </p>
+        <div class="free-vial-section-pill">
+          <span>✦</span>
+          <span>Includes <strong>3 Free 1ml Tester Vials</strong> with every Gift Set</span>
+        </div>
       </div>
 
       <!-- High-Impact Mix & Match Multi-Box Banner -->
@@ -931,6 +935,10 @@
         <p class="section-subtitle">
           Handcrafted 12ml luxury roll-on flacons distilled from aged agarwood, Mysore sandalwood, crimson rose, and solar ambergris. Pure concentrated perfume oil, 100% alcohol-free.
         </p>
+        <div class="free-vial-section-pill" style="margin-top: 10px;">
+          <span>✦</span>
+          <span>Includes <strong>1 Free 1ml Tester Vial</strong> with every 12ml bottle</span>
+        </div>
         <div style="margin-top: 14px;">
           <button type="button" class="btn-wardrobe-tiers-trigger" onclick="openWardrobeOfferModal()">
             <span>✦ View Bundle Tiers (Up to 30% Off)</span>
@@ -1370,11 +1378,13 @@
               </div>
             </div>
 
-            <div class="modal-action-bar-row">
+            <div class="modal-action-bar-row" id="modal-action-bar-row" style="flex-direction: column; gap: 10px;">
               <button type="button" class="btn-modal-cart-primary" id="modal-sel-btn" onclick="if(currentModalProductId) toggleSelection(currentModalProductId)" style="width: 100%; justify-content: center; padding: 14px 20px; font-size: 0.95rem;">
                 <span class="selection-icon">+</span>
                 <span class="selection-label">Add to Cart</span>
               </button>
+              <div id="modal-qty-stepper-wrap" style="display: none; width: 100%;"></div>
+              <div id="modal-upsell-3ml-wrap" style="width: 100%;"></div>
             </div>
           </div>
         </div>
@@ -1446,6 +1456,11 @@
             <button type="button" class="btn-apply-promo" onclick="window.applyRepeatOrderDiscount()">Apply</button>
           </div>
           <div class="drawer-promo-feedback" id="drawer-promo-feedback" style="display: none;"></div>
+        </div>
+
+        <div class="drawer-free-vials-banner" id="drawer-free-vials-banner" style="display: none;">
+          <span class="vial-sparkle">✦</span>
+          <span id="drawer-free-vials-text">Complimentary: <strong>1 Free 1ml Tester Vial</strong> included</span>
         </div>
 
         <div class="drawer-summary-row">

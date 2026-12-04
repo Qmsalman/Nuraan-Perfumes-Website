@@ -51,6 +51,8 @@ All single bottles are 12ml roll-ons priced between ₹399 and ₹799 (with free
 | **Safwan Oud** | `/#safwan-oud` | Arabic | Arabian Tobacco | Sweet Cambodian oud, dried dark fruit glaze, balsamic woods | ₹799 |
 | **Camel Oud** | `/#camel-oud` | Arabic | Camel Oud | Sun-warmed desert frankincense, smoky cedar, golden amber resin | ₹799 |
 | **Surkh Oud** | `/#surkh-oud` | Arabic | Red Tobacco | Sweet Taif rose, Cuban tobacco leaf, spicy nutmeg, dark Indian agarwood | ₹799 |
+| **Wood Glare** | `/#wood-glare` | Oud | Hatkora | Wild Assamese Hatkora citrus, spiced ginger, smoky aged agarwood, warm amber | ₹699 |
+| **Pink Pepper** | `/#pink-pepper` | Women | Pink Pepper | Sparkling pink peppercorn, Damask rose, pink peony, velvet white musk | ₹499 |
 
 *Legal Disclaimer: Scent profile references (BR 540, Aventus, Icon, etc.) are used solely to indicate olfactory style and family under fair-use guidelines. Nuraan Perfumes is an independent house with no affiliation, endorsement, or sponsorship from original trademark holders.*
 
