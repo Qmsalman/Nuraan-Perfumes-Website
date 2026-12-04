@@ -1441,16 +1441,17 @@
       </div>
 
       <div class="drawer-footer">
-        <!-- Repeat Customer Discount (Order ID Validator) -->
+        <!-- First-Time Welcome & Repeat Customer Discount -->
         <div class="drawer-promo-box">
-          <div class="drawer-promo-label">✦ Repeat Customer Discount</div>
+          <div class="drawer-promo-label">✦ Offer Code / Repeat Customer</div>
+          <button type="button" id="drawer-welcome100-cta" onclick="window.toggleWelcome100Offer()" style="display: none; width: 100%; justify-content: space-between; align-items: center; padding: 8px 12px; margin-bottom: 8px; border-radius: 8px; border: 1px dashed var(--accent-gold); background: rgba(196, 154, 69, 0.12); color: #F5E6C8; font-size: 0.78rem; cursor: pointer; text-align: left;"></button>
           <div class="drawer-promo-input-wrap">
             <input 
               type="text" 
               id="drawer-promo-input" 
               class="drawer-promo-input" 
-              placeholder="Enter Last Order ID (e.g. NP-1001)" 
-              aria-label="Last Order ID for repeat patron discount"
+              placeholder="Enter WELCOME100 or Order ID (NP-1001)" 
+              aria-label="Offer code or last Order ID"
               onkeydown="if(event.key === 'Enter'){ window.applyRepeatOrderDiscount(); }"
             />
             <button type="button" class="btn-apply-promo" onclick="window.applyRepeatOrderDiscount()">Apply</button>
@@ -1481,6 +1482,9 @@
         </div>
 
         <div class="drawer-actions-col">
+          <button type="button" class="btn-primary-brass" id="drawer-upi-btn" onclick="openUpiCheckoutModal()" style="width: 100%; justify-content: center; padding: 12px 16px; margin-bottom: 8px; font-weight: 700; cursor: pointer;">
+            <span>⚡ Pay via Any UPI App / QR</span>
+          </button>
           <button type="button" class="btn-order-wa" id="drawer-wa-btn" onclick="triggerSelectionWhatsApp()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
               <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
@@ -2007,7 +2011,79 @@
     </div>
   </div>
 
+  <!-- 15. FIRST-TIME VISITOR WELCOME100 TOAST (90-DAY CAP) -->
+  <div id="welcome100-toast" role="region" aria-label="First-time visitor welcome offer" style="display: none; position: fixed; bottom: 84px; left: 20px; z-index: 9990; max-width: 340px; background: #14171E; border: 1px solid rgba(196, 154, 69, 0.55); border-radius: 14px; padding: 14px 16px; box-shadow: 0 14px 36px rgba(0,0,0,0.45); color: #F7F3EA; gap: 12px; align-items: flex-start;">
+    <div style="flex: 1;">
+      <div style="font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #D4AF37; font-weight: 700;">✦ First-Time Visitor Privilege</div>
+      <div style="font-size: 0.9rem; font-weight: 600; margin: 4px 0;">Get <span id="welcome100-toast-disc">₹100</span> Off Your First Order (<span id="welcome100-toast-min">₹799</span>+)</div>
+      <div style="font-size: 0.76rem; color: #CBD5E1; line-height: 1.4;">Use code <strong id="welcome100-toast-code" style="color: #F5E6C8;">WELCOME100</strong> in your cart. Valid once per new patron (non-stackable with bundle tiers).</div>
+      <button type="button" onclick="closeWelcome100Toast(); openSelectionDrawer();" style="margin-top: 8px; background: #C49A45; color: #14171E; border: none; border-radius: 6px; padding: 6px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;">View Cart &amp; Apply</button>
+    </div>
+    <button type="button" onclick="closeWelcome100Toast()" aria-label="Dismiss welcome offer" style="background: transparent; border: none; color: #94A3B8; font-size: 1rem; cursor: pointer; line-height: 1;">✕</button>
+  </div>
+
+  <!-- 16. DIRECT UPI APP + QR FALLBACK CHECKOUT MODAL -->
+  <div class="modal-overlay" id="upi-payment-modal" role="dialog" aria-modal="true" aria-labelledby="upi-modal-title" onclick="if(event.target === this) closeUpiCheckoutModal()">
+    <div class="modal-window" style="max-width: 460px; padding: 24px; text-align: left; max-height: 92vh; overflow-y: auto;">
+      <button class="modal-close-btn" onclick="closeUpiCheckoutModal()" aria-label="Close UPI payment dialog">✕</button>
+      <div style="text-align: center; margin-bottom: 14px;">
+        <span style="font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); font-weight: 700;">Direct UPI Checkout • 0% Fee</span>
+        <h3 class="modal-title" id="upi-modal-title" style="margin: 4px 0;">Shipping &amp; Payment</h3>
+        <p style="font-size: 0.82rem; color: var(--color-text-muted); margin: 0;">Order Ref: <strong id="upi-modal-order-id" style="color: var(--accent-gold-light);">NRN-0000</strong> • Payable: <strong id="upi-modal-amount" style="color: #fff;">₹0</strong></p>
+      </div>
+
+      <!-- STEP 1: DELIVERY DETAILS -->
+      <div id="upi-shipping-step" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+        <div style="font-size: 0.76rem; font-weight: 700; color: var(--accent-gold-light); text-transform: uppercase; letter-spacing: 0.06em;">1. Delivery Details (Required Before Payment)</div>
+        <input type="text" id="upi-ship-name" class="drawer-promo-input" placeholder="Full Name *" autocomplete="name" style="width: 100%; box-sizing: border-box;" />
+        <input type="tel" id="upi-ship-phone" class="drawer-promo-input" placeholder="10-Digit WhatsApp / Mobile Number *" maxlength="15" autocomplete="tel" style="width: 100%; box-sizing: border-box;" />
+        <textarea id="upi-ship-address" class="drawer-promo-input" rows="2" placeholder="House / Flat No., Building, Street, Landmark *" style="width: 100%; box-sizing: border-box; resize: vertical; font-family: inherit;"></textarea>
+        <div style="display: grid; grid-template-columns: 1fr 120px; gap: 8px;">
+          <input type="text" id="upi-ship-city" class="drawer-promo-input" placeholder="City &amp; State *" autocomplete="address-level2" style="width: 100%; box-sizing: border-box;" />
+          <input type="text" id="upi-ship-pincode" class="drawer-promo-input" placeholder="6-Digit PIN *" maxlength="6" inputmode="numeric" autocomplete="postal-code" style="width: 100%; box-sizing: border-box;" />
+        </div>
+        <div id="upi-ship-error" style="display: none; font-size: 0.76rem; color: #F87171;"></div>
+        <button type="button" id="upi-continue-btn" class="btn-primary-brass" onclick="proceedToUpiPaymentStep()" style="width: 100%; justify-content: center; padding: 12px 16px; font-weight: 700; cursor: pointer;">
+          <span>Continue to UPI Payment →</span>
+        </button>
+      </div>
+
+      <!-- STEP 2: UPI APP / QR PAYMENT -->
+      <div id="upi-payment-step" style="display: none; text-align: center;">
+        <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.76rem; text-align: left;">
+          <span id="upi-ship-summary" style="color: #CBD5E1;"></span>
+          <button type="button" onclick="editUpiShippingStep()" style="background: none; border: none; color: var(--accent-gold-light); text-decoration: underline; cursor: pointer; font-size: 0.74rem;">Edit</button>
+        </div>
+
+        <a id="upi-pay-app-btn" href="#" class="btn-primary-brass" style="display: flex; width: 100%; justify-content: center; padding: 13px 18px; font-weight: 700; text-decoration: none; margin-bottom: 12px;">
+          <span>⚡ Pay via Any UPI App (GPay / PhonePe / Paytm)</span>
+        </a>
+
+        <div style="font-size: 0.74rem; color: var(--color-text-muted); margin-bottom: 10px;">— or scan QR from any UPI app —</div>
+
+        <div style="display: inline-flex; flex-direction: column; align-items: center; background: #FFFFFF; padding: 14px; border-radius: 12px; margin-bottom: 12px;">
+          <div id="upi-qr-box" style="display: flex; justify-content: center; align-items: center;"></div>
+          <img id="upi-qr-fallback-img" src="assets/images/upi-qr-fallback.jpg" alt="Nuraan Perfumes UPI QR Code" style="display: none; width: 190px; height: auto; border-radius: 6px;" />
+        </div>
+
+        <div style="font-size: 0.76rem; color: #CBD5E1; margin-bottom: 14px; line-height: 1.45;">
+          Payee: <strong id="upi-modal-payee">IRFAN BADAL SHAIKH</strong><br>
+          UPI ID: <code id="upi-modal-vpa" style="color: var(--accent-gold-light);">7710030099-4@ibl</code>
+        </div>
+
+        <button type="button" class="btn-order-wa" onclick="confirmUpiOrderOnWhatsApp()" style="width: 100%; justify-content: center; padding: 12px 16px;">
+          <span>✓ I've Completed Payment — Confirm on WhatsApp</span>
+        </button>
+      </div>
+
+      <p style="font-size: 0.7rem; color: #718096; margin-top: 10px; line-height: 1.4; text-align: center;">
+        We never ask for UPI PINs or OTPs. Official WhatsApp: +91 85910 59608.
+      </p>
+    </div>
+  </div>
+
   <!-- Application Scripts -->
+  <script src="scripts/qrcode.min.js" defer></script>
   <script src="scripts/config.js?v=3.8" defer></script>
   <script src="scripts/catalog-data.js?v=3.8" defer></script>
   <script src="scripts/social-checkout.js?v=3.8" defer></script>
