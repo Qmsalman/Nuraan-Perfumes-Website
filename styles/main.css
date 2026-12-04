@@ -2956,20 +2956,89 @@ img {
   gap: 8px;
 }
 
-.attar-picker-pill {
-  padding: 8px 12px;
+#custom-box-attar-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  #custom-box-attar-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.attar-picker-pill.custom-box-mini-card {
+  padding: 0;
   border-radius: 12px;
   background: #FFFFFF;
   border: 1.5px solid var(--color-border);
-  font-size: 0.78rem;
-  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  min-width: 0;
+}
+
+.attar-picker-pill.custom-box-mini-card:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(197, 160, 89, 0.14);
+}
+
+.attar-picker-pill.custom-box-mini-card.selected {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 1.5px var(--accent-gold);
+  background: #FFFFFF;
   color: var(--color-text-main);
+}
+
+.custom-box-select-area {
   display: flex;
   align-items: center;
   gap: 8px;
-  transition: all 0.2s ease;
+  padding: 9px 10px;
+  background: transparent;
+  border: none;
+  width: 100%;
   text-align: left;
   cursor: pointer;
+  color: var(--color-text-main);
+  font-family: inherit;
+  transition: background 0.18s ease;
+  min-width: 0;
+}
+
+.attar-picker-pill.custom-box-mini-card.selected .custom-box-select-area {
+  background: var(--accent-gold);
+  color: #FFFFFF;
+}
+
+.custom-box-select-area:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.custom-box-inspect-footer {
+  width: 100%;
+  padding: 5px 8px;
+  background: #FAF6EE;
+  border: none;
+  border-top: 1px solid rgba(197, 160, 89, 0.28);
+  color: #8C6A2E;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  font-family: inherit;
+}
+
+.custom-box-inspect-footer:hover {
+  background: #163028;
+  color: #FAF6EE;
 }
 
 .picker-pill-info {
@@ -2977,6 +3046,15 @@ img {
   flex-direction: column;
   min-width: 0;
   line-height: 1.25;
+  flex: 1;
+}
+
+.picker-pill-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .picker-pill-notes {
@@ -2986,56 +3064,10 @@ img {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 145px;
 }
 
-.attar-picker-pill.selected .picker-pill-notes {
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.picker-pill-inspect {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #8C6A2E;
-  background: rgba(197, 160, 89, 0.14);
-  border: 1px solid rgba(197, 160, 89, 0.35);
-  flex-shrink: 0;
-  margin-left: 2px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.picker-pill-inspect:hover {
-  background: #163028;
-  color: #FAF6EE;
-}
-
-.attar-picker-pill.selected .picker-pill-inspect {
-  background: rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.45);
-}
-
-.attar-picker-pill:hover {
-  border-color: var(--accent-gold);
-  transform: translateY(-1px);
-}
-
-.attar-picker-pill.selected {
-  background: var(--accent-gold);
-  color: #FFFFFF;
-  border-color: var(--accent-gold);
-}
-
-.attar-picker-pill:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
+.attar-picker-pill.custom-box-mini-card.selected .picker-pill-notes {
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* Builder Actions Bar */
