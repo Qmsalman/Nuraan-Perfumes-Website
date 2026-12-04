@@ -474,7 +474,7 @@ Thank you!`;
       ? `*My Shipping Information:*
 Name: ${upiOrderMeta.shipping.name}
 Delivery Address: ${upiOrderMeta.shipping.address}
-City & Pincode: ${upiOrderMeta.shipping.city} - ${upiOrderMeta.shipping.pincode}
+City & State: ${upiOrderMeta.shipping.city}${upiOrderMeta.shipping.state ? ', ' + upiOrderMeta.shipping.state : ''} - ${upiOrderMeta.shipping.pincode}
 Contact Phone: ${upiOrderMeta.shipping.phone}`
       : `*My Shipping Information:*
 Name: 

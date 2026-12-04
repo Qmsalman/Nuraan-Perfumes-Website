@@ -80,7 +80,8 @@ const NURAAN_CONFIG = {
     notesGid: "356671977",
     pricingGid: "1429582422",
     gid: "1429582422", // Default to Pricing Structure
-    syncOnLoad: true
+    syncOnLoad: true,
+    orderWebhookUrl: "" // Optional: Paste Google Apps Script Web App URL to auto-log orders into Orders & Sales Tracker
   },
 
   // Visitor Tracking & Analytics (Google Tag Manager / GA4)

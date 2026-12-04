@@ -3483,14 +3483,27 @@ window.triggerSelectionWhatsApp = function() {
   const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary) 
     ? window.SocialCheckout.calculateCartSummary(window.selectionList) 
     : { finalPayable: 0 };
-  window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, summary.finalPayable);
+  const shipping = typeof window.getValidatedInlineShipping === 'function'
+    ? window.getValidatedInlineShipping(false)
+    : null;
+  const meta = shipping ? { shipping } : null;
+  if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
+    window.logOrderToGoogleSheet('WhatsApp', summary, shipping, 'WA-' + String(Math.floor(1000 + Math.random() * 9000)));
+  }
+  window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, summary.finalPayable, meta);
 };
 
 window.triggerSelectionInstagram = function() {
   const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary) 
     ? window.SocialCheckout.calculateCartSummary(window.selectionList) 
     : { finalPayable: 0 };
-  window.SocialCheckout.inquireSelectionListOnInstagram(window.selectionList, summary.finalPayable);
+  const shipping = typeof window.getValidatedInlineShipping === 'function'
+    ? window.getValidatedInlineShipping(false)
+    : null;
+  if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
+    window.logOrderToGoogleSheet('Instagram', summary, shipping, 'IG-' + String(Math.floor(1000 + Math.random() * 9000)));
+  }
+  window.SocialCheckout.inquireSelectionListOnInstagram(window.selectionList, summary.finalPayable, shipping);
 };
 
 // ==============================================================================
@@ -3499,23 +3512,8 @@ window.triggerSelectionInstagram = function() {
 window.openTrackingModal = function(orderId) {
   const modal = document.getElementById("tracking-modal");
   if (!modal) return;
-  const modalUpsellWrap = document.getElementById("modal-upsell-3ml-wrap");
-  if (modalUpsellWrap) {
-    const upsellInfo = getUpsellGiftSetInfo(product);
-    modalUpsellWrap.innerHTML = `
-      <div class="modal-upsell-3ml-box">
-        <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
-        <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
-          <span>${upsellInfo.ctaLabel}</span>
-          <span>➔</span>
-        </button>
-      </div>
-    `;
-  }
-
   modal.classList.add("active");
   document.body.style.overflow = "hidden";
-  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 
   const input = document.getElementById("tracking-search-input");
   if (orderId && input) {
@@ -4682,11 +4680,151 @@ window.closeWelcome100Toast = function() {
   if (el) el.style.display = 'none';
 };
 
+window.saveInlineShipping = function() {
+  const shipping = {
+    name: (document.getElementById('drawer-ship-name')?.value || '').trim(),
+    phone: (document.getElementById('drawer-ship-phone')?.value || '').trim(),
+    pincode: (document.getElementById('drawer-ship-pincode')?.value || '').trim(),
+    state: (document.getElementById('drawer-ship-state')?.value || '').trim(),
+    city: (document.getElementById('drawer-ship-city')?.value || '').trim(),
+    address: (document.getElementById('drawer-ship-address')?.value || '').trim()
+  };
+  try { localStorage.setItem('nuraan_shipping_info', JSON.stringify(shipping)); } catch (e) {}
+  return shipping;
+};
+
+window.loadInlineShipping = function() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('nuraan_shipping_info') || 'null');
+    if (!saved) return;
+    if (document.getElementById('drawer-ship-name')) document.getElementById('drawer-ship-name').value = saved.name || '';
+    if (document.getElementById('drawer-ship-phone')) document.getElementById('drawer-ship-phone').value = saved.phone || '';
+    if (document.getElementById('drawer-ship-pincode')) document.getElementById('drawer-ship-pincode').value = saved.pincode || '';
+    if (document.getElementById('drawer-ship-state')) document.getElementById('drawer-ship-state').value = saved.state || '';
+    if (document.getElementById('drawer-ship-city')) document.getElementById('drawer-ship-city').value = saved.city || '';
+    if (document.getElementById('drawer-ship-address')) document.getElementById('drawer-ship-address').value = saved.address || '';
+  } catch (e) {}
+};
+
+window.handleDrawerPincodeInput = async function(rawPin) {
+  const pin = String(rawPin || '').replace(/\D/g, '').slice(0, 6);
+  const pinInput = document.getElementById('drawer-ship-pincode');
+  if (pinInput && pinInput.value !== pin) pinInput.value = pin;
+  window.saveInlineShipping();
+
+  const statusEl = document.getElementById('drawer-pin-status');
+  if (pin.length < 6) {
+    if (statusEl) statusEl.textContent = 'Enter PIN to auto-fill';
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = 'Looking up PIN...';
+  try {
+    const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+    const data = await res.json();
+    const postOffice = Array.isArray(data) && data[0]?.Status === 'Success' && data[0]?.PostOffice?.[0];
+    if (postOffice) {
+      const cityEl = document.getElementById('drawer-ship-city');
+      const stateEl = document.getElementById('drawer-ship-state');
+      if (cityEl && (!cityEl.value.trim() || cityEl.dataset.autoFilled === '1')) {
+        cityEl.value = postOffice.District || postOffice.Block || '';
+        cityEl.dataset.autoFilled = '1';
+      }
+      if (stateEl) {
+        const targetState = postOffice.State || '';
+        const matchOpt = Array.from(stateEl.options).find(o => o.value.toLowerCase() === targetState.toLowerCase());
+        if (matchOpt) stateEl.value = matchOpt.value;
+      }
+      window.saveInlineShipping();
+      if (statusEl) statusEl.textContent = `✓ ${postOffice.District}, ${postOffice.State}`;
+    } else {
+      if (statusEl) statusEl.textContent = 'Enter State & City';
+    }
+  } catch (e) {
+    if (statusEl) statusEl.textContent = 'Enter State & City';
+  }
+};
+
+window.getValidatedInlineShipping = function(requireValid = true) {
+  const name = (document.getElementById('drawer-ship-name')?.value || '').trim();
+  const phone = (document.getElementById('drawer-ship-phone')?.value || '').replace(/\s+/g, '');
+  const pincode = (document.getElementById('drawer-ship-pincode')?.value || '').trim();
+  const state = (document.getElementById('drawer-ship-state')?.value || '').trim();
+  const city = (document.getElementById('drawer-ship-city')?.value || '').trim();
+  const address = (document.getElementById('drawer-ship-address')?.value || '').trim();
+  const errEl = document.getElementById('drawer-ship-error');
+
+  if (!requireValid) {
+    if (!name && !phone && !address && !city && !pincode) return null;
+    return { name, phone, pincode, state, city, address };
+  }
+
+  const showErr = (msg, focusId) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
+    const target = document.getElementById(focusId);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.focus();
+    }
+    return null;
+  };
+
+  if (name.length < 2) return showErr('Please enter your full name.', 'drawer-ship-name');
+  if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) return showErr('Please enter a valid 10-digit Indian mobile/WhatsApp number.', 'drawer-ship-phone');
+  if (!/^\d{6}$/.test(pincode)) return showErr('Please enter a valid 6-digit PIN code.', 'drawer-ship-pincode');
+  if (!state) return showErr('Please select your State / UT.', 'drawer-ship-state');
+  if (city.length < 2) return showErr('Please enter your City / District.', 'drawer-ship-city');
+  if (address.length < 6) return showErr('Please enter your complete delivery address.', 'drawer-ship-address');
+
+  if (errEl) errEl.style.display = 'none';
+  const shipping = { name, phone, pincode, state, city, address };
+  try { localStorage.setItem('nuraan_shipping_info', JSON.stringify(shipping)); } catch (e) {}
+  return shipping;
+};
+
+window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
+  const webhookUrl = window.NURAAN_CONFIG?.googleSheet?.orderWebhookUrl;
+  if (!webhookUrl) return;
+  try {
+    const items = window.selectionList || [];
+    const payload = {
+      orderId: orderId || ('NRN-' + String(Math.floor(1000 + Math.random() * 9000))),
+      source: source || 'Website',
+      date: new Date().toISOString().slice(0, 10),
+      customerName: shipping?.name || '',
+      city: shipping?.city || '',
+      shippingAddress: [shipping?.address, shipping?.city, shipping?.state, shipping?.pincode].filter(Boolean).join(', '),
+      phone: shipping?.phone || '',
+      totalQty: summary?.totalItemsQty || items.length,
+      freeVials: summary?.totalFreeVials || 0,
+      sellingPrice: summary?.finalPayable || 0,
+      items: items.map(i => ({ name: i.name, size: i.size, qty: Number(i.qty) || 1, isGiftSet: Boolean(i.isGiftSet) }))
+    };
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (e) {}
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof window.loadInlineShipping === 'function') window.loadInlineShipping();
+});
+
 window.openUpiCheckoutModal = function() {
   if (!window.selectionList || window.selectionList.length === 0) {
     if (window.SocialCheckout) window.SocialCheckout.showToast("Your Cart is empty! Add scents first.", "error");
     return;
   }
+
+  // Validate inline Delivery Address inside Cart Drawer before opening UPI QR/App
+  const shipping = window.getValidatedInlineShipping(true);
+  if (!shipping) return;
 
   const cfg = window.NURAAN_CONFIG || {};
   const summary = window.SocialCheckout.calculateCartSummary(window.selectionList);
@@ -4698,7 +4836,8 @@ window.openUpiCheckoutModal = function() {
   const payeeName = cfg.upiPayeeName || 'IRFAN BADAL SHAIKH';
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
 
-  window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount };
+  window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount, shipping };
+  window.logOrderToGoogleSheet('Website UPI', summary, shipping, orderId);
 
   const modal = document.getElementById('upi-payment-modal');
   const amtEl = document.getElementById('upi-modal-amount');
@@ -4708,12 +4847,14 @@ window.openUpiCheckoutModal = function() {
   const appBtn = document.getElementById('upi-pay-app-btn');
   const qrBox = document.getElementById('upi-qr-box');
   const fallbackImg = document.getElementById('upi-qr-fallback-img');
+  const sumEl = document.getElementById('upi-ship-summary');
 
   if (amtEl) amtEl.textContent = `₹${amount.toLocaleString('en-IN')}`;
   if (orderEl) orderEl.textContent = orderId;
   if (payeeEl) payeeEl.textContent = payeeName;
   if (vpaEl) vpaEl.textContent = upiId;
   if (appBtn) appBtn.href = upiUri;
+  if (sumEl) sumEl.textContent = `${shipping.name} • ${shipping.phone} • ${shipping.city}, ${shipping.state} (${shipping.pincode})`;
 
   if (qrBox && fallbackImg) {
     qrBox.innerHTML = '';
@@ -4738,69 +4879,25 @@ window.openUpiCheckoutModal = function() {
     }
   }
 
-  // Pre-fill saved shipping details if available
-  try {
-    const saved = JSON.parse(localStorage.getItem('nuraan_shipping_info') || 'null');
-    if (saved) {
-      if (document.getElementById('upi-ship-name')) document.getElementById('upi-ship-name').value = saved.name || '';
-      if (document.getElementById('upi-ship-phone')) document.getElementById('upi-ship-phone').value = saved.phone || '';
-      if (document.getElementById('upi-ship-address')) document.getElementById('upi-ship-address').value = saved.address || '';
-      if (document.getElementById('upi-ship-city')) document.getElementById('upi-ship-city').value = saved.city || '';
-      if (document.getElementById('upi-ship-pincode')) document.getElementById('upi-ship-pincode').value = saved.pincode || '';
-    }
-  } catch (e) {}
-
-  // Always start on Step 1 (Shipping) before revealing UPI payment
-  const shipStep = document.getElementById('upi-shipping-step');
   const payStep = document.getElementById('upi-payment-step');
-  const errEl = document.getElementById('upi-ship-error');
-  if (shipStep) shipStep.style.display = 'flex';
-  if (payStep) payStep.style.display = 'none';
-  if (errEl) errEl.style.display = 'none';
-
-  if (modal) modal.classList.add('active');
-};
-
-window.proceedToUpiPaymentStep = function() {
-  const name = (document.getElementById('upi-ship-name')?.value || '').trim();
-  const phone = (document.getElementById('upi-ship-phone')?.value || '').replace(/\s+/g, '');
-  const address = (document.getElementById('upi-ship-address')?.value || '').trim();
-  const city = (document.getElementById('upi-ship-city')?.value || '').trim();
-  const pincode = (document.getElementById('upi-ship-pincode')?.value || '').trim();
-  const errEl = document.getElementById('upi-ship-error');
-
-  const showErr = (msg) => {
-    if (errEl) {
-      errEl.textContent = msg;
-      errEl.style.display = 'block';
-    }
-  };
-
-  if (name.length < 2) return showErr('Please enter your full name.');
-  if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) return showErr('Please enter a valid 10-digit Indian mobile/WhatsApp number.');
-  if (address.length < 6) return showErr('Please enter your complete delivery address.');
-  if (city.length < 2) return showErr('Please enter your city & state.');
-  if (!/^\d{6}$/.test(pincode)) return showErr('Please enter a valid 6-digit PIN code.');
-
-  if (errEl) errEl.style.display = 'none';
-  const shipping = { name, phone, address, city, pincode };
-  window._currentUpiOrderMeta = Object.assign(window._currentUpiOrderMeta || {}, { shipping });
-  try { localStorage.setItem('nuraan_shipping_info', JSON.stringify(shipping)); } catch (e) {}
-
-  const sumEl = document.getElementById('upi-ship-summary');
-  if (sumEl) sumEl.textContent = `${name} • ${phone} • ${city} (${pincode})`;
-
-  const shipStep = document.getElementById('upi-shipping-step');
-  const payStep = document.getElementById('upi-payment-step');
-  if (shipStep) shipStep.style.display = 'none';
   if (payStep) payStep.style.display = 'block';
+
+  // Close Cart Drawer so it never occludes the UPI Payment modal
+  if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
+  if (modal) modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
 };
 
 window.editUpiShippingStep = function() {
-  const shipStep = document.getElementById('upi-shipping-step');
-  const payStep = document.getElementById('upi-payment-step');
-  if (shipStep) shipStep.style.display = 'flex';
-  if (payStep) payStep.style.display = 'none';
+  window.closeUpiCheckoutModal();
+  if (typeof window.openSelectionDrawer === 'function') window.openSelectionDrawer();
+  const nameEl = document.getElementById('drawer-ship-name');
+  if (nameEl) {
+    setTimeout(() => {
+      nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nameEl.focus();
+    }, 220);
+  }
 };
 
 window.closeUpiCheckoutModal = function() {
