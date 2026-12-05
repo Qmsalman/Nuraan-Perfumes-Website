@@ -4944,6 +4944,8 @@ window.openUpiCheckoutModal = function() {
 
   const payStep = document.getElementById('upi-payment-step');
   if (payStep) payStep.style.display = 'block';
+  const saveFallback = document.getElementById('upi-qr-save-fallback');
+  if (saveFallback) saveFallback.style.display = 'none';
 
   // Close Cart Drawer so it never occludes the UPI Payment modal
   if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
@@ -4974,18 +4976,38 @@ window.copyUpiId = function() {
   const btn = document.getElementById('upi-copy-vpa-btn');
   const onDone = () => {
     if (btn) {
-      const orig = btn.innerHTML;
       btn.innerHTML = '<span>✓ Copied!</span>';
-      setTimeout(() => { btn.innerHTML = orig; }, 2000);
+      setTimeout(() => { btn.innerHTML = '<span>📋 Copy UPI ID</span>'; }, 2200);
     }
     if (window.SocialCheckout && window.SocialCheckout.showToast) {
       window.SocialCheckout.showToast(`✓ Copied UPI ID: ${vpa}`, 'success');
     }
   };
-  if (window.SocialCheckout && window.SocialCheckout.copyToClipboard) {
-    window.SocialCheckout.copyToClipboard(vpa, onDone);
-  } else if (navigator.clipboard) {
+
+  // Synchronous fallback copy first (reliable inside mobile/Instagram WebViews)
+  let copied = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = vpa;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, vpa.length);
+    copied = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) {}
+
+  if (copied) {
+    onDone();
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(vpa).then(onDone).catch(onDone);
+  } else {
+    onDone();
   }
 };
 
@@ -4997,9 +5019,74 @@ window.downloadUpiQr = function() {
   const qrImg = document.querySelector('#upi-qr-box img');
   const fallbackImg = document.getElementById('upi-qr-fallback-img');
 
-  let dataUrl = '';
-  if (qrCanvas) {
-    // Add clean white quiet-zone padding so PhonePe/GPay gallery scanners read reliably
+  const triggerBlobDownload = (blob, fallbackUrl) => {
+    // 1. Try Web Share API with file on mobile (works inside Instagram/mobile browsers)
+    try {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: `Nuraan Perfumes UPI QR (${orderId})`
+        }).then(() => {
+          if (window.SocialCheckout) window.SocialCheckout.showToast('✓ QR ready! Select Save Image or PhonePe/GPay.', 'success');
+        }).catch(() => {
+          // User cancelled share or share failed -> fall through to anchor download
+          doAnchorDownload(blob, fallbackUrl);
+        });
+        return;
+      }
+    } catch (e) {}
+
+    doAnchorDownload(blob, fallbackUrl);
+  };
+
+  const doAnchorDownload = (blob, fallbackDataUrl) => {
+    const url = blob ? URL.createObjectURL(blob) : fallbackDataUrl;
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (blob) setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    // Always reveal the long-press-to-save QR image as backup for Instagram/in-app WebViews
+    const saveWrap = document.getElementById('upi-qr-save-fallback');
+    const saveImg = document.getElementById('upi-qr-save-img');
+    if (saveWrap && saveImg && fallbackDataUrl) {
+      saveImg.src = fallbackDataUrl;
+      saveWrap.style.display = 'block';
+    }
+
+    if (window.SocialCheckout && window.SocialCheckout.showToast) {
+      window.SocialCheckout.showToast('✓ QR ready! Check Downloads or long-press QR to save to Gallery.', 'success');
+    }
+  };
+
+  const exportFromImage = (imgEl) => {
+    try {
+      const pad = 24;
+      const w = imgEl.naturalWidth || imgEl.width || 190;
+      const h = imgEl.naturalHeight || imgEl.height || 190;
+      const out = document.createElement('canvas');
+      out.width = w + pad * 2;
+      out.height = h + pad * 2;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(imgEl, pad, pad, w, h);
+      out.toBlob((blob) => {
+        if (blob) triggerBlobDownload(blob, out.toDataURL('image/png'));
+        else doAnchorDownload(null, imgEl.src);
+      }, 'image/png');
+    } catch (e) {
+      doAnchorDownload(null, imgEl.src);
+    }
+  };
+
+  if (qrCanvas && qrCanvas.width > 0) {
     const pad = 24;
     const out = document.createElement('canvas');
     out.width = qrCanvas.width + pad * 2;
@@ -5008,23 +5095,16 @@ window.downloadUpiQr = function() {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, out.width, out.height);
     ctx.drawImage(qrCanvas, pad, pad);
-    dataUrl = out.toDataURL('image/png');
+    out.toBlob((blob) => {
+      if (blob) triggerBlobDownload(blob, out.toDataURL('image/png'));
+      else doAnchorDownload(null, out.toDataURL('image/png'));
+    }, 'image/png');
   } else if (qrImg && qrImg.src) {
-    dataUrl = qrImg.src;
+    exportFromImage(qrImg);
   } else if (fallbackImg && fallbackImg.src) {
-    dataUrl = fallbackImg.src;
-  }
-
-  if (dataUrl) {
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    if (window.SocialCheckout && window.SocialCheckout.showToast) {
-      window.SocialCheckout.showToast('✓ QR saved! Open PhonePe/GPay → Scan from Gallery.', 'success');
-    }
+    exportFromImage(fallbackImg);
+  } else if (window.SocialCheckout) {
+    window.SocialCheckout.showToast('QR is still loading, please try again.', 'info');
   }
 };
 
