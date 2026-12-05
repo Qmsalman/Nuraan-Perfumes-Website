@@ -2569,7 +2569,7 @@ window.openNotesModal = function(productId, opts) {
       const upsellInfo = getUpsellGiftSetInfo(product);
       modalUpsellWrap.innerHTML = `
         <div class="modal-upsell-3ml-box">
-          <span class="upsell-3ml-text">✦ Also available in 3ml gift set (+3 free 1ml vials)</span>
+          <span class="upsell-3ml-text">✦ Also available in 3ml gift set</span>
           <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
             <span>${upsellInfo.ctaLabel}</span>
             <span>➔</span>
