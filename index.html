@@ -2118,15 +2118,27 @@
 
         <div style="font-size: 0.74rem; color: var(--color-text-muted); margin-bottom: 10px;">— or scan QR from any UPI app —</div>
 
-        <div style="display: inline-flex; flex-direction: column; align-items: center; background: #FFFFFF; padding: 14px; border-radius: 12px; margin-bottom: 12px;">
+        <div style="display: inline-flex; flex-direction: column; align-items: center; background: #FFFFFF; padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid rgba(197, 160, 89, 0.35);">
           <div id="upi-qr-box" style="display: flex; justify-content: center; align-items: center;"></div>
           <img id="upi-qr-fallback-img" src="assets/images/upi-qr-fallback.jpg" alt="Nuraan Perfumes UPI QR Code" style="display: none; width: 190px; height: auto; border-radius: 6px;" />
         </div>
 
-        <div style="font-size: 0.78rem; color: #334155; margin-bottom: 14px; line-height: 1.5;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+          <button type="button" id="upi-download-qr-btn" onclick="window.downloadUpiQr()" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #C5A059; background: #FAF6EE; color: #163028; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+            <span>⬇ Download QR</span>
+          </button>
+          <button type="button" id="upi-copy-vpa-btn" onclick="window.copyUpiId()" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #C5A059; background: #FAF6EE; color: #163028; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+            <span>📋 Copy UPI ID</span>
+          </button>
+        </div>
+
+        <div style="font-size: 0.78rem; color: #334155; margin-bottom: 8px; line-height: 1.5;">
           Payee: <strong id="upi-modal-payee" style="color: #163028;">IRFAN BADAL SHAIKH</strong><br>
           UPI ID: <code id="upi-modal-vpa" style="color: #8C6A2E; font-weight: 700;">7710030099-4@ibl</code>
         </div>
+        <p style="font-size: 0.7rem; color: #64748B; margin: 0 0 12px; line-height: 1.35;">
+          Tip: If PhonePe/GPay blocks direct links, tap <strong>Download QR</strong> and scan from Gallery, or <strong>Copy UPI ID</strong>.
+        </p>
 
         <button type="button" class="btn-order-wa" onclick="confirmUpiOrderOnWhatsApp()" style="width: 100%; justify-content: center; padding: 12px 16px;">
           <span>✓ I've Completed Payment — Confirm on WhatsApp</span>
