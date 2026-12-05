@@ -2125,11 +2125,17 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
           <button type="button" id="upi-download-qr-btn" onclick="window.downloadUpiQr()" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #C5A059; background: #FAF6EE; color: #163028; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
-            <span>⬇ Download QR</span>
+            <span>⬇ Save / Download QR</span>
           </button>
           <button type="button" id="upi-copy-vpa-btn" onclick="window.copyUpiId()" style="padding: 9px 10px; border-radius: 8px; border: 1px solid #C5A059; background: #FAF6EE; color: #163028; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
             <span>📋 Copy UPI ID</span>
           </button>
+        </div>
+
+        <div id="upi-qr-save-fallback" style="display: none; background: #FAF6EE; border: 1px dashed #C5A059; border-radius: 10px; padding: 10px; margin-bottom: 10px; text-align: center;">
+          <div style="font-size: 0.72rem; font-weight: 700; color: #163028; margin-bottom: 6px;">If it didn't auto-save to Gallery:</div>
+          <div style="font-size: 0.68rem; color: #475569; margin-bottom: 8px;">Press &amp; hold (long-press) the QR image below → tap <strong>Save / Download Image</strong></div>
+          <img id="upi-qr-save-img" src="" alt="Save Nuraan UPI QR" style="width: 180px; height: 180px; border-radius: 8px; border: 1px solid rgba(197,160,89,0.4); background: #FFFFFF; display: inline-block;" />
         </div>
 
         <div style="font-size: 0.78rem; color: #334155; margin-bottom: 8px; line-height: 1.5;">
