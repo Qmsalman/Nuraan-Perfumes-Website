@@ -4900,7 +4900,6 @@ window.openUpiCheckoutModal = function() {
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
 
   window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount, shipping };
-  window.logOrderToGoogleSheet('Website UPI', summary, shipping, orderId);
 
   const modal = document.getElementById('upi-payment-modal');
   const amtEl = document.getElementById('upi-modal-amount');
@@ -4944,6 +4943,8 @@ window.openUpiCheckoutModal = function() {
 
   const payStep = document.getElementById('upi-payment-step');
   if (payStep) payStep.style.display = 'block';
+  const saveFallback = document.getElementById('upi-qr-save-fallback');
+  if (saveFallback) saveFallback.style.display = 'none';
 
   // Close Cart Drawer so it never occludes the UPI Payment modal
   if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
@@ -5038,8 +5039,8 @@ window.downloadUpiQr = function() {
     doAnchorDownload(blob, fallbackUrl);
   };
 
-  const doAnchorDownload = (blob, fallbackUrl) => {
-    const url = blob ? URL.createObjectURL(blob) : fallbackUrl;
+  const doAnchorDownload = (blob, fallbackDataUrl) => {
+    const url = blob ? URL.createObjectURL(blob) : fallbackDataUrl;
     if (!url) return;
     const a = document.createElement('a');
     a.href = url;
@@ -5049,8 +5050,17 @@ window.downloadUpiQr = function() {
     a.click();
     document.body.removeChild(a);
     if (blob) setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+    // Always reveal the long-press-to-save QR image as backup for Instagram/in-app WebViews
+    const saveWrap = document.getElementById('upi-qr-save-fallback');
+    const saveImg = document.getElementById('upi-qr-save-img');
+    if (saveWrap && saveImg && fallbackDataUrl) {
+      saveImg.src = fallbackDataUrl;
+      saveWrap.style.display = 'block';
+    }
+
     if (window.SocialCheckout && window.SocialCheckout.showToast) {
-      window.SocialCheckout.showToast('✓ QR saved! Open PhonePe/GPay → Scan from Gallery.', 'success');
+      window.SocialCheckout.showToast('✓ QR ready! Check Downloads or long-press QR to save to Gallery.', 'success');
     }
   };
 
@@ -5099,6 +5109,12 @@ window.downloadUpiQr = function() {
 
 window.confirmUpiOrderOnWhatsApp = function() {
   const meta = window._currentUpiOrderMeta || {};
+  const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary)
+    ? window.SocialCheckout.calculateCartSummary(window.selectionList)
+    : { finalPayable: meta.amount || 0 };
+  if (typeof window.logOrderToGoogleSheet === 'function' && meta.shipping) {
+    window.logOrderToGoogleSheet('Website UPI', summary, meta.shipping, meta.orderId);
+  }
   window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, meta.amount || 0, meta);
   window.closeUpiCheckoutModal();
 };
