@@ -4968,6 +4968,135 @@ window.closeUpiCheckoutModal = function() {
   if (modal) modal.classList.remove('active');
 };
 
+window.copyUpiId = function() {
+  const cfg = window.NURAAN_CONFIG || {};
+  const vpa = (window._currentUpiOrderMeta && window._currentUpiOrderMeta.upiId) || cfg.upiId || '7710030099-4@ibl';
+  const btn = document.getElementById('upi-copy-vpa-btn');
+  const onDone = () => {
+    if (btn) {
+      btn.innerHTML = '<span>✓ Copied!</span>';
+      setTimeout(() => { btn.innerHTML = '<span>📋 Copy UPI ID</span>'; }, 2200);
+    }
+    if (window.SocialCheckout && window.SocialCheckout.showToast) {
+      window.SocialCheckout.showToast(`✓ Copied UPI ID: ${vpa}`, 'success');
+    }
+  };
+
+  // Synchronous fallback copy first (reliable inside mobile/Instagram WebViews)
+  let copied = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = vpa;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, vpa.length);
+    copied = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) {}
+
+  if (copied) {
+    onDone();
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(vpa).then(onDone).catch(onDone);
+  } else {
+    onDone();
+  }
+};
+
+window.downloadUpiQr = function() {
+  const meta = window._currentUpiOrderMeta || {};
+  const orderId = meta.orderId || 'Nuraan';
+  const fileName = `Nuraan-UPI-QR-${orderId}.png`;
+  const qrCanvas = document.querySelector('#upi-qr-box canvas');
+  const qrImg = document.querySelector('#upi-qr-box img');
+  const fallbackImg = document.getElementById('upi-qr-fallback-img');
+
+  const triggerBlobDownload = (blob, fallbackUrl) => {
+    // 1. Try Web Share API with file on mobile (works inside Instagram/mobile browsers)
+    try {
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: `Nuraan Perfumes UPI QR (${orderId})`
+        }).then(() => {
+          if (window.SocialCheckout) window.SocialCheckout.showToast('✓ QR ready! Select Save Image or PhonePe/GPay.', 'success');
+        }).catch(() => {
+          // User cancelled share or share failed -> fall through to anchor download
+          doAnchorDownload(blob, fallbackUrl);
+        });
+        return;
+      }
+    } catch (e) {}
+
+    doAnchorDownload(blob, fallbackUrl);
+  };
+
+  const doAnchorDownload = (blob, fallbackUrl) => {
+    const url = blob ? URL.createObjectURL(blob) : fallbackUrl;
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (blob) setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (window.SocialCheckout && window.SocialCheckout.showToast) {
+      window.SocialCheckout.showToast('✓ QR saved! Open PhonePe/GPay → Scan from Gallery.', 'success');
+    }
+  };
+
+  const exportFromImage = (imgEl) => {
+    try {
+      const pad = 24;
+      const w = imgEl.naturalWidth || imgEl.width || 190;
+      const h = imgEl.naturalHeight || imgEl.height || 190;
+      const out = document.createElement('canvas');
+      out.width = w + pad * 2;
+      out.height = h + pad * 2;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(imgEl, pad, pad, w, h);
+      out.toBlob((blob) => {
+        if (blob) triggerBlobDownload(blob, out.toDataURL('image/png'));
+        else doAnchorDownload(null, imgEl.src);
+      }, 'image/png');
+    } catch (e) {
+      doAnchorDownload(null, imgEl.src);
+    }
+  };
+
+  if (qrCanvas && qrCanvas.width > 0) {
+    const pad = 24;
+    const out = document.createElement('canvas');
+    out.width = qrCanvas.width + pad * 2;
+    out.height = qrCanvas.height + pad * 2;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(qrCanvas, pad, pad);
+    out.toBlob((blob) => {
+      if (blob) triggerBlobDownload(blob, out.toDataURL('image/png'));
+      else doAnchorDownload(null, out.toDataURL('image/png'));
+    }, 'image/png');
+  } else if (qrImg && qrImg.src) {
+    exportFromImage(qrImg);
+  } else if (fallbackImg && fallbackImg.src) {
+    exportFromImage(fallbackImg);
+  } else if (window.SocialCheckout) {
+    window.SocialCheckout.showToast('QR is still loading, please try again.', 'info');
+  }
+};
+
 window.confirmUpiOrderOnWhatsApp = function() {
   const meta = window._currentUpiOrderMeta || {};
   window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, meta.amount || 0, meta);
