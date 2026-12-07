@@ -4851,8 +4851,13 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
   if (!webhookUrl) return;
   try {
     const items = window.selectionList || [];
+    let discountType = 'None';
+    if (summary?.welcome100Amount > 0) discountType = 'WELCOME100';
+    else if (summary?.repeatDiscountAmount > 0) discountType = `Repeat (${summary.repeatDiscountPct || 15}%)`;
+    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) > 0) discountType = 'Bundle Tier';
+
     const payload = {
-      orderId: orderId || ('NRN-' + String(Math.floor(1000 + Math.random() * 9000))),
+      orderId: orderId || ('NP-' + String(Math.floor(1003 + Math.random() * 900))),
       source: source || 'Website',
       date: new Date().toISOString().slice(0, 10),
       customerName: shipping?.name || '',
@@ -4861,8 +4866,16 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
       phone: shipping?.phone || '',
       totalQty: summary?.totalItemsQty || items.length,
       freeVials: summary?.totalFreeVials || 0,
+      discountAmount: Number(summary?.totalDiscount || 0),
+      discountType,
       sellingPrice: summary?.finalPayable || 0,
-      items: items.map(i => ({ name: i.name, size: i.size, qty: Number(i.qty) || 1, isGiftSet: Boolean(i.isGiftSet) }))
+      items: items.map(i => ({
+        name: i.name,
+        size: i.size,
+        qty: Number(i.qty) || 1,
+        isGiftSet: Boolean(i.isGiftSet),
+        customNotes: Array.isArray(i.customNotes) ? i.customNotes.join(', ') : (i.customNotes || '')
+      }))
     };
     fetch(webhookUrl, {
       method: 'POST',
