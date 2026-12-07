@@ -40,7 +40,7 @@ const NuraanSheetsSync = {
     const sheetCfg = config.googleSheet || {};
     const sheetId = sheetCfg.sheetId || "1tYv3NN8dPWUWO0zTDuxyvogjDai9C2kVcr_44MfHssY";
     const targetGid = gid || sheetCfg.gid || "1429582422";
-    return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${targetGid}`;
+    return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${targetGid}&_t=${Date.now()}`;
   },
 
   /**
