@@ -20,6 +20,17 @@ function trackEvent(eventName, params = {}) {
 }
 window.trackEvent = trackEvent;
 
+function buildGa4Items(items = []) {
+  return (items || []).map(item => ({
+    item_id: item.id || item.sku || item.name,
+    item_name: item.name,
+    item_category: item.collection || item.category || 'Attar',
+    item_variant: item.size || '12ml',
+    price: Number(item.price || 0),
+    quantity: Number(item.qty || 1)
+  }));
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initApp();
 });
@@ -3552,6 +3563,13 @@ window.triggerSelectionWhatsApp = function() {
     : null;
   const orderId = window.generateNextOrderId();
   const meta = shipping ? { shipping, orderId } : { orderId };
+  trackEvent('begin_checkout', {
+    currency: 'INR',
+    value: Number(summary.finalPayable || 0),
+    payment_type: 'WhatsApp',
+    transaction_id: orderId,
+    items: buildGa4Items(window.selectionList)
+  });
   if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
     window.logOrderToGoogleSheet('WhatsApp', summary, shipping, orderId);
   }
@@ -3565,8 +3583,16 @@ window.triggerSelectionInstagram = function() {
   const shipping = typeof window.getValidatedInlineShipping === 'function'
     ? window.getValidatedInlineShipping(false)
     : null;
+  const orderId = window.generateNextOrderId();
+  trackEvent('begin_checkout', {
+    currency: 'INR',
+    value: Number(summary.finalPayable || 0),
+    payment_type: 'Instagram',
+    transaction_id: orderId,
+    items: buildGa4Items(window.selectionList)
+  });
   if (typeof window.logOrderToGoogleSheet === 'function' && shipping && shipping.name) {
-    window.logOrderToGoogleSheet('Instagram', summary, shipping, window.generateNextOrderId());
+    window.logOrderToGoogleSheet('Instagram', summary, shipping, orderId);
   }
   window.SocialCheckout.inquireSelectionListOnInstagram(window.selectionList, summary.finalPayable, shipping);
 };
@@ -4928,8 +4954,29 @@ window.openUpiCheckoutModal = function() {
   if (orderEl) orderEl.textContent = orderId;
   if (payeeEl) payeeEl.textContent = payeeName;
   if (vpaEl) vpaEl.textContent = upiId;
-  if (appBtn) appBtn.href = upiUri;
+  if (appBtn) {
+    appBtn.href = upiUri;
+    if (!appBtn.dataset.ga4Bound) {
+      appBtn.dataset.ga4Bound = '1';
+      appBtn.addEventListener('click', () => {
+        const current = window._currentUpiOrderMeta || {};
+        trackEvent('upi_app_deeplink_click', {
+          currency: 'INR',
+          value: Number(current.amount || 0),
+          transaction_id: current.orderId || ''
+        });
+      });
+    }
+  }
   if (sumEl) sumEl.textContent = `${shipping.name} • ${shipping.phone} • ${shipping.city}, ${shipping.state} (${shipping.pincode})`;
+
+  trackEvent('begin_checkout', {
+    currency: 'INR',
+    value: amount,
+    payment_type: 'UPI',
+    transaction_id: orderId,
+    items: buildGa4Items(window.selectionList)
+  });
 
   if (qrBox && fallbackImg) {
     qrBox.innerHTML = '';
@@ -4956,6 +5003,8 @@ window.openUpiCheckoutModal = function() {
 
   const payStep = document.getElementById('upi-payment-step');
   if (payStep) payStep.style.display = 'block';
+  const confirmedStep = document.getElementById('upi-confirmed-step');
+  if (confirmedStep) confirmedStep.style.display = 'none';
   const saveFallback = document.getElementById('upi-qr-save-fallback');
   if (saveFallback) saveFallback.style.display = 'none';
 
@@ -4980,6 +5029,15 @@ window.editUpiShippingStep = function() {
 window.closeUpiCheckoutModal = function() {
   const modal = document.getElementById('upi-payment-modal');
   if (modal) modal.classList.remove('active');
+  document.body.style.overflow = '';
+};
+
+window.trackConfirmedUpiOrder = function() {
+  const orderId = window._lastConfirmedOrderId || '';
+  window.closeUpiCheckoutModal();
+  if (typeof window.openTrackingModal === 'function') {
+    window.openTrackingModal(orderId);
+  }
 };
 
 window.copyUpiId = function() {
@@ -4987,6 +5045,9 @@ window.copyUpiId = function() {
   const vpa = (window._currentUpiOrderMeta && window._currentUpiOrderMeta.upiId) || cfg.upiId || '7710030099-4@ibl';
   const btn = document.getElementById('upi-copy-vpa-btn');
   const onDone = () => {
+    trackEvent('upi_copy_id', {
+      transaction_id: (window._currentUpiOrderMeta && window._currentUpiOrderMeta.orderId) || ''
+    });
     if (btn) {
       btn.innerHTML = '<span>✓ Copied!</span>';
       setTimeout(() => { btn.innerHTML = '<span>📋 Copy UPI ID</span>'; }, 2200);
@@ -5026,6 +5087,7 @@ window.copyUpiId = function() {
 window.downloadUpiQr = function() {
   const meta = window._currentUpiOrderMeta || {};
   const orderId = meta.orderId || 'Nuraan';
+  trackEvent('upi_download_qr', { transaction_id: orderId });
   const fileName = `Nuraan-UPI-QR-${orderId}.png`;
   const qrCanvas = document.querySelector('#upi-qr-box canvas');
   const qrImg = document.querySelector('#upi-qr-box img');
@@ -5122,14 +5184,52 @@ window.downloadUpiQr = function() {
 
 window.confirmUpiOrderOnWhatsApp = function() {
   const meta = window._currentUpiOrderMeta || {};
+  const currentItems = Array.isArray(window.selectionList) ? [...window.selectionList] : [];
   const summary = (window.SocialCheckout && window.SocialCheckout.calculateCartSummary)
-    ? window.SocialCheckout.calculateCartSummary(window.selectionList)
+    ? window.SocialCheckout.calculateCartSummary(currentItems)
     : { finalPayable: meta.amount || 0 };
-  if (typeof window.logOrderToGoogleSheet === 'function' && meta.shipping) {
-    window.logOrderToGoogleSheet('Website UPI', summary, meta.shipping, meta.orderId);
+  const orderId = meta.orderId || ('NP-' + Date.now());
+  const purchaseValue = Number(summary.finalPayable || meta.amount || 0);
+
+  window._ga4TrackedOrders = window._ga4TrackedOrders || new Set();
+  if (!window._ga4TrackedOrders.has(orderId)) {
+    window._ga4TrackedOrders.add(orderId);
+    trackEvent('purchase', {
+      transaction_id: orderId,
+      value: purchaseValue,
+      currency: 'INR',
+      payment_type: 'UPI',
+      items: buildGa4Items(currentItems)
+    });
   }
-  window.SocialCheckout.orderSelectionListOnWhatsApp(window.selectionList, meta.amount || 0, meta);
-  window.closeUpiCheckoutModal();
+
+  if (typeof window.logOrderToGoogleSheet === 'function' && meta.shipping) {
+    window.logOrderToGoogleSheet('Website UPI', summary, meta.shipping, orderId);
+  }
+  window.SocialCheckout.orderSelectionListOnWhatsApp(currentItems, meta.amount || 0, meta);
+
+  // Populate and reveal the in-page Order Confirmed receipt, then clear cart
+  window._lastConfirmedOrderId = orderId;
+  const confIdEl = document.getElementById('upi-confirmed-order-id');
+  const confAmtEl = document.getElementById('upi-confirmed-amount');
+  const confItemsEl = document.getElementById('upi-confirmed-items');
+  const confShipEl = document.getElementById('upi-confirmed-ship');
+  if (confIdEl) confIdEl.textContent = orderId;
+  if (confAmtEl) confAmtEl.textContent = `₹${purchaseValue.toLocaleString('en-IN')}`;
+  if (confItemsEl) {
+    confItemsEl.textContent = currentItems.map(i => `${i.qty || 1} × ${i.name} (${i.size || '12ml'})`).join(', ');
+  }
+  if (confShipEl && meta.shipping) {
+    confShipEl.textContent = `Delivering to: ${meta.shipping.name} • ${meta.shipping.city}, ${meta.shipping.state} (${meta.shipping.pincode})`;
+  }
+
+  const payStep = document.getElementById('upi-payment-step');
+  const confirmedStep = document.getElementById('upi-confirmed-step');
+  if (payStep) payStep.style.display = 'none';
+  if (confirmedStep) confirmedStep.style.display = 'block';
+
+  window.selectionList = [];
+  if (typeof updateSelectionUI === 'function') updateSelectionUI();
 };
 // ==============================================================================
 window.toggleMobileMenu = function() {
