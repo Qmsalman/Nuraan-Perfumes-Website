@@ -4377,6 +4377,94 @@ img {
   color: #DC2626;
 }
 
+.drawer-coupon-suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #FAF6EE;
+  border: 1px dashed rgba(197, 160, 89, 0.7);
+  color: #163028;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+.drawer-coupon-suggestion.eligible {
+  border-style: solid;
+  border-color: #C5A059;
+}
+.drawer-coupon-suggestion.applied {
+  background: #ECFDF5;
+  border-style: solid;
+  border-color: #10B981;
+  color: #065F46;
+}
+.btn-copy-apply-coupon {
+  background: #163028;
+  color: #F5E6C8;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease;
+}
+.btn-copy-apply-coupon:hover {
+  opacity: 0.9;
+}
+.btn-remove-coupon-link {
+  background: none;
+  border: none;
+  color: #065F46;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.upi-qr-accordion {
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  border-radius: 10px;
+  background: #FAF6EE;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.upi-qr-toggle-btn {
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #163028;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.upi-confirm-footer {
+  position: sticky;
+  bottom: -22px;
+  margin: 4px -22px -22px;
+  padding: 12px 22px 16px;
+  background: #F3F8F5;
+  border-top: 1px solid rgba(22, 48, 40, 0.16);
+  z-index: 4;
+}
+.upi-step2-note {
+  font-size: 0.75rem;
+  color: #163028;
+  line-height: 1.38;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
 .drawer-summary-row {
   display: flex;
   justify-content: space-between;
