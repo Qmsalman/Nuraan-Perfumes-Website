@@ -3324,11 +3324,10 @@ function updateSelectionUI() {
     vialsBanner.style.display = "none";
   }
 
-  // 6C. First-Time Visitor WELCOME100 Quick-Apply Button & Promo Box Visibility
+  // 6C. Clean Coupon Box & High-Contrast Value-Based Coupon Suggestion
   const promoBox = document.querySelector(".drawer-promo-box");
   if (promoBox) {
-    const isDiscountEligible = (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.repeatDiscountAmount > 0 || summary.welcome100Amount > 0);
-    promoBox.style.display = isDiscountEligible ? "none" : "block";
+    promoBox.style.display = count > 0 ? "block" : "none";
   }
 
   const cfg = window.NURAAN_CONFIG || {};
@@ -3336,27 +3335,42 @@ function updateSelectionUI() {
   const w100Min = Number(cfg.welcome100MinOrder) || 799;
   const w100Disc = Number(cfg.welcome100Discount) || 100;
   const w100Code = cfg.welcome100Code || "WELCOME100";
-  const w100Btn = document.getElementById("drawer-welcome100-cta");
-  if (w100Btn) {
+  const suggestionEl = document.getElementById("drawer-coupon-suggestion");
+  if (suggestionEl) {
     const redeemed = typeof window.hasWelcome100Flag === 'function' && window.hasWelcome100Flag('nuraan_welcome100_redeemed');
-    const hasBundleOrRepeat = (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.repeatDiscountAmount > 0);
+    const hasBundleDiscount = (summary.disc12Amount > 0 || summary.discSetsAmount > 0);
+    const hasRepeatDiscount = (summary.repeatDiscountAmount > 0);
     const basePayable = summary.payable12ml + summary.payableSets + (summary.otherItems || []).reduce((s, o) => s + (Number(o.price) || 0) * (Number(o.qty) || 1), 0);
 
-    if (!w100Enabled || redeemed || hasBundleOrRepeat || count === 0) {
-      w100Btn.style.display = "none";
+    suggestionEl.classList.remove("eligible", "applied");
+    if (count === 0) {
+      suggestionEl.style.display = "none";
+    } else if (hasBundleDiscount) {
+      const bundleSaved = (summary.disc12Amount || 0) + (summary.discSetsAmount || 0);
+      suggestionEl.style.display = "flex";
+      suggestionEl.classList.add("applied");
+      suggestionEl.innerHTML = `<span>✓ Best-value <strong>Bundle Savings</strong> applied (-${currency}${bundleSaved.toLocaleString('en-IN')})</span>`;
+    } else if (hasRepeatDiscount) {
+      suggestionEl.style.display = "flex";
+      suggestionEl.classList.add("applied");
+      suggestionEl.innerHTML = `<span>✓ Repeat Patron discount applied (-${currency}${summary.repeatDiscountAmount.toLocaleString('en-IN')})</span>`;
     } else if (window.appliedWelcome100 && summary.welcome100Amount > 0) {
-      w100Btn.style.display = "flex";
-      w100Btn.classList.add("applied");
-      w100Btn.innerHTML = `<span>✓ ${w100Code} Applied (-${currency}${w100Disc})</span><span style="font-size:0.72rem;opacity:0.8;">Remove</span>`;
-    } else if (basePayable >= w100Min) {
-      w100Btn.style.display = "flex";
-      w100Btn.classList.remove("applied");
-      w100Btn.innerHTML = `<span>✦ First-Time Visitor? Tap to Apply <strong>${w100Code}</strong> (-${currency}${w100Disc})</span>`;
+      suggestionEl.style.display = "flex";
+      suggestionEl.classList.add("applied");
+      suggestionEl.innerHTML = `<span>✓ <strong>${w100Code}</strong> applied (-${currency}${w100Disc})</span><button type="button" class="btn-remove-coupon-link" onclick="window.toggleWelcome100Offer()">Remove</button>`;
+    } else if (w100Enabled && !redeemed) {
+      if (basePayable >= w100Min) {
+        suggestionEl.style.display = "flex";
+        suggestionEl.classList.add("eligible");
+        suggestionEl.innerHTML = `<span>✦ Eligible for <strong>${currency}${w100Disc} Off</strong> • Code: <strong>${w100Code}</strong></span><button type="button" class="btn-copy-apply-coupon" onclick="window.copyAndApplyWelcome100()">Copy &amp; Apply</button>`;
+      } else {
+        const diff = w100Min - basePayable;
+        suggestionEl.style.display = "flex";
+        suggestionEl.innerHTML = `<span>✦ Add <strong>${currency}${diff.toLocaleString('en-IN')}</strong> more to unlock <strong>${w100Code}</strong> (${currency}${w100Disc} off ${currency}${w100Min}+)</span>`;
+      }
     } else {
-      const diff = w100Min - basePayable;
-      w100Btn.style.display = "flex";
-      w100Btn.classList.remove("applied");
-      w100Btn.innerHTML = `<span>✦ Add ${currency}${diff.toLocaleString('en-IN')} more to unlock <strong>${w100Code}</strong> (-${currency}${w100Disc} on first order)</span>`;
+      suggestionEl.style.display = "flex";
+      suggestionEl.innerHTML = `<span>✦ Returning patron? Enter your last <strong>NP-XXXX</strong> Order ID above for 15% off.</span>`;
     }
   }
 
@@ -4916,7 +4930,33 @@ document.addEventListener('DOMContentLoaded', () => {
   if (typeof window.loadInlineShipping === 'function') window.loadInlineShipping();
 });
 
+window.copyAndApplyWelcome100 = function() {
+  const cfg = window.NURAAN_CONFIG || {};
+  const code = cfg.welcome100Code || 'WELCOME100';
+  const input = document.getElementById('drawer-promo-input');
+  if (input) input.value = code;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(code).catch(() => {});
+  }
+  if (!window.appliedWelcome100) {
+    window.toggleWelcome100Offer();
+  }
+};
+
+window.toggleUpiQrSection = function(forceOpen) {
+  const body = document.getElementById('upi-qr-collapsible');
+  const btn = document.getElementById('upi-qr-toggle-btn');
+  const icon = document.getElementById('upi-qr-toggle-icon');
+  if (!body) return;
+  const isCurrentlyOpen = body.style.display === 'block';
+  const nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !isCurrentlyOpen;
+  body.style.display = nextOpen ? 'block' : 'none';
+  if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+  if (icon) icon.textContent = nextOpen ? '▴ Hide' : '▾ Show';
+};
+
 window.openUpiCheckoutModal = function() {
+  if (typeof window.toggleUpiQrSection === 'function') window.toggleUpiQrSection(false);
   if (!window.selectionList || window.selectionList.length === 0) {
     if (window.SocialCheckout) window.SocialCheckout.showToast("Your Cart is empty! Add scents first.", "error");
     return;
