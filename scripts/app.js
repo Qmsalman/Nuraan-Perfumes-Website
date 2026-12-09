@@ -3218,12 +3218,12 @@ function updateSelectionUI() {
       const msgEl = document.getElementById("drawer-wardrobe-msg");
       if (msgEl) {
         let msg = "";
-        if (summary.n12 === 1) msg = "Add 2 more bottles to unlock 15% OFF your entire cart!";
-        else if (summary.n12 === 2) msg = "Add 1 more bottle to unlock 15% OFF your entire cart!";
-        else if (summary.n12 === 3) msg = "15% OFF Unlocked! Add 1 more to reach 20% OFF!";
-        else if (summary.n12 === 4) msg = "20% OFF Unlocked! Add 2 more to get 30% OFF!";
-        else if (summary.n12 === 5) msg = "25% OFF Unlocked! Just 1 more bottle for the Full Wardrobe 30% OFF!";
-        else msg = "CONNOISSEUR TIER UNLOCKED: 30% OFF Full 6+ Bottle Wardrobe!";
+        if (summary.n12 === 1) msg = "Add 2 more bottles to unlock 10% OFF your entire cart!";
+        else if (summary.n12 === 2) msg = "Add 1 more bottle to unlock 10% OFF your entire cart!";
+        else if (summary.n12 === 3) msg = "10% OFF Unlocked! Add 1 more to reach 15% OFF!";
+        else if (summary.n12 === 4) msg = "15% OFF Unlocked! Add 1 more to get 20% OFF!";
+        else if (summary.n12 === 5) msg = "20% OFF Unlocked! Just 1 more bottle for the Full Wardrobe 25% OFF!";
+        else msg = "CONNOISSEUR TIER UNLOCKED: 25% OFF Full 6+ Bottle Wardrobe!";
         msgEl.innerHTML = `<span>${msg}</span>`;
       }
     } else {
@@ -4587,7 +4587,7 @@ window.closeCoffretScentsModal = function() {
 /* ============================================================
    12ML WARDROBE OFFER POPUP & LIVE CATALOG TRACKER LOGIC
    ============================================================ */
-window.currentWardrobeTargetTier = 4; // Default target tier: 4 bottles (20% OFF)
+window.currentWardrobeTargetTier = 4; // Default target tier: 4 bottles (15% OFF)
 
 window.selectWardrobeTier = function(tier) {
   window.currentWardrobeTargetTier = Number(tier) || 4;
@@ -4635,8 +4635,8 @@ window.updateCatalogWardrobeTracker = function() {
   // If user adds more bottles than selected targetTier, auto-advance target
   const effectiveTarget = count > baseTarget ? Math.min(6, count + (count < 6 ? 1 : 0)) : baseTarget;
 
-  const tierDiscounts = { 3: 15, 4: 20, 5: 25, 6: 30 };
-  const targetPct = tierDiscounts[effectiveTarget] || 30;
+  const tierDiscounts = { 3: 10, 4: 15, 5: 20, 6: 25 };
+  const targetPct = tierDiscounts[effectiveTarget] || 25;
 
   const msgEl = document.getElementById('tracker-msg');
   const pillEl = document.getElementById('tracker-pill');
@@ -4654,10 +4654,10 @@ window.updateCatalogWardrobeTracker = function() {
 
   let currentPct = Math.round(summary.disc12Pct * 100) || 0;
   if (currentPct === 0) {
-    if (count >= 6) currentPct = 30;
-    else if (count === 5) currentPct = 25;
-    else if (count === 4) currentPct = 20;
-    else if (count === 3) currentPct = 15;
+    if (count >= 6) currentPct = 25;
+    else if (count === 5) currentPct = 20;
+    else if (count === 4) currentPct = 15;
+    else if (count === 3) currentPct = 10;
   }
 
   // Live Price and Savings Pill using actual 12ml cart items
@@ -4691,8 +4691,8 @@ window.updateCatalogWardrobeTracker = function() {
       msgEl.innerHTML = `✦ <strong>${currentPct}% OFF Unlocked!</strong> Add <strong>1 more bottle</strong> to reach <strong>${nextPct}% OFF</strong>!`;
       if (modalText) modalText.textContent = `${currentPct}% OFF Unlocked • 1 away from ${nextPct}% OFF`;
     } else {
-      msgEl.innerHTML = `✦ <strong>MAXIMUM PRIVILEGE UNLOCKED:</strong> <strong>30% OFF</strong> applied to your 12ml Wardrobe!`;
-      if (modalText) modalText.textContent = `30% OFF Unlocked (Max Tier)`;
+      msgEl.innerHTML = `✦ <strong>MAXIMUM PRIVILEGE UNLOCKED:</strong> <strong>25% OFF</strong> applied to your 12ml Wardrobe!`;
+      if (modalText) modalText.textContent = `25% OFF Unlocked (Max Tier)`;
     }
   }
 

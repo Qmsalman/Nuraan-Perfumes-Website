@@ -245,10 +245,10 @@ Thank you!`;
    * Unified Cart Volume Discounts & Bundle Calculation Engine
    * • 12ml Wardrobe Gamification:
    *   1-2 bottles: 0% discount
-   *   3 bottles: 15% discount
-   *   4 bottles: 20% discount
-   *   5 bottles: 25% discount
-   *   6+ bottles: 30% discount (Maximum 12ml Wardrobe Savings)
+   *   3 bottles: 10% discount
+   *   4 bottles: 15% discount
+   *   5 bottles: 20% discount
+   *   6+ bottles: 25% discount (Maximum 12ml Wardrobe Savings)
    * • Universal Gift Set Cross-Set Bundling:
    *   1 set: ₹999
    *   2 sets: ₹1,699 (30% off 2nd box — saves ₹299)
@@ -286,17 +286,17 @@ Thank you!`;
     let disc12Label = '';
 
     if (n12 >= 6) {
-      disc12Pct = 0.30;
-      disc12Label = '30% Off (6+ Bottle Wardrobe Tier)';
-    } else if (n12 === 5) {
       disc12Pct = 0.25;
-      disc12Label = '25% Off (5-Bottle Wardrobe Tier)';
-    } else if (n12 === 4) {
+      disc12Label = '25% Off (6+ Bottle Wardrobe Tier)';
+    } else if (n12 === 5) {
       disc12Pct = 0.20;
-      disc12Label = '20% Off (4-Bottle Wardrobe Tier)';
-    } else if (n12 === 3) {
+      disc12Label = '20% Off (5-Bottle Wardrobe Tier)';
+    } else if (n12 === 4) {
       disc12Pct = 0.15;
-      disc12Label = '15% Off (3-Bottle Wardrobe Tier)';
+      disc12Label = '15% Off (4-Bottle Wardrobe Tier)';
+    } else if (n12 === 3) {
+      disc12Pct = 0.10;
+      disc12Label = '10% Off (3-Bottle Wardrobe Tier)';
     }
 
     const disc12Amount = Math.round(subtotal12ml * disc12Pct);
