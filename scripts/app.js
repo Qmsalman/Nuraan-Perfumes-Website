@@ -4926,6 +4926,44 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
   } catch (e) {}
 };
 
+window.logUpiAttemptToSheet = function(summary, shipping, orderId) {
+  const webhookUrl = window.NURAAN_CONFIG?.googleSheet?.orderWebhookUrl;
+  if (!webhookUrl) return;
+  try {
+    const items = window.selectionList || [];
+    let discountType = 'None';
+    if (summary?.welcome100Amount > 0) discountType = 'WELCOME100';
+    else if (summary?.repeatDiscountAmount > 0) discountType = `Repeat (${summary.repeatDiscountPct || 15}%)`;
+    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) > 0) discountType = 'Bundle Tier';
+
+    const payload = {
+      type: 'upi_attempt',
+      orderId: orderId || '',
+      timestamp: new Date().toISOString(),
+      customerName: shipping?.name || '',
+      phone: shipping?.phone || '',
+      city: shipping?.city || '',
+      shippingAddress: [shipping?.address, shipping?.city, shipping?.state, shipping?.pincode].filter(Boolean).join(', '),
+      totalQty: summary?.totalItemsQty || items.length,
+      discountAmount: Number(summary?.totalDiscount || 0),
+      discountType,
+      sellingPrice: summary?.finalPayable || 0,
+      items: items.map(i => ({
+        name: i.name,
+        size: i.size,
+        qty: Number(i.qty) || 1,
+        customNotes: Array.isArray(i.customNotes) ? i.customNotes.join(', ') : (i.customNotes || '')
+      }))
+    };
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (e) {}
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof window.loadInlineShipping === 'function') window.loadInlineShipping();
 });
@@ -4979,6 +5017,9 @@ window.openUpiCheckoutModal = function() {
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
 
   window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount, shipping };
+  if (typeof window.logUpiAttemptToSheet === 'function') {
+    window.logUpiAttemptToSheet(summary, shipping, orderId);
+  }
 
   const modal = document.getElementById('upi-payment-modal');
   const amtEl = document.getElementById('upi-modal-amount');
