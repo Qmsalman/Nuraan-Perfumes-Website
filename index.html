@@ -463,7 +463,7 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="styles/typography.css">
-  <link rel="stylesheet" href="styles/main.css?v=4.0">
+  <link rel="stylesheet" href="styles/main.css?v=4.2">
 </head>
 <body>
 
@@ -597,16 +597,16 @@
         <!-- Left Column: Copy & Actions -->
         <div class="hero-copy-column">
           <div class="hero-ornament">✦ ✦ ✦</div>
-          <span class="hero-eyebrow">ARTISANAL CONCENTRATED ATTARS • 100% ALCOHOL-FREE</span>
-          <h1 class="hero-headline">The Sublime Art of <em>Pure Concentrated</em> Fragrance</h1>
+          <span class="hero-eyebrow">100% ALCOHOL-FREE ATTARS • MATCHED TO YOUR BODY CHEMISTRY</span>
+          <h1 class="hero-headline">Pure Attars <em>Engineered to Last</em> on Your Skin — Even in Indian Heat</h1>
           <p class="hero-subhead">
-            Crafted without alcohol or shortcuts. Experience our signature attars distilled from aged Assam agarwood, 
-            Mysore sandalwood, crimson Taif rose, and solar ambergris, bottled in precision roll-on flacons.
+            Perfumes fade when they clash with your skin type and sweat. Take our 30-second Body-Chemistry Finder to match
+            8–24+ hour pure alcohol-free oils built for your heat &amp; skin.
           </p>
 
           <div class="hero-cta-group">
             <button type="button" class="btn-primary-brass" onclick="openScentFinderModal()" style="cursor: pointer;">
-              <span>✦ Find My Signature Scent</span>
+              <span>✦ Match Scent to My Skin &amp; Heat</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             </button>
             <a href="#combos" class="btn-secondary-outline">
@@ -636,8 +636,8 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
               <div>
-                <span class="pillar-title">Up to 14+ Hours*</span>
-                <span class="pillar-desc">Long-lasting on skin &amp; fabric*</span>
+                <span class="pillar-title">8–24+ Hour Tiers</span>
+                <span class="pillar-desc">Honest wear ratings by skin &amp; heat</span>
               </div>
             </div>
             <div class="pillar-item">
@@ -983,6 +983,9 @@
             <svg class="diptyque-micro-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
             <span>Woody<span class="tab-suffix"> & Oud</span></span>
           </button>
+          <button type="button" class="filter-btn" data-category="sweatproof">
+            <span>🔥 16h+ Sweat-Proof</span>
+          </button>
         </div>
 
         <!-- Indian Fragrance Buyer's Compass: Occasion & Season Mood Filters (Option 2: Fine-Line Apothecary Etchings) -->
@@ -1269,7 +1272,8 @@
             <span class="faq-icon">+</span>
           </div>
           <div class="faq-body">
-            Unlike commercial alcohol sprays that flash off faster in heat, concentrated attar oils bind to skin lipids and typically project for up to 14–24 hours* on skin (and longer on collars or fabrics). <em>*Actual longevity varies with weather, humidity, body temperature, skin type, and amount applied.</em>
+            Unlike commercial alcohol sprays that flash off faster in heat, concentrated attar oils bind to skin lipids—lasting <strong>8–12h</strong> for crisp citrus/florals, <strong>12–16h</strong> for amber/woods, and <strong>18–24h+</strong> for rich ouds.
+            <br><br><strong>How to make any attar last 2× longer:</strong> (1) Don't rub wrists together (it crushes top notes), (2) Moisturize dry skin before rolling, and (3) For heavy outdoor sweating, dab a tiny touch on your shirt collar/cuff.
           </div>
         </div>
 
@@ -1881,39 +1885,59 @@
           </div>
           <div class="quiz-actions">
             <button type="button" class="btn-quiz-back" onclick="goToSiteQuizStep(1)">← Back</button>
-            <button type="button" class="btn-quiz-next" onclick="goToSiteQuizStep(3)">Next: Strength ➔</button>
+            <button type="button" class="btn-quiz-next" onclick="goToSiteQuizStep(3)">Next: Skin &amp; Heat ➔</button>
           </div>
         </div>
 
-        <!-- Step 3 -->
+        <!-- Step 3: Skin Type & Sweating / Climate Match -->
         <div id="siteQuizStep3" class="quiz-step-pane" style="display: none;">
           <h3 class="quiz-step-title">
-            Step 3: How noticeable should your scent be?
-            <span class="multi-select-note">Pick your preference</span>
+            Step 3: How does your skin hold fragrance?
+            <span class="multi-select-note">Ensures all-day lasting</span>
           </h3>
-          <p class="quiz-step-desc">Choose how far your fragrance aura carries.</p>
-          <div class="quiz-options-grid">
-            <div class="quiz-option-btn" onclick="selectSiteQuizSingle(this, 3, 'subtle')">
-              <div class="quiz-option-checkbox">✓</div>
-              <div class="luxury-icon-wrap">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
-              </div>
-              <div class="quiz-option-name">Personal & Subtle (Close Quarters)</div>
-              <div class="quiz-option-sub">Noticeable when someone approaches you or embraces you</div>
-            </div>
+          <p class="quiz-step-desc">We match oil density to your body heat, sweating &amp; skin type so your scent never fades early.</p>
 
-            <div class="quiz-option-btn selected" onclick="selectSiteQuizSingle(this, 3, 'long')">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent-gold-dark); text-transform: uppercase; letter-spacing: 0.05em; margin: 10px 0 6px;">1. Daily Heat &amp; Sweating</div>
+          <div class="quiz-options-grid" style="grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;">
+            <div class="quiz-option-btn" onclick="selectSiteQuizSweat(this, 'ac')" style="padding: 12px 10px;">
               <div class="quiz-option-checkbox">✓</div>
-              <div class="luxury-icon-wrap">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-              </div>
-              <div class="quiz-option-name">Long-Lasting Trail (Arm's Length)</div>
-              <div class="quiz-option-sub">Leaves an elegant, memorable impression in the air as you walk past</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Mostly AC / Cool</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Light sweating, indoor office</div>
+            </div>
+            <div class="quiz-option-btn selected" onclick="selectSiteQuizSweat(this, 'moderate')" style="padding: 12px 10px;">
+              <div class="quiz-option-checkbox">✓</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Mixed Day</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Commute + indoors</div>
+            </div>
+            <div class="quiz-option-btn" onclick="selectSiteQuizSweat(this, 'heavy')" style="padding: 12px 10px;">
+              <div class="quiz-option-checkbox">✓</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Heavy Sweat / Hot</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Outdoors, gym, humid heat</div>
             </div>
           </div>
+
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--accent-gold-dark); text-transform: uppercase; letter-spacing: 0.05em; margin: 8px 0 6px;">2. Your Skin Type</div>
+          <div class="quiz-options-grid" style="grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <div class="quiz-option-btn" onclick="selectSiteQuizSkin(this, 'dry')" style="padding: 12px 10px;">
+              <div class="quiz-option-checkbox">✓</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Dry Skin</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Scents fade faster without rich oils</div>
+            </div>
+            <div class="quiz-option-btn selected" onclick="selectSiteQuizSkin(this, 'balanced')" style="padding: 12px 10px;">
+              <div class="quiz-option-checkbox">✓</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Balanced</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Normal oil hold</div>
+            </div>
+            <div class="quiz-option-btn" onclick="selectSiteQuizSkin(this, 'oily')" style="padding: 12px 10px;">
+              <div class="quiz-option-checkbox">✓</div>
+              <div class="quiz-option-name" style="font-size: 0.84rem;">Oily Skin</div>
+              <div class="quiz-option-sub" style="font-size: 0.72rem;">Projects strong &amp; loud</div>
+            </div>
+          </div>
+
           <div class="quiz-actions">
             <button type="button" class="btn-quiz-back" onclick="goToSiteQuizStep(2)">← Back</button>
-            <button type="button" class="btn-quiz-next" onclick="showSiteQuizResult()">See Recommendations ➔</button>
+            <button type="button" class="btn-quiz-next" onclick="showSiteQuizResult()">See My Best-Lasting Match ➔</button>
           </div>
         </div>
 
@@ -2193,9 +2217,9 @@
   <!-- Application Scripts -->
   <script src="scripts/qrcode.min.js" defer></script>
   <script src="scripts/config.js?v=3.9" defer></script>
-  <script src="scripts/catalog-data.js?v=3.9" defer></script>
+  <script src="scripts/catalog-data.js?v=4.2" defer></script>
   <script src="scripts/social-checkout.js?v=4.1" defer></script>
-  <script src="scripts/app.js?v=4.1" defer></script>
+  <script src="scripts/app.js?v=4.2" defer></script>
   <script src="scripts/3d-experience.js?v=3.9" defer></script>
   <script src="scripts/sheets-sync.js?v=4.0" defer></script>
 </body>
