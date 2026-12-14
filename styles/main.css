@@ -6,42 +6,84 @@
    ============================================================================== */
 
 :root {
-  /* Pristine Pearl & Luxe Charcoal Palette (Option C) */
-  --bg-page: #F6F7FA;
+  /* Option A: Warm Ivory, Deep Emerald & Brushed Gold */
+  --bg-page: #FAF7F2;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #FAFBFC;
-  --bg-warm-tint: #F3F4F8;
+  --bg-card-hover: #FFFDF8;
+  --bg-warm-tint: #F3EDE2;
 
-  /* Refined Gold & Brushed Brass Accents */
-  --accent-gold: #B38F4D;
+  /* Refined Gold & Deep Emerald Accents */
+  --accent-emerald: #163028;
+  --accent-gold: #C5A059;
   --accent-gold-dark: #8C6A2E;
   --accent-gold-light: #F7E7C4;
-  --border-gold: rgba(197, 160, 89, 0.35);
+  --border-gold: rgba(197, 160, 89, 0.42);
   --border-gold-solid: #C5A059;
-  --gold-glow: rgba(179, 143, 77, 0.18);
+  --gold-glow: rgba(197, 160, 89, 0.22);
   
   /* Text & Contrast */
-  --color-text-main: #14171E;      /* Deep Matte Charcoal */
-  --color-text-secondary: #4A5568; /* Slate Neutral */
-  --color-text-muted: #7A8799;     /* Soft Muted Grey */
-  --color-border: #EAE6DF;
-  --color-border-subtle: #F5F2EB;
+  --color-text-main: #163028;      /* Deep Forest Emerald */
+  --color-text-secondary: #3D4A44; /* Warm Slate Emerald */
+  --color-text-muted: #6E7A73;     /* Muted Sage Neutral */
+  --color-border: #E5DEC9;
+  --color-border-subtle: #F2ECE0;
 
   /* Action Accents */
   --wa-green: #156E3B;
   --wa-green-hover: #10552D;
   --ig-gradient: linear-gradient(135deg, #833AB4 0%, #FD1D1D 50%, #FCAF45 100%);
-  --ig-charcoal: #14171E;
-  --ig-charcoal-hover: #2A303D;
+  --ig-charcoal: #163028;
+  --ig-charcoal-hover: #23493D;
 
   /* Shadows & Radius */
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
-  --shadow-subtle: 0 4px 20px rgba(20, 23, 30, 0.04);
-  --shadow-hover: 0 16px 40px rgba(20, 23, 30, 0.08);
-  --shadow-gold: 0 8px 24px rgba(179, 143, 77, 0.2);
+  --shadow-subtle: 0 4px 20px rgba(22, 48, 40, 0.05);
+  --shadow-hover: 0 16px 40px rgba(22, 48, 40, 0.10);
+  --shadow-gold: 0 8px 24px rgba(197, 160, 89, 0.24);
+}
+
+/* Longevity Tier Badges & Body-Chemistry Quiz Tip */
+.longevity-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  margin-top: 4px;
+}
+.longevity-badge--beast {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}
+.longevity-badge--allday {
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #34D399;
+}
+.longevity-badge--fresh {
+  background: #EFF6FF;
+  color: #1E40AF;
+  border: 1px solid #93C5FD;
+}
+.quiz-longevity-tip-box {
+  grid-column: 1 / -1;
+  background: #FAF6EE;
+  border: 1px solid rgba(197, 160, 89, 0.55);
+  border-left: 4px solid #163028;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #163028;
+  margin-bottom: 4px;
 }
 
 /* Reset & Base */
