@@ -582,6 +582,8 @@ function renderCatalog(products) {
               </div>
             ` : ''}
 
+            <span class="longevity-badge longevity-badge--${product.longevityTier || 'allday'}">${product.longevityLabel || '✦ 12–16h All-Day'}</span>
+
             <p class="card-signature-notes" title="${signatureNotes}">
               ${signatureNotes}
             </p>
@@ -2209,7 +2211,9 @@ function applyFilters(query = "") {
 
   let filtered = window.NURAAN_CATALOG || [];
 
-  if (currentCategory !== "all") {
+  if (currentCategory === "sweatproof") {
+    filtered = filtered.filter(p => p.longevityTier === "beast" || p.sweatResilience === "high");
+  } else if (currentCategory !== "all") {
     filtered = filtered.filter(p => p.category === currentCategory || p.collection === currentCategory);
   }
 
@@ -3787,7 +3791,9 @@ document.addEventListener("DOMContentLoaded", () => {
 const siteQuizState = {
   step1: ['sweet', 'fresh'],
   step2: ['office', 'dates'],
-  step3: 'long'
+  step3: 'long',
+  sweat: 'moderate',
+  skin: 'balanced'
 };
 
 window.openScentFinderModal = function() {
@@ -3824,6 +3830,18 @@ window.selectSiteQuizSingle = function(elem, step, val) {
   siteQuizState.step3 = val;
 };
 
+window.selectSiteQuizSweat = function(elem, val) {
+  elem.closest('.quiz-options-grid').querySelectorAll('.quiz-option-btn').forEach(b => b.classList.remove('selected'));
+  elem.classList.add('selected');
+  siteQuizState.sweat = val;
+};
+
+window.selectSiteQuizSkin = function(elem, val) {
+  elem.closest('.quiz-options-grid').querySelectorAll('.quiz-option-btn').forEach(b => b.classList.remove('selected'));
+  elem.classList.add('selected');
+  siteQuizState.skin = val;
+};
+
 window.goToSiteQuizStep = function(stepNum) {
   document.querySelectorAll('#scent-finder-modal .quiz-step-pane').forEach(p => p.style.display = 'none');
   const res = document.getElementById('siteQuizResult');
@@ -3853,19 +3871,26 @@ window.showSiteQuizResult = function() {
   if (siteQuizState.step1.includes('smoky')) chips.push('✦ Smoky Birch Wood');
   if (siteQuizState.step1.includes('royal')) chips.push('✦ Royal Assam Oud');
 
-  if (siteQuizState.step3 === 'long') chips.push('✦ Long-Lasting Trail');
-  if (siteQuizState.step3 === 'subtle') chips.push('✦ Personal & Subtle');
+  if (siteQuizState.sweat === 'heavy') chips.push('🔥 Heavy Sweat / Hot Outdoors');
+  else if (siteQuizState.sweat === 'ac') chips.push('❄️ Mostly AC / Indoors');
+  else chips.push('✦ Mixed Day');
+
+  if (siteQuizState.skin === 'dry') chips.push('💧 Dry Skin');
+  else if (siteQuizState.skin === 'oily') chips.push('✦ Oily Skin');
+  else chips.push('✦ Balanced Skin');
 
   if (chipsContainer) {
     chipsContainer.innerHTML = chips.map(c => `<span class="result-chip">${c}</span>`).join('');
   }
 
-  // Populate Recommendations Grid
+  // Populate Recommendations Grid (Body-Chemistry & Sweating Scored)
   const recsGrid = document.getElementById('siteRecommendationsGrid');
   if (recsGrid) {
     const isRoyal = siteQuizState.step1.includes('royal');
     const isSmoky = siteQuizState.step1.includes('smoky');
     const isFresh = siteQuizState.step1.includes('fresh');
+    const isHeavySweat = siteQuizState.sweat === 'heavy';
+    const isDrySkin = siteQuizState.skin === 'dry';
 
     const cfg = window.NURAAN_CONFIG || {};
     const isOffer = Boolean(cfg.introductoryOfferEnabled);
@@ -3880,21 +3905,44 @@ window.showSiteQuizResult = function() {
       return (c && c.mrp) ? c.mrp : fallback;
     };
 
-    const topBottle = isRoyal ? { id: 'surkh-oud', name: 'Surkh Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 649) : 699, mrp: getProdMrp('surkh-oud', 3500), desc: 'Aged Assam agarwood & spiced Taif rose. Pure opulent projection.' }
-                    : isSmoky ? { id: 'monarch', name: 'Monarch', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('monarch', 32000), desc: 'Fruity pineapple, birch smoke & royal musk. A confident beast-mode sillage.' }
-                    : { id: 'garnet-540', name: 'Garnet 540', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('garnet-540', 28000), desc: 'Sweet saffron, amber crystals & cedar warmth. Delicious, warm, and gets compliments everywhere.' };
+    // Prioritize high sweat-resilience base-heavy scents when user sweats heavily or has dry skin
+    const topBottle = isHeavySweat
+      ? (isRoyal || !isSmoky
+          ? { id: 'surkh-oud', name: 'Surkh Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 599) : 699, mrp: getProdMrp('surkh-oud', 3500), desc: '🔥 18–24h+ Beast Mode. Aged Assam oud & spiced rose built to survive Indian heat & heavy sweat.' }
+          : { id: 'safwan-oud', name: 'Safwan Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 599) : 699, mrp: getProdMrp('safwan-oud', 3200), desc: '🔥 18–24h+ Beast Mode. Rich Arabian tobacco & honeyed agarwood that locks onto hot skin.' })
+      : (isRoyal
+          ? { id: 'surkh-oud', name: 'Surkh Oud', price: isOffer ? (cfg.offerPrice12mlReserve || 599) : 699, mrp: getProdMrp('surkh-oud', 3500), desc: '🔥 18–24h+ Beast Mode. Aged Assam agarwood & spiced Taif rose. Pure opulent projection.' }
+          : isSmoky
+          ? { id: 'monarch', name: 'Monarch', price: isOffer ? (cfg.offerPrice12mlClassic || 399) : 499, mrp: getProdMrp('monarch', 32000), desc: '✦ 12–16h All-Day. Fruity pineapple, birch smoke & royal musk. Confident sillage.' }
+          : { id: 'garnet-540', name: 'Garnet 540', price: isOffer ? (cfg.offerPrice12mlClassic || 399) : 499, mrp: getProdMrp('garnet-540', 28000), desc: '✦ 12–16h All-Day. Sweet saffron, amber crystals & cedar warmth that gets compliments everywhere.' });
 
-    const secondBottle = isFresh ? { id: 'regent', name: 'Regent', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('regent', 8500), desc: 'Italian orange blossom, black pepper & Mysore sandalwood. Gentlemanly freshness.' }
-                       : { id: 'cedar', name: 'Cedar', price: isOffer ? (cfg.offerPrice12mlClassic || 449) : 499, mrp: getProdMrp('cedar', 16500), desc: 'Calm mountain cedarwood, spiced cypress & warm tonka. Clean and grounding.' };
+    const secondBottle = isHeavySweat
+      ? { id: 'amir-majlis', name: 'Amir Majlis', price: isOffer ? (cfg.offerPrice12mlReserve || 599) : 699, mrp: getProdMrp('amir-majlis', 3400), desc: '🔥 18–24h+ Beast Mode. Resinous bakhoor & saffron that projects even in humid outdoors.' }
+      : isDrySkin
+      ? { id: 'bayan', name: 'Bayan', price: isOffer ? (cfg.offerPrice12mlReserve || 599) : 699, mrp: getProdMrp('bayan', 3200), desc: '🔥 18–24h+ Beast Mode. Honeyed amber & sandalwood—deep base oils that cling longer to dry skin.' }
+      : (isFresh
+          ? { id: 'regent', name: 'Regent', price: isOffer ? (cfg.offerPrice12mlClassic || 399) : 499, mrp: getProdMrp('regent', 8500), desc: '🌿 8–12h Fresh & Crisp. Italian orange blossom, black pepper & sandalwood for AC/office.' }
+          : { id: 'cedar', name: 'Cedar', price: isOffer ? (cfg.offerPrice12mlClassic || 399) : 499, mrp: getProdMrp('cedar', 16500), desc: '🌿 8–12h Fresh. Calm mountain cedarwood, spiced cypress & warm tonka.' });
 
-    const giftBox = isRoyal ? { id: 'combo-oud', name: 'Oud Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-oud', 2499), desc: 'Experience Surkh Oud, Velvet Oud, Safwan Oud, and 3 more in a royal box.' }
-                            : { id: 'combo-french', name: 'French Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-french', 2499), desc: 'Includes Garnet 540 and Regent, plus Monarch, Cedar, Victor & Rumo in a coffret.' };
+    const giftBox = (isRoyal || isHeavySweat)
+      ? { id: 'combo-oud', name: 'Oud Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-oud', 2499), desc: '6 × 3ml maximum-longevity ouds (Surkh Oud, Velvet Oud, Safwan Oud & 3 more).' }
+      : { id: 'combo-french', name: 'French Gift Set', price: isOffer ? (cfg.offerPriceCombos || 899) : 999, mrp: getComboMrp('combo-french', 2499), desc: 'Includes Garnet 540, Regent, Monarch, Cedar, Victor & Rumo in a luxury coffret.' };
+
+    const tipParts = [];
+    if (isHeavySweat) {
+      tipParts.push('<strong>Built for Heavy Heat &amp; Sweat:</strong> We prioritized heavy agarwood, resin &amp; musk bases that resist evaporation. <em>Pro Tip:</em> Dab a tiny touch on your shirt collar or cuff—fabric holds attar 24h+ even in peak sweat.');
+    } else if (isDrySkin) {
+      tipParts.push('<strong>Matched for Dry Skin:</strong> Dry skin absorbs oil faster. <em>Pro Tip:</em> Apply a drop of unscented moisturizer or Vaseline on pulse points before rolling—it doubles skin longevity.');
+    } else {
+      tipParts.push('<strong>Matched to Your Body Chemistry:</strong> Balanced projection for your daily climate. <em>Pro Tip:</em> Never rub wrists together after rolling—let the oil settle naturally.');
+    }
 
     const isTopInCart = window.selectionList.some(item => item.id === topBottle.id);
     const isSecondInCart = window.selectionList.some(item => item.id === secondBottle.id);
     const isGiftBoxInCart = window.selectionList.some(item => item.comboId === giftBox.id);
 
     recsGrid.innerHTML = `
+      <div class="quiz-longevity-tip-box">${tipParts.join(' ')}</div>
       <div class="rec-card primary">
         <div>
           <span class="rec-badge rec-badge-gold">✦ #1 TOP MATCH</span>
