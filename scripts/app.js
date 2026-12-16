@@ -3783,6 +3783,13 @@ function initTrackingDeepLink() {
 
 document.addEventListener("DOMContentLoaded", () => {
   initTrackingDeepLink();
+  if (
+    window.location.hash === '#quiz' ||
+    window.location.hash === '#scent-finder' ||
+    new URLSearchParams(window.location.search).get('quiz') === '1'
+  ) {
+    window.openScentFinderModal();
+  }
 });
 
 // ==============================================================================
@@ -4950,8 +4957,13 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
       date: new Date().toISOString().slice(0, 10),
       customerName: shipping?.name || '',
       city: shipping?.city || '',
+      state: shipping?.state || '',
+      pincode: shipping?.pincode || '',
+      streetAddress: shipping?.address || '',
+      landmark: shipping?.landmark || '',
       shippingAddress: [shipping?.address, shipping?.city, shipping?.state, shipping?.pincode].filter(Boolean).join(', '),
       phone: shipping?.phone || '',
+      paymentMethod: shipping?.paymentMethod || (source === 'Website UPI' ? 'prepaid' : 'cod'),
       totalQty: summary?.totalItemsQty || items.length,
       freeVials: summary?.totalFreeVials || 0,
       discountAmount: Number(summary?.totalDiscount || 0),
@@ -4959,8 +4971,10 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
       sellingPrice: summary?.finalPayable || 0,
       items: items.map(i => ({
         name: i.name,
+        sku: i.sku || '',
         size: i.size,
         qty: Number(i.qty) || 1,
+        unit_price: Number(i.price) || 0,
         isGiftSet: Boolean(i.isGiftSet),
         customNotes: Array.isArray(i.customNotes) ? i.customNotes.join(', ') : (i.customNotes || '')
       }))
