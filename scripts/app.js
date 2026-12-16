@@ -5028,6 +5028,7 @@ window.logUpiAttemptToSheet = function(summary, shipping, orderId) {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof window.loadInlineShipping === 'function') window.loadInlineShipping();
+  if (typeof window.checkPendingUpiRestore === 'function') window.checkPendingUpiRestore();
 });
 
 window.copyAndApplyWelcome100 = function() {
@@ -5079,6 +5080,14 @@ window.openUpiCheckoutModal = function() {
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderId)}`;
 
   window._currentUpiOrderMeta = { orderId, upiId, payeeName, amount, shipping };
+  try {
+    localStorage.setItem('nuraan_pending_upi_order', JSON.stringify({
+      orderId, upiId, payeeName, amount, shipping,
+      items: window.selectionList || [],
+      summary,
+      ts: Date.now()
+    }));
+  } catch (e) {}
   if (typeof window.logUpiAttemptToSheet === 'function') {
     window.logUpiAttemptToSheet(summary, shipping, orderId);
   }
@@ -5372,7 +5381,82 @@ window.confirmUpiOrderOnWhatsApp = function() {
   if (confirmedStep) confirmedStep.style.display = 'block';
 
   window.selectionList = [];
+  try { localStorage.removeItem('nuraan_pending_upi_order'); } catch (e) {}
+  const restoreBar = document.getElementById('pending-upi-restore-banner');
+  if (restoreBar) restoreBar.remove();
   if (typeof updateSelectionUI === 'function') updateSelectionUI();
+};
+
+window.restorePendingUpiModal = function() {
+  try {
+    const raw = localStorage.getItem('nuraan_pending_upi_order');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.orderId) return;
+    if ((!window.selectionList || window.selectionList.length === 0) && Array.isArray(saved.items) && saved.items.length > 0) {
+      window.selectionList = saved.items;
+      if (typeof updateSelectionUI === 'function') updateSelectionUI();
+    }
+    window._currentUpiOrderMeta = {
+      orderId: saved.orderId,
+      upiId: saved.upiId,
+      payeeName: saved.payeeName,
+      amount: saved.amount,
+      shipping: saved.shipping
+    };
+    const modal = document.getElementById('upi-payment-modal');
+    const amtEl = document.getElementById('upi-modal-amount');
+    const orderEl = document.getElementById('upi-modal-order-id');
+    const sumEl = document.getElementById('upi-ship-summary');
+    const payStep = document.getElementById('upi-payment-step');
+    const confirmedStep = document.getElementById('upi-confirmed-step');
+    if (amtEl) amtEl.textContent = `₹${Number(saved.amount || 0).toLocaleString('en-IN')}`;
+    if (orderEl) orderEl.textContent = saved.orderId;
+    if (sumEl && saved.shipping) {
+      sumEl.textContent = `${saved.shipping.name} • ${saved.shipping.phone} • ${saved.shipping.city}, ${saved.shipping.state} (${saved.shipping.pincode})`;
+    }
+    if (payStep) payStep.style.display = 'block';
+    if (confirmedStep) confirmedStep.style.display = 'none';
+    if (typeof window.toggleUpiQrSection === 'function') window.toggleUpiQrSection(false);
+    if (modal) modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  } catch (e) {}
+};
+
+window.checkPendingUpiRestore = function() {
+  try {
+    const raw = localStorage.getItem('nuraan_pending_upi_order');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.orderId || !saved.ts) return;
+    const ageMs = Date.now() - Number(saved.ts);
+    if (ageMs > 2 * 60 * 60 * 1000) {
+      localStorage.removeItem('nuraan_pending_upi_order');
+      return;
+    }
+    // Show floating restore banner so buyer can always return to confirm payment
+    let bar = document.getElementById('pending-upi-restore-banner');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pending-upi-restore-banner';
+      bar.style.cssText = 'position:fixed;bottom:76px;left:50%;transform:translateX(-50%);z-index:9995;width:min(94vw,440px);background:#163028;color:#FAF7F2;border:1px solid #C5A059;border-radius:12px;padding:10px 14px;box-shadow:0 12px 32px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.78rem;';
+      bar.innerHTML = `
+        <div style="line-height:1.35;">
+          <strong style="color:#F7E7C4;">Pending UPI (${saved.orderId} • ₹${Number(saved.amount || 0).toLocaleString('en-IN')})</strong><br>
+          <span>Paid already? Tap to confirm on WhatsApp.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" onclick="window.restorePendingUpiModal()" style="background:#15803D;color:#fff;border:none;border-radius:7px;padding:7px 11px;font-size:0.74rem;font-weight:700;cursor:pointer;">✓ Confirm</button>
+          <button type="button" onclick="try{localStorage.removeItem('nuraan_pending_upi_order');}catch(e){} this.closest('#pending-upi-restore-banner').remove();" aria-label="Dismiss" style="background:transparent;border:none;color:#CBD5E1;font-size:0.95rem;cursor:pointer;padding:2px 4px;">✕</button>
+        </div>
+      `;
+      document.body.appendChild(bar);
+    }
+    // If buyer just switched back from UPI app within 20 minutes, auto-reopen modal too
+    if (ageMs < 20 * 60 * 1000) {
+      setTimeout(() => { window.restorePendingUpiModal(); }, 350);
+    }
+  } catch (e) {}
 };
 // ==============================================================================
 window.toggleMobileMenu = function() {
