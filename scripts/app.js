@@ -4968,6 +4968,7 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
       freeVials: summary?.totalFreeVials || 0,
       discountAmount: Number(summary?.totalDiscount || 0),
       discountType,
+      grossSubtotal: Number(summary?.grossSubtotal || 0),
       sellingPrice: summary?.finalPayable || 0,
       items: items.map(i => ({
         name: i.name,
@@ -5009,6 +5010,7 @@ window.logUpiAttemptToSheet = function(summary, shipping, orderId) {
       totalQty: summary?.totalItemsQty || items.length,
       discountAmount: Number(summary?.totalDiscount || 0),
       discountType,
+      grossSubtotal: Number(summary?.grossSubtotal || 0),
       sellingPrice: summary?.finalPayable || 0,
       items: items.map(i => ({
         name: i.name,
