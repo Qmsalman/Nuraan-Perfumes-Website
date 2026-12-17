@@ -1,0 +1,28 @@
+name = "nuraan-checkout-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Bind your Cloudflare D1 database (update database_id after running: npx wrangler d1 create nuraan-orders-db)
+[[d1_databases]]
+binding = "DB"
+database_name = "nuraan-orders-db"
+database_id = "2ecd320a-662e-49bf-894d-3a4a337f0ed7"
+
+[vars]
+SELLER_NAME = "Nuraan Perfumes"
+SELLER_GSTIN = "27BSCPS0588L1Z5"
+SELLER_STATE = "Maharashtra"
+SELLER_STATE_CODE = "27"
+SELLER_ADDRESS = "Ground Floor, Shop No. 3, B-Wing, Golden Heritage CHS, Plot No. 68/B, Ulwe, Navi Mumbai, Thane, Maharashtra - 400705"
+SELLER_EMAIL = "support@nuraanperfumes.in"
+SELLER_PHONE = "+91 85910 59608"
+HSN_CODE = "3303"
+GST_RATE = "18"
+INVOICE_PREFIX = "NP"
+ALLOWED_ORIGIN = "https://nuraanperfumes.in"
+
+# Set these secrets privately via CLI (never commit them here):
+#   npx wrangler secret put RAZORPAY_KEY_ID
+#   npx wrangler secret put RAZORPAY_KEY_SECRET
+#   npx wrangler secret put RAZORPAY_WEBHOOK_SECRET
+#   npx wrangler secret put ADMIN_PASSWORD
