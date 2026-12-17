@@ -1557,6 +1557,9 @@
         </div>
 
         <div class="drawer-actions-col">
+          <button type="button" class="btn-primary-brass" id="drawer-razorpay-btn" onclick="startRazorpayCheckout()" style="display: none; width: 100%; justify-content: center; padding: 12px 16px; margin-bottom: 8px; font-weight: 700; cursor: pointer;">
+            <span>💳 Pay Online (UPI / Cards / NetBanking)</span>
+          </button>
           <button type="button" class="btn-primary-brass" id="drawer-upi-btn" onclick="openUpiCheckoutModal()" style="width: 100%; justify-content: center; padding: 12px 16px; margin-bottom: 8px; font-weight: 700; cursor: pointer;">
             <span>⚡ Pay via Any UPI App / QR</span>
           </button>
@@ -2230,7 +2233,30 @@
     </div>
   </div>
 
+  <!-- 17. RAZORPAY PAYMENT SUCCESS & TAX INVOICE MODAL -->
+  <div class="modal-overlay" id="razorpay-success-modal" role="dialog" aria-modal="true" aria-labelledby="rzp-success-title" onclick="if(event.target === this) closeRazorpaySuccessModal()" style="z-index: 10060;">
+    <div class="modal-content" style="max-width: 440px; padding: 26px 22px; text-align: center;">
+      <button class="modal-close-btn" onclick="closeRazorpaySuccessModal()" aria-label="Close payment confirmation">✕</button>
+      <div style="width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; background: rgba(5, 150, 105, 0.12); color: #059669; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800;">✓</div>
+      <span style="font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8C6A2E; font-weight: 700;">Payment Verified • GST Tax Invoice Ready</span>
+      <h3 class="modal-title" id="rzp-success-title" style="margin: 4px 0 6px; color: #163028;">Order Confirmed!</h3>
+      <p style="font-size: 0.84rem; color: #475569; margin: 0 0 14px;">
+        Order: <strong id="rzp-success-order-ref" style="color: #163028;"></strong> • Invoice: <strong id="rzp-success-invoice-no" style="color: #8C6A2E;"></strong>
+      </p>
+      <a id="rzp-invoice-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary-brass" style="display: flex; width: 100%; justify-content: center; padding: 12px 16px; font-weight: 700; text-decoration: none; margin-bottom: 10px;">
+        <span>📄 Download / Print Tax Invoice (PDF)</span>
+      </a>
+      <a id="rzp-wa-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-order-wa" style="display: flex; width: 100%; justify-content: center; padding: 12px 16px; text-decoration: none; margin-bottom: 10px;">
+        <span>💬 Send Order &amp; Invoice on WhatsApp</span>
+      </a>
+      <button type="button" onclick="closeRazorpaySuccessModal()" style="background: none; border: none; color: #64748B; font-size: 0.78rem; text-decoration: underline; cursor: pointer; padding: 6px;">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+
   <!-- Application Scripts -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="scripts/qrcode.min.js" defer></script>
   <script src="scripts/config.js?v=3.9" defer></script>
   <script src="scripts/catalog-data.js?v=4.2" defer></script>

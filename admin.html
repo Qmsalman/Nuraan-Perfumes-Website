@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Nuraan Perfumes — Order &amp; Tax Invoice Desk</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 24px; }
+    .wrap { max-width: 1050px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; color: #163028; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; min-width: 240px; }
+    button, .btn { background: #163028; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; display: inline-block; }
+    .btn-gold { background: #C5A059; color: #14171E; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; background: #f1f5f9; padding: 10px; border-bottom: 2px solid #cbd5e1; }
+    td { padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-created { background: #fef9c3; color: #854d0e; }
+    .muted { color: #64748b; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Nuraan Perfumes — Order &amp; Tax Invoice Desk</h1>
+        <div class="muted">Print GST Tax Invoices for shipping parcels &amp; verify online Razorpay orders</div>
+      </div>
+      <a href="./" class="btn">← Back to Store</a>
+    </div>
+
+    <div class="card" id="login-card">
+      <div class="row">
+        <input type="password" id="admin-password" placeholder="Enter Admin Password" />
+        <button onclick="loadOrders()">Load Orders</button>
+      </div>
+      <div id="status-msg" class="muted" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card" id="orders-card" style="display:none; overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice / Order</th>
+            <th>Customer &amp; Shipping</th>
+            <th>Items</th>
+            <th>Total &amp; GST</th>
+            <th>Status</th>
+            <th>Parcel Action</th>
+          </tr>
+        </thead>
+        <tbody id="orders-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="scripts/config.js"></script>
+  <script>
+    async function loadOrders() {
+      const pass = document.getElementById('admin-password').value.trim();
+      const msg = document.getElementById('status-msg');
+      const cfg = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.razorpay) || {};
+      const apiBase = (cfg.apiBaseUrl || '').replace(/\/$/, '');
+      if (!apiBase) {
+        msg.textContent = 'Set razorpay.apiBaseUrl in scripts/config.js first.';
+        return;
+      }
+      if (!pass) {
+        msg.textContent = 'Please enter your admin password.';
+        return;
+      }
+
+      msg.textContent = 'Loading orders...';
+      try {
+        const res = await fetch(apiBase + '/api/admin/orders', {
+          headers: { 'Authorization': 'Bearer ' + pass }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load');
+
+        const tbody = document.getElementById('orders-tbody');
+        tbody.innerHTML = (data.orders || []).map(o => `
+          <tr>
+            <td>
+              <strong>${o.invoice_no || 'Pending'}</strong><br>
+              <span class="muted">${o.order_ref}</span><br>
+              <span class="muted">${new Date(o.paid_at || o.created_at).toLocaleString('en-IN')}</span>
+            </td>
+            <td>
+              <strong>${o.customer_name}</strong> (${o.customer_phone})<br>
+              <span class="muted">${o.shipping_address}, ${o.city}, ${o.state} - ${o.pincode}</span>
+            </td>
+            <td>
+              ${(o.items || []).map(i => `${i.qty || 1} × ${i.name}${i.size ? ' (' + i.size + ')' : ''}`).join('<br>')}
+            </td>
+            <td>
+              <strong>₹${Number(o.total_amount).toFixed(2)}</strong><br>
+              <span class="muted">${Number(o.igst_amount) > 0
+                ? 'IGST: ₹' + Number(o.igst_amount).toFixed(2)
+                : 'CGST: ₹' + Number(o.cgst_amount).toFixed(2) + ' + SGST: ₹' + Number(o.sgst_amount).toFixed(2)}</span>
+            </td>
+            <td><span class="badge badge-${o.status === 'paid' ? 'paid' : 'created'}">${o.status}</span></td>
+            <td>
+              ${o.invoiceUrl
+                ? `<a href="${o.invoiceUrl}" target="_blank" class="btn btn-gold">🖨️ Print Tax Invoice</a>`
+                : '<span class="muted">Unpaid</span>'}
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('orders-card').style.display = 'block';
+        msg.textContent = `Loaded ${(data.orders || []).length} recent order(s).`;
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
