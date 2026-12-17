@@ -5537,3 +5537,151 @@ window.addEventListener('resize', () => {
     }
   }
 }, { passive: true });
+
+// ==============================================================================
+// RAZORPAY ONLINE CHECKOUT + TAX INVOICE INTEGRATION
+// ==============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const rzpCfg = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.razorpay) || {};
+  const btn = document.getElementById('drawer-razorpay-btn');
+  if (btn && rzpCfg.enabled && rzpCfg.apiBaseUrl) {
+    btn.style.display = 'flex';
+  }
+});
+
+window.closeRazorpaySuccessModal = function() {
+  const modal = document.getElementById('razorpay-success-modal');
+  if (modal) modal.classList.remove('active');
+  document.body.style.overflow = '';
+};
+
+window.startRazorpayCheckout = async function() {
+  if (!window.selectionList || window.selectionList.length === 0) {
+    if (window.SocialCheckout) window.SocialCheckout.showToast('Your Cart is empty! Add scents first.', 'error');
+    return;
+  }
+
+  const shipping = window.getValidatedInlineShipping(true);
+  if (!shipping) return;
+
+  const cfg = window.NURAAN_CONFIG || {};
+  const rzpCfg = cfg.razorpay || {};
+  const apiBase = (rzpCfg.apiBaseUrl || '').replace(/\/$/, '');
+  if (!rzpCfg.enabled || !apiBase) {
+    if (window.SocialCheckout) window.SocialCheckout.showToast('Online payment is not enabled yet.', 'error');
+    return;
+  }
+
+  const summary = window.SocialCheckout.calculateCartSummary(window.selectionList);
+  const totalAmount = Number(summary.finalPayable || 0);
+  if (totalAmount <= 0) return;
+
+  const btn = document.getElementById('drawer-razorpay-btn');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Opening Secure Checkout...</span>';
+  }
+
+  try {
+    const createRes = await fetch(`${apiBase}/api/create-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        items: window.selectionList,
+        shipping,
+        subtotal: summary.grossSubtotal || totalAmount,
+        discount: summary.discountAmount || 0,
+        totalAmount
+      })
+    });
+
+    const orderData = await createRes.json();
+    if (!createRes.ok || !orderData.razorpayOrderId) {
+      throw new Error(orderData.error || 'Could not initialize payment.');
+    }
+
+    if (typeof window.Razorpay !== 'function') {
+      throw new Error('Razorpay checkout failed to load. Please refresh and try again.');
+    }
+
+    const options = {
+      key: orderData.keyId,
+      amount: orderData.amount,
+      currency: orderData.currency || 'INR',
+      name: cfg.brandName || 'Nuraan Perfumes',
+      description: `Order ${orderData.orderRef}`,
+      order_id: orderData.razorpayOrderId,
+      prefill: {
+        name: shipping.name,
+        contact: shipping.phone
+      },
+      notes: {
+        order_ref: orderData.orderRef,
+        city: shipping.city,
+        state: shipping.state
+      },
+      theme: { color: '#163028' },
+      handler: async function(rzpResponse) {
+        try {
+          const verifyRes = await fetch(`${apiBase}/api/verify-payment`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              razorpay_order_id: rzpResponse.razorpay_order_id,
+              razorpay_payment_id: rzpResponse.razorpay_payment_id,
+              razorpay_signature: rzpResponse.razorpay_signature
+            })
+          });
+          const verified = await verifyRes.json();
+          if (!verifyRes.ok || !verified.ok) {
+            throw new Error(verified.error || 'Payment verification failed.');
+          }
+
+          if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
+
+          const refEl = document.getElementById('rzp-success-order-ref');
+          const invEl = document.getElementById('rzp-success-invoice-no');
+          const invLink = document.getElementById('rzp-invoice-link');
+          const waBtn = document.getElementById('rzp-wa-share-btn');
+
+          if (refEl) refEl.textContent = verified.orderRef;
+          if (invEl) invEl.textContent = verified.invoiceNo;
+          if (invLink) invLink.href = verified.invoiceUrl;
+
+          if (waBtn) {
+            const waPhone = cfg.whatsappNumber || '918591059608';
+            const waMsg = `✦ *ORDER PAID — ${(cfg.brandName || 'Nuraan Perfumes').toUpperCase()}* ✦\n\n• *Order Ref:* ${verified.orderRef}\n• *Invoice No:* ${verified.invoiceNo}\n• *Amount Paid:* ₹${totalAmount.toLocaleString('en-IN')}\n• *Name:* ${shipping.name}\n• *City:* ${shipping.city}, ${shipping.state} (${shipping.pincode})\n\n📄 *Tax Invoice Link:*\n${verified.invoiceUrl}`;
+            waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+          }
+
+          const successModal = document.getElementById('razorpay-success-modal');
+          if (successModal) {
+            successModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+          }
+
+          if (typeof window.clearSelection === 'function') {
+            window.clearSelection();
+          }
+        } catch (verifyErr) {
+          if (window.SocialCheckout) {
+            window.SocialCheckout.showToast(verifyErr.message || 'Verification error. Contact support.', 'error');
+          }
+        }
+      }
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  } catch (err) {
+    if (window.SocialCheckout) {
+      window.SocialCheckout.showToast(err.message || 'Payment error. Please try again.', 'error');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+};

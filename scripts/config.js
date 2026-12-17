@@ -72,6 +72,13 @@ const NURAAN_CONFIG = {
   upiPayeeName: "IRFAN BADAL SHAIKH",
   upiFallbackQrImage: "assets/images/upi-qr-fallback.jpg",
 
+  // Razorpay + Cloudflare Worker GST Tax Invoice Integration
+  // Set enabled: true and paste your deployed Cloudflare Worker URL once ready
+  razorpay: {
+    enabled: true,
+    apiBaseUrl: "https://nuraan-checkout-api.nuraanperfumes.workers.dev"
+  },
+
   // Google Sheets Live Sync (Pricing & Olfactory Notes)
   googleSheet: {
     enabled: true,
