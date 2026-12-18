@@ -19,7 +19,10 @@ const SOCIAL_DIR = path.join(ROOT, 'content', 'social-hooks');
 const BLOG_OUT_DIR = path.join(ROOT, 'blog');
 const SITEMAP_PATH = path.join(ROOT, 'sitemap.xml');
 const LLMS_PATH = path.join(ROOT, 'llms.txt');
+const BLOG_CSS_PATH = path.join(ROOT, 'styles', 'blog.css');
 const BASE_URL = 'https://nuraanperfumes.in';
+const DEFAULT_COVER = '/assets/brand/nuraan-boxes-luxury-shoot.jpg';
+const INLINE_BLOG_CSS = fs.existsSync(BLOG_CSS_PATH) ? fs.readFileSync(BLOG_CSS_PATH, 'utf8') : '';
 
 // Load catalog data
 global.window = {};
@@ -203,7 +206,7 @@ function markdownToHtml(md) {
 }
 
 function renderSharedHead({ title, description, canonical, image, schemaJson }) {
-  const ogImg = image || `${BASE_URL}/assets/brand/nuraan-bottles-real.jpg`;
+  const ogImg = image || `${BASE_URL}/assets/brand/nuraan-boxes-luxury-shoot.jpg`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -223,6 +226,7 @@ function renderSharedHead({ title, description, canonical, image, schemaJson }) 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/blog.css">
+  <style>${INLINE_BLOG_CSS}</style>
   <script type="application/ld+json">${JSON.stringify(schemaJson)}</script>
 </head>`;
 }
@@ -252,23 +256,28 @@ function renderHeader() {
 function renderFooter() {
   return `
 <footer class="blog-footer">
-  <div class="blog-container blog-footer-inner">
-    <div>
-      <strong>Nuraan Perfumes</strong> • 100% Alcohol-Free Artisanal Perfume Oils • Mumbai, India
+  <div class="blog-container">
+    <div class="blog-footer-inner">
+      <div>
+        <strong>Nuraan Perfumes</strong> • 100% Alcohol-Free Artisanal Perfume Oils • Mumbai, India
+      </div>
+      <div class="blog-footer-links">
+        <a href="/">Shop All 24 Scents</a>
+        <a href="/blog/">Journal</a>
+        <a href="https://wa.me/918591059608" target="_blank" rel="noopener">WhatsApp Concierge</a>
+        <a href="https://www.instagram.com/nuraan_perfumes" target="_blank" rel="noopener">@nuraan_perfumes</a>
+      </div>
     </div>
-    <div class="blog-footer-links">
-      <a href="/">Shop All 24 Scents</a>
-      <a href="/blog/">Journal</a>
-      <a href="https://wa.me/918591059608" target="_blank" rel="noopener">WhatsApp Concierge</a>
-      <a href="https://www.instagram.com/nuraan_perfumes" target="_blank" rel="noopener">@nuraan_perfumes</a>
-    </div>
+    <p class="blog-legal-disclaimer">
+      *Legal &amp; Olfactory Notice: Scent profile references (such as BR 540, Aventus, Icon, Black Opium, etc.) are used solely to describe olfactory families and comparative scent profiles under nominative fair-use principles. Nuraan Perfumes is an independent Indian artisanal perfumery house with no commercial affiliation, endorsement, or sponsorship from original trademark holders. Stated longevity (e.g., up to 14–24 hours) varies with skin chemistry, weather, humidity, and application. 100% alcohol-free; for external use only — patch test recommended for sensitive skin.
+    </p>
   </div>
 </footer>`;
 }
 
 function renderPostPage(post) {
   const canonical = `${BASE_URL}/blog/${post.slug}/`;
-  const coverImage = post.cover_image || (post.featured_products[0] && post.featured_products[0].image) || '/assets/brand/nuraan-bottles-real.jpg';
+  const coverImage = post.cover_image || (post.featured_products[0] && post.featured_products[0].image) || DEFAULT_COVER;
   const absoluteCover = coverImage.startsWith('http') ? coverImage : `${BASE_URL}${coverImage}`;
   const schemas = [
     {
@@ -403,8 +412,8 @@ function renderIndexPage(posts) {
   const featured = posts[0];
   const restPosts = posts.slice(1);
   const featuredCover = featured
-    ? (featured.cover_image || (featured.featured_products[0] && featured.featured_products[0].image) || '/assets/brand/nuraan-bottles-real.jpg')
-    : '/assets/brand/nuraan-bottles-real.jpg';
+    ? (featured.cover_image || (featured.featured_products[0] && featured.featured_products[0].image) || DEFAULT_COVER)
+    : DEFAULT_COVER;
 
   const featuredHtml = featured ? `
     <article class="blog-featured" data-pillar="${esc(featured.pillar)}">
@@ -425,7 +434,7 @@ function renderIndexPage(posts) {
     </article>` : '';
 
   const cardsHtml = restPosts.map(p => {
-    const cover = p.cover_image || (p.featured_products[0] && p.featured_products[0].image) || '/assets/brand/nuraan-bottles-real.jpg';
+    const cover = p.cover_image || (p.featured_products[0] && p.featured_products[0].image) || DEFAULT_COVER;
     return `
     <article class="blog-card" data-pillar="${esc(p.pillar)}">
       <a href="/blog/${esc(p.slug)}/" class="blog-card-cover-wrap"><img class="blog-card-cover" src="${esc(cover)}" alt="${esc(p.title)}" loading="lazy"></a>
@@ -434,7 +443,7 @@ function renderIndexPage(posts) {
           <span class="blog-pill">${esc(pillarLabel(p.pillar))}</span>
           <span>${esc(p.published_at.slice(0, 10))} • ${p.reading_time_mins} min read</span>
         </div>
-        <h2><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a></h2>
+        <h3><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a></h3>
         <p>${esc(p.meta_description)}</p>
         <a class="blog-card-link" href="/blog/${esc(p.slug)}/">Read Guide →</a>
       </div>
@@ -449,18 +458,24 @@ function renderIndexPage(posts) {
   })}
 <body class="blog-body">
   ${renderHeader()}
-  <main class="blog-container blog-main">
-    <section class="blog-hero">
+  <section class="blog-hero-band">
+    <div class="blog-hero-inner">
       <span class="blog-kicker">Nuraan Fragrance Journal</span>
       <h1>The Art &amp; Science of Pure Perfume Oils</h1>
-      <p>Honest scent DNA comparisons, Indian-climate longevity research, and layering guides for 100% alcohol-free artisanal attars.</p>
-    </section>
-    <div class="blog-filters" role="group" aria-label="Filter articles by topic">
-      <button type="button" class="blog-filter-btn is-active" data-filter="all">All Guides</button>
-      <button type="button" class="blog-filter-btn" data-filter="comparison">Scent DNA &amp; Comparisons</button>
-      <button type="button" class="blog-filter-btn" data-filter="longevity">Longevity &amp; Climate</button>
-      <button type="button" class="blog-filter-btn" data-filter="gifting">Gifting &amp; Discovery</button>
-      <button type="button" class="blog-filter-btn" data-filter="education">Attar Craft &amp; Layering</button>
+      <p>Olfactory DNA comparisons, Indian-climate longevity research, and layering guides for 100% alcohol-free artisanal attars.</p>
+      <div class="blog-filters" role="group" aria-label="Filter articles by topic">
+        <button type="button" class="blog-filter-btn is-active" data-filter="all">All Guides</button>
+        <button type="button" class="blog-filter-btn" data-filter="comparison">Scent DNA &amp; Comparisons</button>
+        <button type="button" class="blog-filter-btn" data-filter="longevity">Longevity &amp; Climate</button>
+        <button type="button" class="blog-filter-btn" data-filter="gifting">Gifting &amp; Discovery</button>
+        <button type="button" class="blog-filter-btn" data-filter="education">Attar Craft &amp; Layering</button>
+      </div>
+    </div>
+  </section>
+  <main class="blog-container blog-main">
+    <div class="blog-section-head">
+      <h2>Featured &amp; Latest Guides</h2>
+      <span>100% Alcohol-Free Editorial</span>
     </div>
     ${featuredHtml}
     <section class="blog-grid">
@@ -586,7 +601,7 @@ async function main() {
       pillar: meta.pillar || 'education',
       buyer_stage: meta.buyerStage || 'consideration',
       target_keyword: meta.targetKeyword || slug.replace(/-/g, ' '),
-      cover_image: meta.coverImage || (featuredProducts[0] && featuredProducts[0].image) || '/assets/brand/nuraan-bottles-real.jpg',
+      cover_image: meta.coverImage || (featuredProducts[0] && featuredProducts[0].image) || DEFAULT_COVER,
       answer_block: meta.answerBlock,
       body_html: markdownToHtml(body),
       faqs: Array.isArray(meta.faqs) ? meta.faqs : [],
