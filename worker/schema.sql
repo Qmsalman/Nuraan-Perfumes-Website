@@ -33,3 +33,27 @@ CREATE TABLE IF NOT EXISTS orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_rzp_order_id ON orders(razorpay_order_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+
+-- Blog & Content Factory Schema (Edge SSR + AEO + SEO)
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  meta_description TEXT NOT NULL,
+  pillar TEXT NOT NULL,               -- comparison | longevity | gifting | education
+  buyer_stage TEXT NOT NULL,          -- awareness | consideration | decision | implementation
+  target_keyword TEXT NOT NULL,
+  cover_image TEXT NOT NULL DEFAULT '/assets/brand/nuraan-bottles-real.jpg',
+  answer_block TEXT NOT NULL,         -- 40-60 word AEO direct answer
+  body_html TEXT NOT NULL,
+  faqs_json TEXT NOT NULL DEFAULT '[]',
+  featured_products_json TEXT NOT NULL DEFAULT '[]',
+  social_hooks_json TEXT NOT NULL DEFAULT '{}',
+  reading_time_mins INTEGER NOT NULL DEFAULT 5,
+  status TEXT NOT NULL DEFAULT 'published', -- draft | published
+  published_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_blog_status_date ON blog_posts(status, published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_blog_pillar ON blog_posts(pillar);
