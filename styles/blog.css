@@ -1,0 +1,697 @@
+/* Nuraan Perfumes — Editorial Journal & Blog Stylesheet (Pristine Pearl & Luxe Charcoal) */
+
+:root {
+  --pearl-bg: #FAF8F5;
+  --pearl-card: #FFFFFF;
+  --charcoal: #1A1918;
+  --charcoal-muted: #5C5854;
+  --gold-accent: #B68D40;
+  --gold-soft: #F4EFE4;
+  --border-subtle: #E8E2D9;
+  --whatsapp-green: #1E8E4E;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.blog-body {
+  margin: 0;
+  background: var(--pearl-bg);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.blog-container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Top Announcement Bar (Matches Storefront) */
+.blog-announcement {
+  background: var(--charcoal);
+  color: #FAF8F5;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 16px;
+  font-weight: 500;
+}
+
+/* Header */
+.blog-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 248, 245, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.blog-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  gap: 16px;
+}
+
+.blog-brand {
+  text-decoration: none;
+  color: var(--charcoal);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.blog-brand-emblem {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.blog-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.blog-brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.blog-brand-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  color: var(--gold-accent);
+  font-weight: 600;
+}
+
+.blog-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.blog-nav a {
+  text-decoration: none;
+  color: var(--charcoal-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.blog-nav a:hover,
+.blog-nav a.is-active {
+  color: var(--charcoal);
+}
+
+.blog-nav a.is-active {
+  border-bottom: 1.5px solid var(--gold-accent);
+  padding-bottom: 2px;
+}
+
+/* Blog Index Hero */
+.blog-main {
+  padding: 48px 20px 72px;
+}
+
+.blog-hero {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 44px;
+}
+
+.blog-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold-accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.blog-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 0 0 14px;
+}
+
+.blog-hero p {
+  color: var(--charcoal-muted);
+  font-size: 1.02rem;
+  margin: 0;
+}
+
+/* Filter Pills */
+.blog-filters {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.blog-filter-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--pearl-card);
+  color: var(--charcoal-muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.blog-filter-btn.is-active,
+.blog-filter-btn:hover {
+  background: var(--charcoal);
+  color: #fff;
+  border-color: var(--charcoal);
+}
+
+/* Featured Split Hero */
+.blog-featured {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  background: var(--pearl-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 40px;
+  align-items: stretch;
+  box-shadow: 0 14px 36px rgba(26, 25, 24, 0.05);
+}
+
+.blog-featured-media {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--gold-soft);
+}
+
+.blog-featured-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-featured:hover .blog-featured-media img {
+  transform: scale(1.03);
+}
+
+.blog-featured-body {
+  padding: 34px 34px 34px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.blog-featured-body h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  line-height: 1.14;
+  margin: 0;
+}
+
+.blog-featured-body h2 a {
+  text-decoration: none;
+  color: var(--charcoal);
+}
+
+.blog-featured-body p {
+  margin: 0;
+  color: var(--charcoal-muted);
+  font-size: 0.96rem;
+}
+
+@media (max-width: 820px) {
+  .blog-featured {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .blog-featured-media {
+    min-height: 230px;
+    max-height: 260px;
+  }
+  .blog-featured-body {
+    padding: 24px;
+  }
+}
+
+/* Grid & Cards */
+.blog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.blog-card {
+  background: var(--pearl-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.blog-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(26, 25, 24, 0.07);
+}
+
+.blog-card-cover-wrap {
+  overflow: hidden;
+  background: var(--gold-soft);
+}
+
+.blog-card-cover {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.blog-card:hover .blog-card-cover {
+  transform: scale(1.04);
+}
+
+.blog-card-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.blog-hero-cover {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin: 0 0 26px;
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
+.scent-embed-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 6px;
+  background: var(--gold-soft);
+}
+
+.blog-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(26, 25, 24, 0.06);
+}
+
+.blog-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--charcoal-muted);
+}
+
+.blog-pill {
+  display: inline-block;
+  background: var(--gold-soft);
+  color: #7D5D20;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.blog-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.48rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.blog-card h2 a {
+  text-decoration: none;
+  color: var(--charcoal);
+}
+
+.blog-card h2 a:hover {
+  color: var(--gold-accent);
+}
+
+.blog-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--charcoal-muted);
+  flex-grow: 1;
+}
+
+.blog-card-link {
+  text-decoration: none;
+  color: var(--charcoal);
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+/* Article Page */
+.blog-article-wrap {
+  max-width: 780px;
+  padding: 32px 20px 72px;
+}
+
+.blog-breadcrumb {
+  font-size: 0.82rem;
+  color: var(--charcoal-muted);
+  margin-bottom: 20px;
+}
+
+.blog-breadcrumb a {
+  color: var(--charcoal-muted);
+  text-decoration: none;
+}
+
+.blog-article-header h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.2vw, 2.85rem);
+  line-height: 1.12;
+  margin: 12px 0 10px;
+}
+
+.blog-article-meta {
+  font-size: 0.85rem;
+  color: var(--charcoal-muted);
+  margin: 0 0 24px;
+}
+
+/* AEO Quick Answer Box */
+.aeo-answer-box {
+  background: var(--pearl-card);
+  border-left: 4px solid var(--gold-accent);
+  border-top: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 28px;
+}
+
+.aeo-label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold-accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.aeo-answer-box p {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--charcoal);
+}
+
+/* Prose */
+.blog-prose h2 {
+  font-family: var(--font-serif);
+  font-size: 1.72rem;
+  margin: 34px 0 12px;
+  line-height: 1.2;
+}
+
+.blog-prose h3 {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  margin: 24px 0 8px;
+}
+
+.blog-prose p,
+.blog-prose li {
+  font-size: 1rem;
+  color: #2C2A28;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  padding-left: 22px;
+}
+
+.blog-prose a {
+  color: #7D5D20;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 22px 0;
+  background: var(--pearl-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  display: block;
+  overflow-x: auto;
+}
+
+.blog-prose th,
+.blog-prose td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9rem;
+}
+
+.blog-prose th {
+  background: var(--gold-soft);
+  font-weight: 600;
+  color: var(--charcoal);
+}
+
+/* Embedded Native Scent Cards */
+.scent-cards-section {
+  margin: 40px 0 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.scent-cards-section h3 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 0 0 16px;
+}
+
+.scent-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.scent-embed-card {
+  background: var(--pearl-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scent-embed-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.scent-embed-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin: 2px 0 0;
+}
+
+.scent-dna {
+  font-size: 0.78rem;
+  color: var(--gold-accent);
+  font-weight: 600;
+  margin: 0;
+}
+
+.scent-tagline {
+  font-size: 0.86rem;
+  color: var(--charcoal-muted);
+  margin: 0;
+  flex-grow: 1;
+}
+
+.scent-embed-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.btn-outline,
+.btn-whatsapp,
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 13px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-outline {
+  border-color: var(--border-subtle);
+  color: var(--charcoal);
+  background: transparent;
+}
+
+.btn-primary {
+  background: var(--charcoal);
+  color: #fff;
+}
+
+.btn-whatsapp {
+  background: var(--whatsapp-green);
+  color: #fff;
+}
+
+/* Discovery CTA Box */
+.discovery-cta-box {
+  background: var(--charcoal);
+  color: #FAF8F5;
+  border-radius: 14px;
+  padding: 24px;
+  margin: 28px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.discovery-cta-box h3 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 4px 0 6px;
+  color: #fff;
+}
+
+.discovery-cta-box p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #DFD9D0;
+}
+
+.discovery-cta-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.discovery-cta-box .btn-primary {
+  background: var(--gold-accent);
+  color: #fff;
+}
+
+/* FAQ */
+.blog-faq-section {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.blog-faq-section h2 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  margin: 0 0 14px;
+}
+
+.blog-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.blog-faq-item {
+  background: var(--pearl-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.blog-faq-item summary {
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.96rem;
+}
+
+.blog-faq-item p {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  color: var(--charcoal-muted);
+}
+
+/* Footer */
+.blog-footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 28px 0;
+  font-size: 0.85rem;
+  color: var(--charcoal-muted);
+}
+
+.blog-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.blog-footer-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.blog-footer-links a {
+  color: var(--charcoal);
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .blog-nav {
+    gap: 12px;
+    font-size: 0.82rem;
+  }
+}
