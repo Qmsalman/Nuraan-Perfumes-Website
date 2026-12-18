@@ -93,16 +93,21 @@ function renderHeader() {
 function renderFooter() {
   return `
 <footer class="blog-footer">
-  <div class="blog-container blog-footer-inner">
-    <div>
-      <strong>Nuraan Perfumes</strong> • 100% Alcohol-Free Artisanal Perfume Oils • Mumbai, India
+  <div class="blog-container">
+    <div class="blog-footer-inner">
+      <div>
+        <strong>Nuraan Perfumes</strong> • 100% Alcohol-Free Artisanal Perfume Oils • Mumbai, India
+      </div>
+      <div class="blog-footer-links">
+        <a href="/">Shop All 24 Scents</a>
+        <a href="/blog/">Journal</a>
+        <a href="https://wa.me/918591059608" target="_blank" rel="noopener">WhatsApp Concierge</a>
+        <a href="https://www.instagram.com/nuraan_perfumes" target="_blank" rel="noopener">@nuraan_perfumes</a>
+      </div>
     </div>
-    <div class="blog-footer-links">
-      <a href="/">Shop All 24 Scents</a>
-      <a href="/blog/">Journal</a>
-      <a href="https://wa.me/918591059608" target="_blank" rel="noopener">WhatsApp Concierge</a>
-      <a href="https://www.instagram.com/nuraan_perfumes" target="_blank" rel="noopener">@nuraan_perfumes</a>
-    </div>
+    <p class="blog-legal-disclaimer">
+      *Legal &amp; Olfactory Notice: Scent profile references (such as BR 540, Aventus, Icon, Black Opium, etc.) are used solely to describe olfactory families and comparative scent profiles under nominative fair-use principles. Nuraan Perfumes is an independent Indian artisanal perfumery house with no commercial affiliation, endorsement, or sponsorship from original trademark holders. Stated longevity (e.g., up to 14–24 hours) varies with skin chemistry, weather, humidity, and application. 100% alcohol-free; for external use only — patch test recommended for sensitive skin.
+    </p>
   </div>
 </footer>`;
 }
@@ -169,7 +174,7 @@ export async function handleBlogIndex(env) {
           <span class="blog-pill">${esc(pillarLabel(p.pillar))}</span>
           <span>${esc(p.published_at.slice(0, 10))} • ${p.reading_time_mins || 5} min read</span>
         </div>
-        <h2><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a></h2>
+        <h3><a href="/blog/${esc(p.slug)}/">${esc(p.title)}</a></h3>
         <p>${esc(p.meta_description)}</p>
         <a class="blog-card-link" href="/blog/${esc(p.slug)}/">Read Guide →</a>
       </div>
@@ -184,12 +189,18 @@ export async function handleBlogIndex(env) {
   })}
 <body class="blog-body">
   ${renderHeader()}
-  <main class="blog-container blog-main">
-    <section class="blog-hero">
+  <section class="blog-hero-band">
+    <div class="blog-hero-inner">
       <span class="blog-kicker">Nuraan Fragrance Journal</span>
       <h1>The Art &amp; Science of Pure Perfume Oils</h1>
-      <p>Honest scent DNA comparisons, Indian-climate longevity research, and layering guides for 100% alcohol-free artisanal attars.</p>
-    </section>
+      <p>Olfactory DNA comparisons, Indian-climate longevity research, and layering guides for 100% alcohol-free artisanal attars.</p>
+    </div>
+  </section>
+  <main class="blog-container blog-main">
+    <div class="blog-section-head">
+      <h2>Featured &amp; Latest Guides</h2>
+      <span>100% Alcohol-Free Editorial</span>
+    </div>
     ${featuredHtml}
     <section class="blog-grid">
       ${cardsHtml || '<p>New fragrance guides are being published shortly.</p>'}
