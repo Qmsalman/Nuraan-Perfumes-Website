@@ -5,7 +5,6 @@ metaDescription: "New to roll-on perfume oils? Learn the exact pulse-point therm
 pillar: education
 buyerStage: implementation
 targetKeyword: "how to apply roll on attar for long lasting projection"
-coverImage: "/assets/brand/nuraan-bottles-real.jpg"
 answerBlock: "To get 14–24 hour projection from a roll-on attar, apply 2–3 gentle glides to warm pulse points—behind the ears, inner wrists, and collarbones—after showering on moisturized skin. Never rub your wrists together, as friction crushes delicate top notes; let the oil warm naturally."
 featuredProducts: ["bayan", "regent"]
 faqs: [{"q":"Why shouldn't I rub my wrists together after rolling on attar?","a":"Rubbing generates friction and heat that breaks down lighter citrus and floral top notes prematurely, flattening the scent's opening evolution."},{"q":"How do I get my attar to project like a spray cloud?","a":"Apply to neck pulse points (behind both ears and base of the throat) where body heat rises naturally, creating a subtle, continuous scent aura around you."},{"q":"Should I do a patch test with concentrated perfume oils?","a":"Yes. Because Nuraan oils are 100% concentrated and alcohol-free, they are for external use only and we always recommend a quick patch test on the inner forearm if you have sensitive skin."}]

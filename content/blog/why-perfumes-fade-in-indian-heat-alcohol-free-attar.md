@@ -5,7 +5,6 @@ metaDescription: "Tired of expensive designer sprays vanishing in Indian humidit
 pillar: longevity
 buyerStage: awareness
 targetKeyword: "why perfumes fade in indian heat alcohol free attar"
-coverImage: "/assets/brand/nuraan-boxes-mockup.jpg"
 answerBlock: "Commercial Eau de Toilette and Eau de Parfum sprays contain 75% to 85% denatured alcohol, which evaporates rapidly in 30°C–42°C Indian heat and carries top notes away within 90–120 minutes. Alcohol-free concentrated perfume oils bind directly to skin lipids, releasing slowly over 14–24 hours."
 featuredProducts: ["monarch", "wazir", "combo-arabic"]
 faqs: [{"q":"Do alcohol-free attars stain office shirts?","a":"When applied directly to pulse points (wrists, behind ears, inner elbows) and allowed 30 seconds to absorb, pure roll-on oils will not stain shirts. For fabric scent, lightly dab only the inner collar seam."},{"q":"Which Nuraan scents work best in hot, humid Mumbai or Delhi summers?","a":"Fresh aquatic and citrus-woody profiles like Wazir (watermelon, sea breeze, ambroxan) and Monarch (crisp pineapple, smoky birch, ambergris) stay crisp even in peak humidity."},{"q":"How long does a 12ml roll-on attar bottle last?","a":"Because you only need 2–3 gentle glides per wear instead of 6–8 mist sprays, a 12ml roll-on typically lasts 3 to 5 months of daily use."}]
