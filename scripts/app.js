@@ -5584,11 +5584,25 @@ window.startRazorpayCheckout = async function() {
   }
 
   try {
+    const enrichedItems = (window.selectionList || []).map(it => {
+      let attars = it.attars || it.customNotes || '';
+      if (!attars && Array.isArray(it.itemsIncluded)) {
+        attars = it.itemsIncluded.join(', ');
+      }
+      if (!attars && Array.isArray(window.NURAAN_COMBOS)) {
+        const combo = window.NURAAN_COMBOS.find(c => c.id === it.id || c.name === it.name);
+        if (combo && Array.isArray(combo.itemsIncluded)) {
+          attars = combo.itemsIncluded.join(', ');
+        }
+      }
+      return { ...it, attars };
+    });
+
     const createRes = await fetch(`${apiBase}/api/create-order`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        items: window.selectionList,
+        items: enrichedItems,
         shipping,
         subtotal: summary.grossSubtotal || totalAmount,
         discount: summary.discountAmount || 0,
