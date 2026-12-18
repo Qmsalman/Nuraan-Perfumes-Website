@@ -123,6 +123,33 @@
   padding-bottom: 2px;
 }
 
+.blog-back-pill {
+  border: 1px solid var(--border-subtle);
+  background: var(--pearl-card);
+  color: var(--charcoal) !important;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease;
+}
+
+.blog-back-pill:hover {
+  border-color: var(--gold-accent);
+  background: var(--gold-soft);
+}
+
+.blog-article-backbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
 /* Dark Obsidian Editorial Hero Banner */
 .blog-hero-band {
   background: radial-gradient(circle at 50% 0%, #2A231B 0%, var(--obsidian) 72%);
