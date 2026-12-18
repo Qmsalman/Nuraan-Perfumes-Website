@@ -3,6 +3,13 @@
  * Zero-dependency Web Crypto implementation for Razorpay + D1 SQLite.
  */
 
+import {
+  handleBlogIndex,
+  handleBlogPost,
+  handleBlogApiList,
+  handleAdminBlogPublish
+} from './blog.js';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -39,6 +46,23 @@ export default {
 
       if (url.pathname === '/api/admin/orders' && request.method === 'GET') {
         return await handleAdminOrders(request, env, cors);
+      }
+
+      if (url.pathname === '/api/blog/posts' && request.method === 'GET') {
+        return await handleBlogApiList(env, cors);
+      }
+
+      if (url.pathname === '/api/admin/blog/publish' && request.method === 'POST') {
+        return await handleAdminBlogPublish(request, env, cors, timingSafeEqual);
+      }
+
+      if ((url.pathname === '/blog' || url.pathname === '/blog/') && request.method === 'GET') {
+        return await handleBlogIndex(env);
+      }
+
+      if (url.pathname.startsWith('/blog/') && request.method === 'GET') {
+        const slug = url.pathname.replace(/^\/blog\//, '').replace(/\/$/, '');
+        if (slug) return await handleBlogPost(slug, env);
       }
 
       return json({ error: 'Not found' }, 404, cors);
@@ -414,33 +438,49 @@ function numberToIndianWords(num) {
 function renderTaxInvoiceHtml(order, env) {
   const items = JSON.parse(order.items_json || '[]');
   const gstRate = Number(env.GST_RATE || 18);
+  const halfRate = round2(gstRate / 2);
   const hsn = escapeHtml(env.HSN_CODE || '3303');
   const isIntra = Number(order.igst_amount || 0) === 0;
   const invoiceDate = new Date(order.paid_at || order.created_at).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata'
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata'
   });
+  const pan = escapeHtml(env.SELLER_PAN || (env.SELLER_GSTIN ? env.SELLER_GSTIN.slice(2, 12) : ''));
 
-  // Allocate taxable value proportionally across line items
   const rawSum = items.reduce((s, it) => s + (Number(it.price || 0) * Number(it.qty || 1)), 0) || order.total_amount;
+  let totalQty = 0;
+  let sumTaxable = 0;
+
   const itemRows = items.map((it, idx) => {
     const qty = Number(it.qty || 1);
+    totalQty += qty;
     const lineGross = Number(it.price || 0) * qty;
     const share = lineGross / rawSum;
     const lineTotal = round2(order.total_amount * share);
     const lineTaxable = round2(lineTotal / (1 + gstRate / 100));
-    const lineTax = round2(lineTotal - lineTaxable);
+    sumTaxable = round2(sumTaxable + lineTaxable);
+    const unitTaxableRate = round2(lineTaxable / qty);
+    const attarsText = it.attars || it.customNotes || (Array.isArray(it.itemsIncluded) ? it.itemsIncluded.join(', ') : '');
     return `
       <tr>
-        <td>${idx + 1}</td>
-        <td><strong>${escapeHtml(it.name || 'Artisanal Attar')}</strong>${it.size ? ` <span class="muted">(${escapeHtml(it.size)})</span>` : ''}</td>
-        <td class="num">${hsn}</td>
-        <td class="num">${qty}</td>
-        <td class="num">₹${lineTaxable.toFixed(2)}</td>
-        <td class="num">${gstRate}% (₹${lineTax.toFixed(2)})</td>
-        <td class="num"><strong>₹${lineTotal.toFixed(2)}</strong></td>
+        <td class="c">${idx + 1}</td>
+        <td>
+          <strong>${escapeHtml(it.name || 'Artisanal Attar')}</strong>${it.size ? ` <span class="muted">(${escapeHtml(it.size)})</span>` : ''}
+          ${attarsText ? `<div class="muted" style="margin-top:2px;">Attars: ${escapeHtml(attarsText)}</div>` : ''}
+        </td>
+        <td class="c">${hsn}</td>
+        <td class="r">${qty} PCS</td>
+        <td class="r">${unitTaxableRate.toFixed(2)}</td>
+        <td class="r">${lineTaxable.toFixed(2)}</td>
       </tr>
     `;
   }).join('');
+
+  const cgst = Number(order.cgst_amount || 0);
+  const sgst = Number(order.sgst_amount || 0);
+  const igst = Number(order.igst_amount || 0);
+  const totalTax = round2(cgst + sgst + igst);
+  const calcTotal = round2(sumTaxable + totalTax);
+  const roundOff = round2(Number(order.total_amount) - calcTotal);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -450,117 +490,219 @@ function renderTaxInvoiceHtml(order, env) {
   <title>Tax Invoice ${escapeHtml(order.invoice_no)} — ${escapeHtml(env.SELLER_NAME)}</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1e293b; background: #f8fafc; margin: 0; padding: 24px; }
-    .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .btn { background: #163028; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
-    .btn:hover { background: #1f4438; }
-    .sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; padding: 32px; border-radius: 8px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; border-bottom: 2px solid #C5A059; padding-bottom: 18px; margin-bottom: 20px; }
-    .brand { font-size: 22px; font-weight: 800; letter-spacing: 0.06em; color: #163028; margin: 0 0 4px; }
-    .doc-title { text-align: right; flex-shrink: 0; white-space: nowrap; }
-    .doc-title h2 { margin: 0; font-size: 18px; color: #8C6A2E; letter-spacing: 0.08em; text-transform: uppercase; }
-    .muted { color: #64748b; font-size: 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; font-size: 13px; line-height: 1.5; }
-    .box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; }
-    .box h4 { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
-    th { background: #163028; color: #fff; text-align: left; padding: 9px 10px; font-size: 12px; }
-    td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-    .num { text-align: right; white-space: nowrap; }
-    .totals { width: 320px; margin-left: auto; font-size: 13px; }
-    .totals td { padding: 5px 8px; border-bottom: 1px solid #f1f5f9; }
-    .totals tr.grand td { border-top: 2px solid #163028; border-bottom: 2px solid #163028; font-weight: 800; font-size: 15px; color: #163028; padding: 8px; }
-    .footer-note { margin-top: 26px; padding-top: 14px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 12px; color: #475569; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #111827; background: #f1f5f9; margin: 0; padding: 20px; font-size: 12px; }
+    .toolbar { max-width: 820px; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { background: #163028; color: #fff; border: none; padding: 9px 16px; border-radius: 5px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 22px; }
+    .top-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .top-bar strong { font-size: 13px; letter-spacing: 0.04em; }
+    .orig-badge { border: 1px solid #9ca3af; color: #4b5563; font-size: 10px; padding: 2px 7px; border-radius: 3px; font-weight: 600; letter-spacing: 0.03em; }
+    .inv-frame { border: 1.5px solid #111827; }
+    .row-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; border-bottom: 1.5px solid #111827; }
+    .row-2-eq { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1.5px solid #111827; }
+    .cell { padding: 10px 12px; }
+    .cell-r { border-left: 1.5px solid #111827; }
+    .seller-wrap { display: flex; gap: 12px; align-items: flex-start; }
+    .logo-box { width: 52px; height: 52px; border: 1px solid #d1d5db; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #163028; color: #C5A059; font-weight: 800; font-size: 18px; letter-spacing: 0.05em; overflow: hidden; }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .seller-name { font-size: 16px; font-weight: 800; margin: 0 0 3px; color: #111827; }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 100%; align-items: center; text-align: center; }
+    .meta-lbl { font-size: 11px; font-weight: 700; color: #111827; margin-bottom: 3px; }
+    .meta-val { font-size: 12px; color: #111827; }
+    .sec-lbl { font-size: 11px; font-weight: 700; color: #374151; text-transform: uppercase; margin-bottom: 4px; }
+    .party-name { font-size: 12px; font-weight: 800; margin-bottom: 3px; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; }
+    .items-tbl th, .items-tbl td { border-right: 1.5px solid #111827; padding: 6px 8px; font-size: 12px; }
+    .items-tbl th:last-child, .items-tbl td:last-child { border-right: none; }
+    .items-tbl th { border-bottom: 1.5px solid #111827; background: #f8fafc; font-weight: 700; text-align: center; }
+    .items-tbl td { border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .items-tbl tr.tax-row td { border-bottom: none; font-style: italic; font-weight: 700; padding-top: 4px; padding-bottom: 4px; }
+    .items-tbl tr.spacer td { height: 42px; border-bottom: none; }
+    .items-tbl tr.total-row td { border-top: 1.5px solid #111827; border-bottom: 1.5px solid #111827; font-weight: 800; background: #f8fafc; padding: 7px 8px; }
+    .hsn-tbl { margin-top: 8px; border-top: 1.5px solid #111827; border-bottom: 1.5px solid #111827; }
+    .hsn-tbl th, .hsn-tbl td { border: 1px solid #111827; padding: 5px 7px; font-size: 11.5px; }
+    .hsn-tbl th { background: #f8fafc; font-weight: 700; text-align: center; }
+    .hsn-tbl tr.hsn-total td { font-weight: 800; background: #f8fafc; }
+    .words-box { padding: 8px 12px; border-bottom: 1.5px solid #111827; line-height: 1.45; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1.25fr 0.95fr; }
+    .row-3 .cell { min-height: 120px; font-size: 11px; line-height: 1.45; }
+    .row-3 .cell + .cell { border-left: 1.5px solid #111827; }
+    .sig-box { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
+    .sig-stamp { border: 1px solid #cbd5e1; background: #f8fafc; padding: 8px 14px; border-radius: 4px; margin-bottom: 8px; font-size: 10.5px; color: #163028; font-weight: 700; }
+    .c { text-align: center; }
+    .r { text-align: right; white-space: nowrap; }
+    .muted { color: #4b5563; font-size: 11px; }
     @media print {
       body { background: #fff; padding: 0; }
       .toolbar { display: none; }
-      .sheet { border: none; border-radius: 0; padding: 12px; max-width: 100%; }
+      .sheet { padding: 8px; max-width: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span class="muted">Tax Invoice • ${escapeHtml(order.invoice_no)}</span>
+    <span class="muted">GST Tax Invoice • ${escapeHtml(order.invoice_no)}</span>
     <button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
   </div>
 
   <div class="sheet">
-    <div class="header">
-      <div>
-        <h1 class="brand">${escapeHtml(env.SELLER_NAME)}</h1>
-        <div style="font-size:13px; line-height:1.5;">
-          ${escapeHtml(env.SELLER_ADDRESS)}<br />
-          <strong>GSTIN:</strong> ${escapeHtml(env.SELLER_GSTIN)}<br />
-          <strong>Email:</strong> ${escapeHtml(env.SELLER_EMAIL)} | <strong>Phone:</strong> ${escapeHtml(env.SELLER_PHONE)}
+    <div class="top-bar">
+      <strong>TAX INVOICE</strong>
+      <span class="orig-badge">ORIGINAL FOR RECIPIENT</span>
+    </div>
+
+    <div class="inv-frame">
+      <!-- Header -->
+      <div class="row-2">
+        <div class="cell seller-wrap">
+          <div class="logo-box">
+            <img src="https://nuraanperfumes.in/assets/brand/favicon.svg" alt="NP" onerror="this.style.display='none'; this.parentNode.textContent='NP';" />
+          </div>
+          <div style="line-height:1.45;">
+            <div class="seller-name">${escapeHtml(env.SELLER_NAME)}</div>
+            <div>${escapeHtml(env.SELLER_ADDRESS)}</div>
+            <div><strong>GSTIN:</strong> ${escapeHtml(env.SELLER_GSTIN)} &nbsp;&nbsp; <strong>Mobile:</strong> ${escapeHtml(env.SELLER_PHONE)}</div>
+            ${pan ? `<div><strong>PAN Number:</strong> ${pan}</div>` : ''}
+            <div><strong>Email:</strong> ${escapeHtml(env.SELLER_EMAIL)}</div>
+          </div>
+        </div>
+        <div class="cell cell-r">
+          <div class="meta-grid">
+            <div>
+              <div class="meta-lbl">Invoice No.</div>
+              <div class="meta-val">${escapeHtml(order.invoice_no)}</div>
+            </div>
+            <div>
+              <div class="meta-lbl">Invoice Date</div>
+              <div class="meta-val">${invoiceDate}</div>
+            </div>
+            <div>
+              <div class="meta-lbl">Order Ref</div>
+              <div class="meta-val">${escapeHtml(order.order_ref)}</div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="doc-title">
-        <h2>Tax Invoice</h2>
-        <div style="font-size:13px; margin-top:6px; line-height:1.5;">
-          <strong>Invoice No:</strong> ${escapeHtml(order.invoice_no)}<br />
-          <strong>Invoice Date:</strong> ${invoiceDate}<br />
-          <strong>Order Ref:</strong> ${escapeHtml(order.order_ref)}<br />
-          <strong>Payment ID:</strong> ${escapeHtml(order.razorpay_payment_id || 'Razorpay')}
+
+      <!-- Bill To / Ship To -->
+      <div class="row-2-eq">
+        <div class="cell" style="line-height:1.45;">
+          <div class="sec-lbl">BILL TO</div>
+          <div class="party-name">${escapeHtml(order.customer_name)}</div>
+          <div><strong>Address:</strong> ${escapeHtml(order.shipping_address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)}, ${escapeHtml(order.pincode)}</div>
+          <div><strong>Phone:</strong> ${escapeHtml(order.customer_phone)} &nbsp; <strong>Place of Supply:</strong> ${escapeHtml(order.state)}</div>
+        </div>
+        <div class="cell cell-r" style="line-height:1.45;">
+          <div class="sec-lbl">SHIP TO</div>
+          <div class="party-name">${escapeHtml(order.customer_name)}</div>
+          <div><strong>Address:</strong> ${escapeHtml(order.shipping_address)}, ${escapeHtml(order.city)}, ${escapeHtml(order.state)}, ${escapeHtml(order.pincode)}</div>
+          <div><strong>Shipping:</strong> Free Express India Dispatch</div>
         </div>
       </div>
-    </div>
 
-    <div class="grid">
-      <div class="box">
-        <h4>Billed &amp; Shipped To</h4>
-        <strong>${escapeHtml(order.customer_name)}</strong><br />
-        ${escapeHtml(order.shipping_address)}<br />
-        ${escapeHtml(order.city)}, ${escapeHtml(order.state)} - ${escapeHtml(order.pincode)}<br />
-        <strong>Phone:</strong> ${escapeHtml(order.customer_phone)}
+      <!-- Items Table -->
+      <table class="items-tbl">
+        <thead>
+          <tr>
+            <th style="width:46px;">S.NO.</th>
+            <th>ITEMS</th>
+            <th style="width:74px;">HSN</th>
+            <th style="width:78px;">QTY.</th>
+            <th style="width:90px;">RATE</th>
+            <th style="width:105px;">AMOUNT</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${itemRows}
+          <tr class="spacer"><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+          ${isIntra
+            ? `<tr class="tax-row">
+                <td></td><td class="r">CGST @${halfRate}%</td><td class="c">-</td><td class="c">-</td><td class="c">-</td><td class="r">₹ ${cgst.toFixed(2)}</td>
+               </tr>
+               <tr class="tax-row">
+                <td></td><td class="r">SGST @${halfRate}%</td><td class="c">-</td><td class="c">-</td><td class="c">-</td><td class="r">₹ ${sgst.toFixed(2)}</td>
+               </tr>`
+            : `<tr class="tax-row">
+                <td></td><td class="r">IGST @${gstRate}%</td><td class="c">-</td><td class="c">-</td><td class="c">-</td><td class="r">₹ ${igst.toFixed(2)}</td>
+               </tr>`}
+          ${Math.abs(roundOff) >= 0.01 ? `
+          <tr class="tax-row">
+            <td></td><td class="r">Round Off</td><td class="c">-</td><td class="c">-</td><td class="c">-</td><td class="r">₹ ${roundOff.toFixed(2)}</td>
+          </tr>` : ''}
+          <tr class="total-row">
+            <td></td>
+            <td>TOTAL</td>
+            <td></td>
+            <td class="r">${totalQty}</td>
+            <td></td>
+            <td class="r">₹ ${Number(order.total_amount).toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- HSN Tax Summary Table -->
+      <table class="hsn-tbl">
+        <thead>
+          <tr>
+            <th rowspan="2">HSN/SAC</th>
+            <th rowspan="2">Taxable Value</th>
+            ${isIntra
+              ? `<th colspan="2">CGST</th><th colspan="2">SGST</th>`
+              : `<th colspan="2">IGST</th>`}
+            <th rowspan="2">Total Tax Amount</th>
+          </tr>
+          <tr>
+            ${isIntra
+              ? `<th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th>`
+              : `<th>Rate</th><th>Amount</th>`}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="c">${hsn}</td>
+            <td class="r">${sumTaxable.toFixed(2)}</td>
+            ${isIntra
+              ? `<td class="c">${halfRate}%</td><td class="r">${cgst.toFixed(2)}</td><td class="c">${halfRate}%</td><td class="r">${sgst.toFixed(2)}</td>`
+              : `<td class="c">${gstRate}%</td><td class="r">${igst.toFixed(2)}</td>`}
+            <td class="r">₹ ${totalTax.toFixed(2)}</td>
+          </tr>
+          <tr class="hsn-total">
+            <td class="c">Total</td>
+            <td class="r">${sumTaxable.toFixed(2)}</td>
+            ${isIntra
+              ? `<td></td><td class="r">${cgst.toFixed(2)}</td><td></td><td class="r">${sgst.toFixed(2)}</td>`
+              : `<td></td><td class="r">${igst.toFixed(2)}</td>`}
+            <td class="r">₹ ${totalTax.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Amount in Words -->
+      <div class="words-box">
+        <strong>Total Amount (in words)</strong><br />
+        ${escapeHtml(numberToIndianWords(order.total_amount))}
       </div>
-      <div class="box">
-        <h4>Supply &amp; Tax Details</h4>
-        <strong>Place of Supply:</strong> ${escapeHtml(order.state)}<br />
-        <strong>Tax Type:</strong> ${isIntra ? 'Intra-State (CGST 9% + SGST 9%)' : 'Inter-State (IGST 18%)'}<br />
-        <strong>Reverse Charge:</strong> No<br />
-        <strong>Shipping:</strong> Free Express India Dispatch
-      </div>
-    </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Description of Goods</th>
-          <th class="num">HSN</th>
-          <th class="num">Qty</th>
-          <th class="num">Taxable</th>
-          <th class="num">GST (${gstRate}%)</th>
-          <th class="num">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${itemRows}
-      </tbody>
-    </table>
-
-    <table class="totals">
-      <tr><td>Taxable Value</td><td class="num">₹${Number(order.taxable_value).toFixed(2)}</td></tr>
-      ${isIntra
-        ? `<tr><td>CGST (9%)</td><td class="num">₹${Number(order.cgst_amount).toFixed(2)}</td></tr>
-           <tr><td>SGST (9%)</td><td class="num">₹${Number(order.sgst_amount).toFixed(2)}</td></tr>`
-        : `<tr><td>IGST (18%)</td><td class="num">₹${Number(order.igst_amount).toFixed(2)}</td></tr>`}
-      <tr><td>Shipping</td><td class="num">FREE</td></tr>
-      <tr class="grand"><td>Total Paid</td><td class="num">₹${Number(order.total_amount).toFixed(2)}</td></tr>
-    </table>
-
-    <div style="font-size:12px; margin-top:8px;">
-      <strong>Amount in Words:</strong> ${escapeHtml(numberToIndianWords(order.total_amount))}
-    </div>
-
-    <div class="footer-note">
-      <div>
-        <strong>Declaration:</strong><br />
-        We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.
-      </div>
-      <div style="text-align:right;">
-        For <strong>${escapeHtml(env.SELLER_NAME)}</strong><br /><br />
-        <em>Authorised Signatory (Computer Generated)</em>
+      <!-- Footer 3-Column Box -->
+      <div class="row-3">
+        <div class="cell">
+          <div class="sec-lbl" style="color:#111827;">Payment Details</div>
+          <div><strong>Mode:</strong> Prepaid (Razorpay)</div>
+          <div><strong>Payment ID:</strong> ${escapeHtml(order.razorpay_payment_id || 'Online')}</div>
+          <div><strong>Order Ref:</strong> ${escapeHtml(order.order_ref)}</div>
+          <div><strong>Status:</strong> Paid in Full</div>
+        </div>
+        <div class="cell">
+          <div class="sec-lbl" style="color:#111827;">Terms and Conditions</div>
+          <div>1. 100% alcohol-free concentrated perfume oils for external use only.</div>
+          <div>2. Unsealed/used fragrances cannot be returned for hygiene reasons.</div>
+          <div>3. Transit damage/leakage must be reported within 48 hrs with unboxing video.</div>
+          <div>4. All disputes are subject to Navi Mumbai, Maharashtra jurisdiction.</div>
+        </div>
+        <div class="cell sig-box">
+          <div class="sig-stamp">For ${escapeHtml(env.SELLER_NAME).toUpperCase()}<br />Digital Tax Invoice</div>
+          <div>Authorised Signatory For<br /><strong>${escapeHtml(env.SELLER_NAME)}</strong></div>
+        </div>
       </div>
     </div>
   </div>
