@@ -70,11 +70,15 @@ function renderSharedHead({ title, description, canonical, image, schemaJson }) 
 
 function renderHeader() {
   return `
+<div class="blog-announcement">✦ 100% Pure Alcohol-Free Attars • Precision Roll-On Bottles • Free Pan-India Dispatch ✦</div>
 <header class="blog-header">
   <div class="blog-container blog-header-inner">
     <a href="/" class="blog-brand">
-      <span class="blog-brand-title">NURAAN</span>
-      <span class="blog-brand-sub">PERFUMES</span>
+      <img src="/assets/brand/favicon.svg" alt="Nuraan Perfumes" class="blog-brand-emblem">
+      <div class="blog-brand-text">
+        <span class="blog-brand-title">NURAAN</span>
+        <span class="blog-brand-sub">PERFUMES</span>
+      </div>
     </a>
     <nav class="blog-nav" aria-label="Blog Navigation">
       <a href="/">Storefront</a>
@@ -133,11 +137,33 @@ export async function handleBlogIndex(env) {
     }))
   };
 
-  const cardsHtml = posts.map(p => {
+  const featured = posts[0];
+  const restPosts = posts.slice(1);
+  const featuredCover = (featured && featured.cover_image) || '/assets/brand/nuraan-bottles-real.jpg';
+
+  const featuredHtml = featured ? `
+    <article class="blog-featured" data-pillar="${esc(featured.pillar)}">
+      <a href="/blog/${esc(featured.slug)}/" class="blog-featured-media">
+        <img src="${esc(featuredCover)}" alt="${esc(featured.title)}" loading="eager">
+      </a>
+      <div class="blog-featured-body">
+        <div class="blog-card-meta">
+          <span class="blog-pill">Featured • ${esc(pillarLabel(featured.pillar))}</span>
+          <span>${featured.reading_time_mins || 5} min read</span>
+        </div>
+        <h2><a href="/blog/${esc(featured.slug)}/">${esc(featured.title)}</a></h2>
+        <p>${esc(featured.meta_description)}</p>
+        <div>
+          <a class="btn-primary" href="/blog/${esc(featured.slug)}/">Read Feature →</a>
+        </div>
+      </div>
+    </article>` : '';
+
+  const cardsHtml = restPosts.map(p => {
     const cover = p.cover_image || '/assets/brand/nuraan-bottles-real.jpg';
     return `
     <article class="blog-card" data-pillar="${esc(p.pillar)}">
-      <a href="/blog/${esc(p.slug)}/"><img class="blog-card-cover" src="${esc(cover)}" alt="${esc(p.title)}" loading="lazy"></a>
+      <a href="/blog/${esc(p.slug)}/" class="blog-card-cover-wrap"><img class="blog-card-cover" src="${esc(cover)}" alt="${esc(p.title)}" loading="lazy"></a>
       <div class="blog-card-body">
         <div class="blog-card-meta">
           <span class="blog-pill">${esc(pillarLabel(p.pillar))}</span>
@@ -164,6 +190,7 @@ export async function handleBlogIndex(env) {
       <h1>The Art &amp; Science of Pure Perfume Oils</h1>
       <p>Honest scent DNA comparisons, Indian-climate longevity research, and layering guides for 100% alcohol-free artisanal attars.</p>
     </section>
+    ${featuredHtml}
     <section class="blog-grid">
       ${cardsHtml || '<p>New fragrance guides are being published shortly.</p>'}
     </section>
