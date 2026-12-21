@@ -25,7 +25,7 @@ Switching to a **100% alcohol-free concentrated perfume oil** preserves the airy
 | **Concentration Base** | 100% Alcohol-Free Concentrated Oil | ~80% Denatured Alcohol | ~80% Denatured Alcohol |
 | **Key Notes** | Kashmiri Saffron, Spun Sugar, Solar Ambergris, Cedar | Synthetic Ethyl Maltol & Alcohol | Saffron, Jasmine, Amberwood, Fir Resin |
 | **Skin Longevity** | Up to 14–24 hours* | 2–4 hours in humidity | 6–10 hours |
-| **Applicator** | 304 Stainless-Steel Roll-On | Atomizer Mist | Atomizer Mist |
+| **Applicator** | Precision 12ml Roll-On | Atomizer Mist | Atomizer Mist |
 | **Price in India** | **₹799** (Free Delivery) | ₹500–₹1,800 | ₹28,000+ |
 
 *\*Longevity varies with skin chemistry, humidity, temperature, and application method.*

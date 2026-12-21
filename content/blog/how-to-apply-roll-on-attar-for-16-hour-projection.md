@@ -14,7 +14,7 @@ status: published
 
 ## Why Roll-On Oils Work Differently Than Sprays
 
-When you switch from an alcohol mist to a **304 stainless-steel roll-on perfume oil**, less is dramatically more. Instead of coating your clothes in a 10-spray cloud of ethanol, you are placing pure aromatic oil directly onto your skin's natural warmth zones.
+When you switch from an alcohol mist to a **precision 12ml roll-on perfume oil**, less is dramatically more. Instead of coating your clothes in a 10-spray cloud of ethanol, you are placing pure aromatic oil directly onto your skin's natural warmth zones.
 
 ## The 4-Step Pulse-Point Protocol
 

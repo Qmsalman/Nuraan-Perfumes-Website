@@ -27,7 +27,7 @@ Standard designer sprays are **75% to 85% denatured ethanol**. Ethanol has a low
 | **Alcohol Content** | 0% (100% Alcohol-Free) | 75%–85% Denatured Ethanol |
 | **Heat Response** | Warmth gently activates pulse-point projection | Heat accelerates rapid flash-evaporation |
 | **Skin Feel** | Conditioning, non-drying on skin | Can dry out skin over repeated daily use |
-| **Travel & Carry** | Pocket-sized 12ml leak-resistant 304 steel roll-on | Bulky glass atomizers |
+| **Travel & Carry** | Pocket-sized 12ml leak-resistant roll-on bottle | Bulky glass atomizers |
 | **Typical Longevity** | Up to 14–24 hours* | 2–5 hours in humid weather |
 
 ## Best All-Day Oil Profiles for Corporate & Daily Wear

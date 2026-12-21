@@ -6,9 +6,9 @@ pillar: gifting
 buyerStage: decision
 targetKeyword: "luxury perfume gift set under 1000 india"
 coverImage: "/assets/brand/nuraan-boxes-luxury-shoot.jpg"
-answerBlock: "Nuraan Perfumes offers four curated 6 × 3ml luxury attar gift sets (French, Arabic, Women's, and Oud) plus a Custom Build Your Attar Box at ₹999 (MRP ₹2,499). Each coffret contains six 100% alcohol-free stainless-steel roll-ons with free nationwide dispatch across India."
+answerBlock: "Nuraan Perfumes offers four curated 6 × 3ml luxury attar gift sets (French, Arabic, Women's, and Oud) plus a Custom Build Your Attar Box at ₹999 (MRP ₹2,499). Each coffret contains six 100% alcohol-free precision roll-ons with free nationwide dispatch across India."
 featuredProducts: ["combo-french", "combo-women", "combo-oud"]
-faqs: [{"q":"What comes inside a Nuraan ₹999 Gift Set?","a":"Each luxury coffret holds six 3ml precision stainless-steel roll-on bottles (18ml total pure oil), plus a ₹150 cashback voucher inside the box for a future 12ml bottle."},{"q":"Is a 6-scent discovery set better than gifting one single bottle?","a":"Yes. Fragrance is deeply personal—gifting six distinct scent profiles removes blind-buy risk and lets the recipient wear different moods for work, weddings, and evenings."},{"q":"Do you offer custom scent selection for gifts?","a":"Yes! Use our Build Your Attar Box builder on the homepage or message our WhatsApp concierge (+91 85910 59608) to hand-pick any 6 scents from our 24-fragrance catalog for ₹999."}]
+faqs: [{"q":"What comes inside a Nuraan ₹999 Gift Set?","a":"Each luxury coffret holds six 3ml precision roll-on bottles (18ml total pure oil), plus a ₹150 cashback voucher inside the box for a future 12ml bottle."},{"q":"Is a 6-scent discovery set better than gifting one single bottle?","a":"Yes. Fragrance is deeply personal—gifting six distinct scent profiles removes blind-buy risk and lets the recipient wear different moods for work, weddings, and evenings."},{"q":"Do you offer custom scent selection for gifts?","a":"Yes! Use our Build Your Attar Box builder on the homepage or message our WhatsApp concierge (+91 85910 59608) to hand-pick any 6 scents from our 24-fragrance catalog for ₹999."}]
 publishedAt: "2026-12-18T10:00:00.000Z"
 status: published
 ---
