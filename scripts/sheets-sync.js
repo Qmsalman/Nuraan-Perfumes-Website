@@ -657,7 +657,9 @@ const NuraanSheetsSync = {
 
     console.log(`[Nuraan Sheets Sync] ✓ Synced live settings from Website Control Panel. Effective Custom Box Price: ₹${config.customBox3mlPrice} (Offer Mode: ${Boolean(config.introductoryOfferEnabled)})`);
     // Real-time DOM Refresh after syncing Offer Zone & Control Panel values
-    if (typeof window.renderCatalog === 'function' && window.NURAAN_CATALOG) {
+    if (typeof window.applyFilters === 'function') {
+      window.applyFilters();
+    } else if (typeof window.renderCatalog === 'function' && window.NURAAN_CATALOG) {
       window.renderCatalog(window.NURAAN_CATALOG);
     }
     if (typeof window.renderCombos === 'function' && window.NURAAN_COMBOS) {
@@ -845,7 +847,9 @@ const NuraanSheetsSync = {
     if (typeof renderCombos === 'function') {
       renderCombos(window.NURAAN_COMBOS);
     }
-    if (typeof renderCatalog === 'function') {
+    if (typeof window.applyFilters === 'function') {
+      window.applyFilters();
+    } else if (typeof renderCatalog === 'function') {
       renderCatalog(window.NURAAN_CATALOG);
     }
     if (typeof window.initComboAutoSliders === 'function') {

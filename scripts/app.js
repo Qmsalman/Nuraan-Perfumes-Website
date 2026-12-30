@@ -46,6 +46,8 @@ function initApp() {
   if (typeof initProductCardAutoSliders === 'function') initProductCardAutoSliders();
   initCustomBoxBuilder();
   initCustom1mlBuilder();
+  initReviewsCarousel();
+  initPromoHeroCarousel();
   setupFilterTabs();
   setupCompassFilters();
   setupSearch();
@@ -2279,8 +2281,9 @@ window.toggleShowAllAttars = function() {
   applyFilters();
   if (showAllAttarsInHighlights) {
     const grid = document.getElementById("fragrance-grid");
-    if (grid) {
-      grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const seventhCard = grid && grid.children && grid.children[6];
+    if (seventhCard) {
+      seventhCard.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   } else {
     const catalogHeader = document.getElementById("catalog");
@@ -2288,6 +2291,96 @@ window.toggleShowAllAttars = function() {
       catalogHeader.scrollIntoView({ behavior: "smooth" });
     }
   }
+};
+
+// Auto-Sliding Google Reviews Carousel
+let reviewsCarouselTimer = null;
+let reviewsCarouselIdx = 0;
+
+function initReviewsCarousel() {
+  const track = document.getElementById("reviews-grid");
+  const dotsEl = document.getElementById("reviews-carousel-dots");
+  if (!track) return;
+  const cards = track.querySelectorAll(".review-card");
+  if (!cards.length) return;
+
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from(cards).map((_, i) =>
+      `<button type="button" class="combo-dot ${i === 0 ? 'active' : ''}" onclick="goToReviewSlide(${i})" aria-label="Review ${i + 1}"></button>`
+    ).join("");
+  }
+
+  const startAuto = () => {
+    if (reviewsCarouselTimer) clearInterval(reviewsCarouselTimer);
+    reviewsCarouselTimer = setInterval(() => {
+      moveReviewsCarousel(1);
+    }, 4200);
+  };
+
+  track.addEventListener("mouseenter", () => { if (reviewsCarouselTimer) clearInterval(reviewsCarouselTimer); });
+  track.addEventListener("mouseleave", startAuto);
+  track.addEventListener("touchstart", () => { if (reviewsCarouselTimer) clearInterval(reviewsCarouselTimer); }, { passive: true });
+  startAuto();
+}
+
+window.goToReviewSlide = function(idx) {
+  const track = document.getElementById("reviews-grid");
+  if (!track) return;
+  const cards = track.querySelectorAll(".review-card");
+  if (!cards.length) return;
+  reviewsCarouselIdx = ((idx % cards.length) + cards.length) % cards.length;
+  const step = cards[0].offsetWidth + 18;
+  track.scrollTo({ left: reviewsCarouselIdx * step, behavior: "smooth" });
+  const dots = document.querySelectorAll("#reviews-carousel-dots .combo-dot");
+  dots.forEach((d, i) => d.classList.toggle("active", i === reviewsCarouselIdx));
+};
+
+window.moveReviewsCarousel = function(dir) {
+  goToReviewSlide(reviewsCarouselIdx + dir);
+};
+
+// Full-Width Visual Offer Banner Carousel
+let promoCarouselTimer = null;
+let promoCarouselIdx = 0;
+
+function initPromoHeroCarousel() {
+  const track = document.getElementById("promo-carousel-track");
+  const dotsEl = document.getElementById("promo-carousel-dots");
+  if (!track) return;
+  const slides = track.querySelectorAll(".promo-slide");
+  if (!slides.length) return;
+
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from(slides).map((_, i) =>
+      `<button type="button" class="promo-dot ${i === 0 ? 'active' : ''}" onclick="goToPromoSlide(${i})" aria-label="Offer ${i + 1}"></button>`
+    ).join("");
+  }
+
+  const startAuto = () => {
+    if (promoCarouselTimer) clearInterval(promoCarouselTimer);
+    promoCarouselTimer = setInterval(() => {
+      movePromoCarousel(1);
+    }, 5000);
+  };
+
+  track.addEventListener("mouseenter", () => { if (promoCarouselTimer) clearInterval(promoCarouselTimer); });
+  track.addEventListener("mouseleave", startAuto);
+  startAuto();
+}
+
+window.goToPromoSlide = function(idx) {
+  const track = document.getElementById("promo-carousel-track");
+  if (!track) return;
+  const slides = track.querySelectorAll(".promo-slide");
+  if (!slides.length) return;
+  promoCarouselIdx = ((idx % slides.length) + slides.length) % slides.length;
+  track.scrollTo({ left: promoCarouselIdx * track.clientWidth, behavior: "smooth" });
+  const dots = document.querySelectorAll("#promo-carousel-dots .promo-dot");
+  dots.forEach((d, i) => d.classList.toggle("active", i === promoCarouselIdx));
+};
+
+window.movePromoCarousel = function(dir) {
+  goToPromoSlide(promoCarouselIdx + dir);
 };
 
 function setupFilterTabs() {
@@ -2432,7 +2525,7 @@ function applyFilters(query = "") {
       renderCatalog(topSix);
       if (expandWrapper) {
         expandWrapper.innerHTML = `
-          <button type="button" class="btn-primary-brass" onclick="toggleShowAllAttars()" style="padding: 14px 34px; font-size: 0.92rem; box-shadow: 0 8px 24px rgba(197, 160, 89, 0.25); border-radius: 30px; cursor: pointer;">
+          <button type="button" class="btn-primary-brass" onclick="toggleShowAllAttars()" style="padding: 14px 34px; font-size: 0.92rem; background: #163028; color: #FAF7F2; border: 1px solid #C5A059; box-shadow: 0 8px 24px rgba(22, 48, 40, 0.22); border-radius: 30px; cursor: pointer;">
             <span>Explore All Attars (${totalCount - 6} More)</span>
             <span style="margin-left: 6px;">▾</span>
           </button>
@@ -2458,6 +2551,7 @@ function applyFilters(query = "") {
   }
   renderCatalog(filtered);
 }
+window.applyFilters = applyFilters;
 
 window.resetFilters = function() {
   currentCategory = "all";
