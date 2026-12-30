@@ -32,7 +32,7 @@ const NURAAN_CONFIG = {
   shippingNotice: "Free Discreet Shipping Across India on All Orders",
 
   // Default Promotional Announcement Bar
-  announcement: "✦ 100% Pure Alcohol-Free Attars • Precision Roll-on Bottles • Inquire & Order via WhatsApp & Instagram ✦",
+  announcement: "✦ NEW: 6 × 1ml Discovery Packs @ ₹299 • Buy 3, Get 1 Free (All 24 Scents @ ₹897) ✦",
 
   // Introductory Launch Offer Configuration (/founder-cfo & /founder-offer)
   // Master offer switch is synced directly from Website Control Panel row 49 (offer_zone_enabled)

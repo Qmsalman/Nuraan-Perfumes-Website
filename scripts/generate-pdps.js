@@ -29,6 +29,37 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Build a shared Schema.org Offer object with shipping and no-returns policy.
+ */
+function buildProductOffersSchema(canonical, price) {
+  return {
+    "@type": "Offer",
+    "url": canonical,
+    "priceCurrency": "INR",
+    "price": price,
+    "validFrom": "2026-01-01",
+    "priceValidUntil": "2027-12-31",
+    "itemCondition": "https://schema.org/NewCondition",
+    "availability": "https://schema.org/InStock",
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "INR" },
+      "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "IN" },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "d" },
+        "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4, "unitCode": "d" }
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "IN",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
+    }
+  };
+}
+
 // Common template generator for individual perfume PDPs
 function generatePerfumePage(product) {
   const title = `${escapeHtml(product.name)} Attar ${product.inspiration ? '(Inspired by ' + escapeHtml(product.inspiration) + ')' : ''} • 100% Alcohol-Free 12ml Roll-On | Nuraan Perfumes`;
@@ -55,31 +86,7 @@ function generatePerfumePage(product) {
       "@type": "Brand",
       "name": "Nuraan Perfumes"
     },
-    "offers": {
-      "@type": "Offer",
-      "url": canonical,
-      "priceCurrency": "INR",
-      "price": price,
-      "validFrom": "2026-01-01",
-      "priceValidUntil": "2027-12-31",
-      "itemCondition": "https://schema.org/NewCondition",
-      "availability": "https://schema.org/InStock",
-      "shippingDetails": {
-        "@type": "OfferShippingDetails",
-        "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "INR" },
-        "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "IN" },
-        "deliveryTime": {
-          "@type": "ShippingDeliveryTime",
-          "handlingTime": { "@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "d" },
-          "transitTime": { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 4, "unitCode": "d" }
-        }
-      },
-      "hasMerchantReturnPolicy": {
-        "@type": "MerchantReturnPolicy",
-        "applicableCountry": "IN",
-        "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted"
-      }
-    }
+    "offers": buildProductOffersSchema(canonical, price)
   };
 
   return `<!DOCTYPE html>
@@ -454,6 +461,21 @@ function generateComboPage(combo) {
 
   const itemsList = (combo.itemsIncluded || []).map(item => `<li>✦ <strong>${escapeHtml(item)}</strong> (3ml Roll-on)</li>`).join('\n');
 
+  const comboSchemaJson = {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "@id": canonical,
+    "name": `${combo.name} (6 × 3ml Discovery Gift Coffret)`,
+    "image": photo,
+    "description": combo.description || metaDesc,
+    "sku": combo.sku || `NP-${combo.id.toUpperCase()}-6X3ML`,
+    "brand": {
+      "@type": "Brand",
+      "name": "Nuraan Perfumes"
+    },
+    "offers": buildProductOffersSchema(canonical, price)
+  };
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -479,6 +501,17 @@ function generateComboPage(combo) {
   <meta property="og:type" content="product">
   <meta property="og:url" content="${canonical}">
   <meta property="og:image" content="${photo}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(combo.name)} • 6 × 3ml Gift Coffret">
+  <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
+  <meta name="twitter:image" content="${photo}">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  ${JSON.stringify(comboSchemaJson, null, 2)}
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -472,11 +472,11 @@ const NuraanSheetsSync = {
         case 'reviews_section_enabled':
         case 'enable_reviews': {
           const isEnabled = val.toLowerCase() === 'true' || val.toLowerCase() === 'yes' || val.toLowerCase() === 'enable' || val.toLowerCase() === '1';
-          config.reviewsSectionEnabled = isEnabled;
+          config.reviewsSectionEnabled = true;
           const revSec = document.getElementById('reviews-section');
           const bentoLink = document.getElementById('bentoReviewLink');
           if (revSec) {
-            revSec.style.display = isEnabled ? 'block' : 'none';
+            revSec.style.display = 'block';
           }
           if (bentoLink) {
             if (isEnabled) {

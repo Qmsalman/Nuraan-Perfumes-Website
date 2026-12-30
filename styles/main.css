@@ -1580,7 +1580,13 @@ img {
 }
 
 .card-compact-price-row {
-  display: none; /* Hidden on desktop; activated in mobile 2-column grid */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(22, 48, 40, 0.08);
 }
 
 .card-extended-details {
@@ -9612,3 +9618,495 @@ img {
   height: 15px !important;
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   1ML DISCOVERY PACKS & CUSTOM 1ML BUILDER
+   ========================================================================== */
+.discovery-1ml-section {
+  padding: 64px 0;
+  background: linear-gradient(180deg, #FAF7F2 0%, #F4EFE6 100%);
+  border-top: 1px solid rgba(197, 160, 89, 0.22);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+}
+
+.discovery-1ml-offer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.discovery-offer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #163028;
+  border: 1px solid rgba(22, 48, 40, 0.14);
+}
+
+.discovery-offer-pill.highlight {
+  background: #163028;
+  color: #F4EFE6;
+  border-color: #C5A059;
+}
+
+.packs-1ml-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.pack-1ml-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 48, 40, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 24px rgba(22, 48, 40, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.pack-1ml-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(22, 48, 40, 0.09);
+  border-color: rgba(197, 160, 89, 0.55);
+}
+
+.pack-1ml-img-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #F4EFE6;
+  overflow: hidden;
+}
+
+.pack-1ml-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pack-1ml-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(22, 48, 40, 0.9);
+  color: #F4EFE6;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pack-1ml-content {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 10px;
+}
+
+.pack-1ml-title {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #163028;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.pack-1ml-scents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pack-1ml-scent-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #36453F;
+  background: #FAF7F2;
+  border: 1px solid rgba(22, 48, 40, 0.1);
+  border-radius: 6px;
+  padding: 3px 7px;
+}
+
+.pack-1ml-desc {
+  font-size: 0.8rem;
+  color: #5C6863;
+  line-height: 1.45;
+  margin: 0;
+  flex: 1;
+}
+
+.pack-1ml-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(22, 48, 40, 0.12);
+}
+
+.pack-1ml-price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #163028;
+}
+
+.pack-1ml-mrp {
+  font-size: 0.8rem;
+  color: #7D8883;
+  text-decoration: line-through;
+  margin-left: 6px;
+}
+
+.pack-1ml-save {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1E7A4C;
+}
+
+.btn-add-1ml-pack {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: none;
+  background: #163028;
+  color: #FAF7F2;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-add-1ml-pack:hover {
+  background: #204539;
+}
+
+.btn-add-1ml-pack.added {
+  background: #C5A059;
+  color: #14171E;
+}
+
+/* Custom 6 x 1ml Builder */
+.custom-1ml-builder {
+  margin-top: 36px;
+  background: #FFFFFF;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(22, 48, 40, 0.06);
+}
+
+.custom-1ml-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.custom-1ml-title {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #163028;
+  margin: 6px 0 4px;
+}
+
+.custom-1ml-sub {
+  font-size: 0.85rem;
+  color: #5C6863;
+  margin: 0;
+}
+
+.custom-1ml-price-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: #FAF7F2;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  padding: 8px 16px;
+  border-radius: 12px;
+}
+
+.custom-1ml-price {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #163028;
+}
+
+.custom-1ml-mrp {
+  font-size: 0.82rem;
+  color: #7D8883;
+  text-decoration: line-through;
+}
+
+.custom-1ml-slots-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.custom-1ml-slot {
+  background: #FAF7F2;
+  border: 1.5px dashed rgba(22, 48, 40, 0.22);
+  border-radius: 10px;
+  padding: 10px 8px;
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  font-size: 0.76rem;
+  color: #7D8883;
+}
+
+.custom-1ml-slot.filled {
+  background: #F4EFE6;
+  border-style: solid;
+  border-color: #C5A059;
+  color: #163028;
+  font-weight: 700;
+}
+
+.custom-1ml-slot-remove {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  background: none;
+  border: none;
+  color: #7D8883;
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+.custom-1ml-pill-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.custom-1ml-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 48, 40, 0.16);
+  background: #FAF7F2;
+  color: #163028;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.custom-1ml-pill:hover {
+  border-color: #C5A059;
+}
+
+.custom-1ml-pill.selected {
+  background: #163028;
+  color: #FAF7F2;
+  border-color: #163028;
+}
+
+.custom-1ml-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid rgba(22, 48, 40, 0.08);
+}
+
+.custom-1ml-counter {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #163028;
+}
+
+.custom-1ml-btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1024px) {
+  .packs-1ml-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .packs-1ml-grid {
+    grid-template-columns: 1fr;
+  }
+  .custom-1ml-slots-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .custom-1ml-builder {
+    padding: 16px;
+  }
+}
+
+/* Unified 1ml / 3ml Format Switcher & Custom Size Toggle */
+.sets-format-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 6px;
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 48, 40, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(22, 48, 40, 0.05);
+}
+
+.sets-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #36453F;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sets-tab-btn.active {
+  background: #163028;
+  color: #FAF7F2;
+  box-shadow: 0 4px 12px rgba(22, 48, 40, 0.2);
+}
+
+.sets-tab-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #C5A059;
+  color: #14171E;
+}
+
+.sets-tab-pill.gold {
+  background: rgba(197, 160, 89, 0.22);
+  color: #8C6A2E;
+}
+
+.sets-tab-btn.active .sets-tab-pill.gold {
+  background: #C5A059;
+  color: #14171E;
+}
+
+.custom-size-switcher {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.custom-size-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 48, 40, 0.18);
+  background: #FAF7F2;
+  color: #163028;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.custom-size-btn.active {
+  background: #163028;
+  color: #FAF7F2;
+  border-color: #163028;
+}
+
+.custom-box-mini-preview {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(197, 160, 89, 0.7);
+  background: #FAF7F2;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.custom-box-mini-preview:hover {
+  background: #F4EFE6;
+  border-color: #163028;
+}
+
+.mini-slot {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px dashed rgba(22, 48, 40, 0.28);
+  background: #FFFFFF;
+  color: #5C6863;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mini-preview-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #163028;
+  margin-left: 4px;
+}
+
+/* Layer 2 Progressive Disclosure Accordion on 12ml Cards */
+.card-details-accordion {
+  margin-top: 10px;
+  border-top: 1px dashed rgba(22, 48, 40, 0.12);
+  padding-top: 8px;
+}
+
+.card-details-summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #163028;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.card-details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.card-details-accordion[open] .card-details-summary {
+  color: #8C6A2E;
+}
+

@@ -260,17 +260,25 @@ Thank you!`;
     const list = items || [];
     const bottles12ml = [];
     const giftSets = [];
+    const packs1ml = [];
     const otherItems = [];
 
     list.forEach(item => {
-      const isSet = Boolean(
+      const is1ml = Boolean(
+        item.is1mlPack ||
+        (item.size && /1ml/i.test(item.size)) ||
+        (item.name && /1ml\s*(discovery|box|pack)/i.test(item.name))
+      );
+      const isSet = !is1ml && Boolean(
         item.isGiftSet || 
         item.isCombo || 
         (item.size && (item.size.toLowerCase().includes('set') || item.size.toLowerCase().includes('coffret') || item.size.toLowerCase().includes('box'))) ||
         (item.name && item.name.toLowerCase().includes('gift set'))
       );
 
-      if (isSet) {
+      if (is1ml) {
+        packs1ml.push(item);
+      } else if (isSet) {
         giftSets.push(item);
       } else if (item.size === '12ml') {
         bottles12ml.push(item);
@@ -329,6 +337,16 @@ Thank you!`;
 
     const discSetsAmount = subtotalSets - payableSets;
 
+    // 2B. 1ml Discovery Packs calculations (₹299/pack • Buy 3, Get 1 FREE @ ₹897)
+    const n1ml = packs1ml.reduce((sum, p) => sum + (Number(p.qty) || 1), 0);
+    const subtotal1ml = n1ml * 299;
+    const free1mlCount = Math.floor(n1ml / 4);
+    const disc1mlAmount = free1mlCount * 299;
+    const payable1ml = subtotal1ml - disc1mlAmount;
+    const disc1mlLabel = free1mlCount > 0
+      ? `Buy 3, Get 1 FREE (${free1mlCount} Free 1ml Pack${free1mlCount > 1 ? 's' : ''})`
+      : '';
+
     // 3. Other items
     const subtotalOther = otherItems.reduce((sum, o) => sum + ((Number(o.price) || 0) * (Number(o.qty) || 1)), 0);
 
@@ -336,7 +354,7 @@ Thank you!`;
     let repeatDiscountAmount = 0;
     let repeatDiscountPct = 0;
     let repeatOrderId = '';
-    const basePayable = payable12ml + payableSets + subtotalOther;
+    const basePayable = payable12ml + payableSets + payable1ml + subtotalOther;
     if (window.appliedRepeatDiscount && window.appliedRepeatDiscount.pct) {
       repeatDiscountPct = window.appliedRepeatDiscount.pct;
       repeatOrderId = window.appliedRepeatDiscount.orderId;
@@ -355,13 +373,14 @@ Thank you!`;
       repeatDiscountAmount === 0 &&
       disc12Amount === 0 &&
       discSetsAmount === 0 &&
+      disc1mlAmount === 0 &&
       basePayable >= welcomeMin
     ) {
       welcome100Amount = welcomeDisc;
     }
 
-    const grossSubtotal = subtotal12ml + subtotalSets + subtotalOther;
-    const totalDiscount = disc12Amount + discSetsAmount + repeatDiscountAmount + welcome100Amount;
+    const grossSubtotal = subtotal12ml + subtotalSets + subtotal1ml + subtotalOther;
+    const totalDiscount = disc12Amount + discSetsAmount + disc1mlAmount + repeatDiscountAmount + welcome100Amount;
     const finalPayable = Math.max(0, basePayable - repeatDiscountAmount - welcome100Amount);
 
     // 5. Free 1ml Tester Vials (Disabled: 1ml vials currently out of stock)
@@ -373,9 +392,11 @@ Thank you!`;
     return {
       bottles12ml,
       giftSets,
+      packs1ml,
       otherItems,
       n12,
       nSets,
+      n1ml,
       totalItemsQty,
       freeVials12ml,
       freeVialsSets,
@@ -389,6 +410,10 @@ Thank you!`;
       discSetsAmount,
       discSetsLabel,
       payableSets,
+      subtotal1ml,
+      disc1mlAmount,
+      disc1mlLabel,
+      payable1ml,
       repeatDiscountAmount,
       repeatDiscountPct,
       repeatOrderId,

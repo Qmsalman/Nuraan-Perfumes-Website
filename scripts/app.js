@@ -41,9 +41,11 @@ function initApp() {
     initOfferBanner();
   applyFilters();
   renderCombos(window.NURAAN_COMBOS || []);
+  render1mlDiscoveryPacks(window.NURAAN_1ML_PACKS || []);
   if (typeof initComboAutoSliders === 'function') initComboAutoSliders();
   if (typeof initProductCardAutoSliders === 'function') initProductCardAutoSliders();
   initCustomBoxBuilder();
+  initCustom1mlBuilder();
   setupFilterTabs();
   setupCompassFilters();
   setupSearch();
@@ -379,76 +381,7 @@ function formatSeason(sea, plainText = false) {
  * Formats "Inspired by {Scent}" without corporate brand parent names (Strict Trademark Safety)
  */
 function getInspirationInfo(product) {
-  if (!product) return { badgeText: '', modalLead: '', modalTitleSubtitle: '' };
-
-  // Explicit, legally safe scent model codes for all 22 fragrances (brand names stripped)
-  const cleanModelMap = {
-    'garnet-540': 'BR 540',
-    'monarch': 'Aventus',
-    'black-night': 'Black Opium',
-    'regent': 'Icon',
-    'cedar': 'Tam Dao',
-    'victor': '9 PM',
-    'rumo': 'Cheirosa 62',
-    'garden-bloom': 'Flora',
-    'island-kiss': 'Island Kiss',
-    'wazir': 'Kaaf',
-    'nishan': 'Liquid Brun',
-    'malik': 'Marj',
-    'shaan': 'Al-Wisam Day',
-    'musk-safa': 'Musk Rijali',
-    'raqeeq': 'Khofooq',
-    'golden-musk': 'Aurum',
-    'bayan': 'Kalemat',
-    'amir-majlis': 'Bin Shaikh',
-    'velvet-oud': 'Purple Oud',
-    'safwan-oud': 'Arabian Tobacco',
-    'camel-oud': 'Camel Oud',
-    'surkh-oud': 'Red Tobacco'
-  };
-
-  let scent = (product.inspiration || '').trim() || cleanModelMap[product.id] || '';
-
-  // Strip URLs if any
-  if (scent.startsWith('http://') || scent.startsWith('https://') || scent.includes('fragrantica.com')) {
-    scent = cleanModelMap[product.id] || product.name;
-  }
-
-  // Strip any parent company / house names that might leak from sheets
-  scent = scent
-    .replace(/^Maison Francis Kurkdjian\s*[-–—]?\s*/i, '')
-    .replace(/^Alfred Dunhill\s*[-–—]?\s*/i, '')
-    .replace(/^Dunhill\s+/i, '')
-    .replace(/^Creed\s*[-–—]?\s*/i, '')
-    .replace(/\s+Creed$/i, '')
-    .replace(/^Gucci\s+/i, '')
-    .replace(/^Yves Saint Laurent\s*[-–—]?\s*/i, '')
-    .replace(/^YSL\s*[-–—]?\s*/i, '')
-    .replace(/^Afnan\s*[-–—]?\s*/i, '')
-    .replace(/^Sol de Janeiro\s*[-–—]?\s*/i, '')
-    .replace(/^Diptyque\s*[-–—]?\s*/i, '')
-    .replace(/^Dior\s*[-–—]?\s*/i, '')
-    .replace(/^Mancera\s*[-–—]?\s*/i, '')
-    .replace(/Baccarat Rouge 540/i, 'BR 540')
-    .replace(/BR 450/i, 'BR 540')
-    .trim();
-
-  if (!scent) {
-    return { badgeText: '', modalLead: '', modalTitleSubtitle: '' };
-  }
-
-  // Pure model code badge (e.g., "Inspired by BR 540", "Inspired by Icon", "Inspired by Aventus")
-  const badgeText = scent;
-  const modalLead = `Formulated in the style of <strong>${scent}</strong>`;
-  const modalTitleSubtitle = `• Inspired by ${scent}`;
-
-  return {
-    scent,
-    brand: '',
-    badgeText,
-    modalLead,
-    modalTitleSubtitle
-  };
+  return { scent: '', brand: '', badgeText: '', modalLead: '', modalTitleSubtitle: '' };
 }
 window.getInspirationInfo = getInspirationInfo;
 
@@ -575,13 +508,6 @@ function renderCatalog(products) {
               <span class="card-title-main">${product.name}</span>
             </h3>
 
-            ${inspInfo.badgeText ? `
-              <div class="card-inspired-tag" title="Inspired by ${inspInfo.badgeText}">
-                <span class="inspired-sparkle">✦</span>
-                <span class="inspired-text">Inspired by <strong>${inspInfo.badgeText}</strong></span>
-              </div>
-            ` : ''}
-
             <span class="longevity-badge longevity-badge--${product.longevityTier || 'allday'}">${product.longevityLabel || '✦ 12–16h All-Day'}</span>
 
             <p class="card-signature-notes" title="${signatureNotes}">
@@ -589,7 +515,7 @@ function renderCatalog(products) {
             </p>
           </div>
 
-          <!-- Mobile 2-Column Compact Action Bar (Always visible with bottle & title on mobile) -->
+          <!-- Compact Price & Action Bar (Layer 1) -->
           <div class="card-compact-price-row" onclick="event.stopPropagation()">
             <div class="compact-price-wrap">
               <div class="compact-price-line">
@@ -598,7 +524,7 @@ function renderCatalog(products) {
                 ${hasSavings ? `<span class="compact-original-mrp">${currency}${product.originalMrp.toLocaleString('en-IN')}</span>` : ''}
               </div>
               <div class="compact-size-line">
-                <span class="compact-size-label">12ml Precision Roll-on</span>
+                <span class="compact-size-label">12ml Roll-on • Free Dispatch</span>
                 ${isOfferActive ? `<span class="compact-offer-badge">Inaugural Offer</span>` : (hasSavings ? `<span class="compact-savings-badge">Save ${savingsPct}%</span>` : '')}
               </div>
             </div>
@@ -623,91 +549,45 @@ function renderCatalog(products) {
             </div>
           </div>
 
-          <!-- 3ml Gift Set Upsell Strip (Visible on Mobile & Desktop) -->
-          <div class="card-upsell-3ml-strip" onclick="event.stopPropagation()">
-            <span class="upsell-3ml-text">Also available in 3ml gift set</span>
-            <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
-              <span>${upsellInfo.ctaLabel}</span>
-              <span>➔</span>
-            </button>
-          </div>
-
-          <!-- Extended Sensory & Ordering Details (Desktop Full Face View) -->
-          <div class="card-extended-details" onclick="event.stopPropagation()">
-            <p class="card-tagline">"${product.tagline}"</p>
-          
-          <!-- Lifestyle Compass Tags: Occasion & Season -->
-          <div class="card-lifestyle-tags">
-            ${(product.occasions || []).map(o => `<span class="lifestyle-tag occ-tag">${formatOccasion(o)}</span>`).join('')}
-            ${(product.seasons || []).map(s => `<span class="lifestyle-tag sea-tag">${formatSeason(s)}</span>`).join('')}
-          </div>
-
-          <p class="card-story">${product.description}</p>
-
-          <div class="card-accords">
-            ${accordsHtml}
-          </div>
-
-          <!-- Full Olfactory Notes Directly On Card Face -->
-          <div class="card-notes-pyramid" aria-label="Olfactory notes for ${product.name}">
-            <div class="card-note-tier">
-              <span class="note-tier-label">TOP NOTES:</span>
-              <div class="note-tier-pills">
-                ${(product.notes.top || []).map(n => `<span class="card-note-pill note-top">${n}</span>`).join("")}
+          <!-- Layer 2: Collapsible Scent Notes & Details Accordion -->
+          <details class="card-details-accordion" onclick="event.stopPropagation()">
+            <summary class="card-details-summary">▸ View scent notes &amp; details</summary>
+            <div class="card-extended-details" style="display: block; padding-top: 10px;">
+              <p class="card-tagline">"${product.tagline}"</p>
+              <div class="card-lifestyle-tags">
+                ${(product.occasions || []).map(o => `<span class="lifestyle-tag occ-tag">${formatOccasion(o)}</span>`).join('')}
+                ${(product.seasons || []).map(s => `<span class="lifestyle-tag sea-tag">${formatSeason(s)}</span>`).join('')}
+              </div>
+              <p class="card-story">${product.description}</p>
+              <div class="card-notes-pyramid" aria-label="Olfactory notes for ${product.name}">
+                <div class="card-note-tier">
+                  <span class="note-tier-label">TOP:</span>
+                  <div class="note-tier-pills">
+                    ${(product.notes.top || []).map(n => `<span class="card-note-pill note-top">${n}</span>`).join("")}
+                  </div>
+                </div>
+                <div class="card-note-tier">
+                  <span class="note-tier-label">HEART:</span>
+                  <div class="note-tier-pills">
+                    ${(product.notes.heart || []).map(n => `<span class="card-note-pill note-heart">${n}</span>`).join("")}
+                  </div>
+                </div>
+                <div class="card-note-tier">
+                  <span class="note-tier-label">BASE:</span>
+                  <div class="note-tier-pills">
+                    ${(product.notes.base || []).map(n => `<span class="card-note-pill note-base">${n}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+              <div class="card-upsell-3ml-strip" style="margin-top: 10px;">
+                <span class="upsell-3ml-text">Also in 3ml gift set</span>
+                <button type="button" class="upsell-3ml-cta-btn" onclick="window.jumpToUpsellGiftSet('${upsellInfo.targetId}', '${product.name.replace(/'/g, "\\'")}')">
+                  <span>${upsellInfo.ctaLabel}</span>
+                  <span>➔</span>
+                </button>
               </div>
             </div>
-            <div class="card-note-tier">
-              <span class="note-tier-label">HEART NOTES:</span>
-              <div class="note-tier-pills">
-                ${(product.notes.heart || []).map(n => `<span class="card-note-pill note-heart">${n}</span>`).join("")}
-              </div>
-            </div>
-            <div class="card-note-tier">
-              <span class="note-tier-label">BASE NOTES:</span>
-              <div class="note-tier-pills">
-                ${(product.notes.base || []).map(n => `<span class="card-note-pill note-base">${n}</span>`).join("")}
-              </div>
-            </div>
-          </div>
-
-          <!-- Price & Dual Ordering Action Buttons -->
-          <div class="card-actions">
-            <div class="current-price-display">
-              <div class="price-val-row">
-                <span class="price-currency">${currency}</span>
-                <span class="price-val" id="price-val-${product.id}">${activePrice.toLocaleString('en-IN')}</span>
-                ${isOfferActive ? `<span class="price-regular-val">${currency}${regularPrice}</span>` : ''}
-                ${hasSavings ? `
-                  <span class="price-original-mrp">MRP ${currency}${product.originalMrp.toLocaleString('en-IN')}</span>
-                  <span class="price-savings-badge">${isOfferActive ? '✦ Inaugural Launch Offer' : `Save ${savingsPct}%`}</span>
-                ` : ''}
-              </div>
-              <span class="price-note">12ml Precision Roll-on • +1 Free 1ml Vial • Free Dispatch</span>
-            </div>
-
-            <div class="card-order-controls">
-              <!-- Multi-Item Scent Selection Button (Haute Luxury Full-Width Action) -->
-              <button 
-                type="button" 
-                class="btn-add-selection ${isSelected ? 'added' : ''}" 
-                id="btn-sel-${product.id}"
-                onclick="toggleSelection('${product.id}')"
-                aria-label="Add ${product.name} to Cart"
-                style="display: ${isSelected ? 'none' : 'flex'};"
-              >
-                <span class="selection-icon">+</span>
-                <span class="selection-label">Add to Cart</span>
-              </button>
-              <div class="qty-stepper-control desktop-qty-stepper" id="desktop-qty-wrap-${product.id}" style="display: ${isSelected ? 'flex' : 'none'};" onclick="event.stopPropagation()">
-                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', -1)" aria-label="Decrease quantity">−</button>
-                <span class="qty-step-val" id="desktop-qty-val-${product.id}">${itemQty || 1} in Cart</span>
-                <button type="button" class="qty-step-btn" onclick="window.updateItemQuantity('${product.id}', '12ml', 1)" aria-label="Increase quantity">+</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
+          </details>
       </div>
     </article>
     `;
@@ -1336,7 +1216,6 @@ function renderCombos(combos) {
               </div>
               <div class="combo-perk-tags">
                 ${isIntroOffer ? `<span class="badge-inaugural">✦ Inaugural Launch Offer</span>` : ''}
-                <span class="combo-mixmatch-hint">✦ Mix & Match: Add 2nd Set in Cart for 30% OFF</span>
               </div>
             </div>
 
@@ -1522,8 +1401,61 @@ window.pauseComboAutoplay = pauseComboAutoplay;
 // 7. BESPOKE "BUILD YOUR ATTAR BOX" CUSTOM GIFT SET (6 × 3ml PRECISION ROLL-ONS)
 // ==============================================================================
 const customBoxState = {
-  size: '3ml',
+  size: '1ml',
   selectedAttars: []
+};
+
+window.switchDiscoverySetsTab = function(tab) {
+  const is1ml = tab !== '3ml';
+  const p1 = document.getElementById("sets-panel-1ml");
+  const p3 = document.getElementById("sets-panel-3ml");
+  const b1 = document.getElementById("sets-tab-1ml");
+  const b3 = document.getElementById("sets-tab-3ml");
+  if (p1) p1.style.display = is1ml ? "block" : "none";
+  if (p3) p3.style.display = is1ml ? "none" : "block";
+  if (b1) {
+    b1.classList.toggle("active", is1ml);
+    b1.setAttribute("aria-selected", String(is1ml));
+  }
+  if (b3) {
+    b3.classList.toggle("active", !is1ml);
+    b3.setAttribute("aria-selected", String(!is1ml));
+  }
+  if (!is1ml && typeof initComboCarousel === 'function') {
+    initComboCarousel();
+  }
+};
+
+window.toggleCustomBoxPanel = function() {
+  const body = document.getElementById("custom-box-collapsible-body");
+  const btn = document.getElementById("btn-toggle-custom-box");
+  const mini = document.getElementById("custom-box-mini-preview");
+  if (!body) return;
+  const isOpen = body.style.display !== "none";
+  body.style.display = isOpen ? "none" : "block";
+  const count = (customBoxState && customBoxState.selectedAttars) ? customBoxState.selectedAttars.length : 0;
+  if (btn) {
+    btn.setAttribute("aria-expanded", String(!isOpen));
+    btn.innerHTML = isOpen ? `<span>✦ Open Scent Picker (${count}/6) ▾</span>` : "<span>▲ Hide Scent Picker</span>";
+  }
+  if (mini) {
+    mini.style.display = isOpen ? "inline-flex" : "none";
+  }
+};
+
+window.applyCustomBoxPreset = function(presetKey) {
+  const presetMap = {
+    bestsellers: ['garnet-540', 'monarch', 'wazir', 'shaan', 'velvet-oud', 'bayan'],
+    office: ['regent', 'cedar', 'musk-safa', 'shaan', 'garden-bloom', 'raqeeq'],
+    datenight: ['garnet-540', 'black-night', 'safwan-oud', 'camel-oud', 'surkh-oud', 'amir-majlis']
+  };
+  const ids = presetMap[presetKey] || presetMap.bestsellers;
+  const catalog = window.NURAAN_CATALOG || [];
+  customBoxState.selectedAttars = ids.map(id => catalog.find(p => p.id === id)).filter(Boolean).slice(0, 6);
+  renderCustomBoxSlots();
+  if (window.SocialCheckout && window.SocialCheckout.showToast) {
+    window.SocialCheckout.showToast('✦ 6-Scent Preset loaded! Tap Add Custom Box to Cart.', 'success');
+  }
 };
 
 function initCustomBoxBuilder() {
@@ -1533,11 +1465,16 @@ function initCustomBoxBuilder() {
 }
 
 window.setCustomBoxSize = function(size) {
-  customBoxState.size = '3ml';
+  customBoxState.size = size === '3ml' ? '3ml' : '1ml';
+  const btn1 = document.getElementById("custom-size-btn-1ml");
+  const btn3 = document.getElementById("custom-size-btn-3ml");
+  if (btn1) btn1.classList.toggle("active", customBoxState.size === '1ml');
+  if (btn3) btn3.classList.toggle("active", customBoxState.size === '3ml');
   updateCustomBoxTotal();
 };
 
 function getCustomBoxActivePrice() {
+  if (customBoxState.size === '1ml') return 299;
   const config = window.NURAAN_CONFIG || {};
   const isOffer = Boolean(config.introductoryOfferEnabled);
   const regularPrice = config.regularCustomBox3mlPrice || 999;
@@ -1548,26 +1485,23 @@ window.getCustomBoxActivePrice = getCustomBoxActivePrice;
 function updateCustomBoxTotal() {
   const config = window.NURAAN_CONFIG || {};
   const currency = config.currencySymbol || "₹";
-  const isOffer = Boolean(config.introductoryOfferEnabled);
+  const is1ml = customBoxState.size === '1ml';
+  const isOffer = !is1ml && Boolean(config.introductoryOfferEnabled);
   const activePrice = getCustomBoxActivePrice();
-  const regularPrice = config.regularCustomBox3mlPrice || 999;
-  const mrp = config.customBoxMRP || 2499;
+  const regularPrice = is1ml ? 299 : (config.regularCustomBox3mlPrice || 999);
+  const mrp = is1ml ? 699 : (config.customBoxMRP || 2499);
 
   const totalEl = document.getElementById("custom-box-total");
-  if (totalEl) {
-    totalEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
-  }
+  if (totalEl) totalEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
 
-  // Synchronize header price & discount badge dynamically
   const headerPriceEl = document.getElementById("custom-box-header-price");
-  if (headerPriceEl) {
-    headerPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
-  }
+  if (headerPriceEl) headerPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
+
+  const headerMrpEl = document.getElementById("custom-box-header-mrp");
+  if (headerMrpEl) headerMrpEl.textContent = `MRP ${currency}${mrp.toLocaleString('en-IN')}`;
 
   const subPriceEl = document.getElementById("custom-box-sub-price");
-  if (subPriceEl) {
-    subPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
-  }
+  if (subPriceEl) subPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
 
   const headerBadgeEl = document.getElementById("custom-box-header-badge");
   if (headerBadgeEl) {
@@ -1582,13 +1516,18 @@ function updateCustomBoxTotal() {
 
   const formatNotice = document.getElementById("custom-format-notice");
   if (formatNotice) {
-    formatNotice.textContent = "6 × 3ml Precision Roll-ons";
+    formatNotice.textContent = is1ml ? "6 × 1ml Clip-Cap Vials" : "6 × 3ml Precision Roll-ons";
+  }
+
+  const perkNote = document.getElementById("custom-box-perk-note");
+  if (perkNote) {
+    perkNote.textContent = is1ml
+      ? "Counts toward Buy 3, Get 1 Free (All 24 Scents @ ₹897)"
+      : "Includes Luxury Gift Coffret & Free All-India Express Dispatch";
   }
 
   const btnPriceEl = document.getElementById("custom-box-btn-price");
-  if (btnPriceEl) {
-    btnPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
-  }
+  if (btnPriceEl) btnPriceEl.textContent = `${currency}${activePrice.toLocaleString('en-IN')}`;
 }
 
 function renderCustomBoxSlots() {
@@ -1826,7 +1765,20 @@ window.addCustomBoxToCart = function() {
   const names = selected.map(p => p.name);
   const namesSummary = names.join(', ');
 
-  const customItem = {
+  const is1ml = customBoxState.size === '1ml';
+  const customItem = is1ml ? {
+    id: `custom-1ml-${Date.now()}`,
+    sku: 'NP-1ML-BESPOKE-6X1',
+    name: 'Custom 1ml Discovery Box (6 × 1ml)',
+    collection: 'Bespoke 1ml Discovery',
+    size: '6x1ml Discovery Pack',
+    customNotes: namesSummary,
+    price: 299,
+    qty: 1,
+    bottleColor: '#C5A059',
+    isCustomBox: true,
+    is1mlPack: true
+  } : {
     id: `custom-coffret-${Date.now()}`,
     sku: 'NP-SET-BESPOKE-6X3',
     name: 'Custom Attar Box (6 × 3ml)',
@@ -1848,12 +1800,17 @@ window.addCustomBoxToCart = function() {
   }
 
   trackEvent('add_to_cart', {
-    item_id: customItem.id,
-    item_name: customItem.name,
-    item_category: 'Custom Gift Set',
+    currency: 'INR',
+    value: Number(price || 0),
     custom_scents: namesSummary,
-    value: price,
-    currency: 'INR'
+    items: [{
+      item_id: customItem.id,
+      item_name: customItem.name,
+      item_category: 'Custom Gift Set',
+      item_variant: '6 × 3ml',
+      price: Number(price || 0),
+      quantity: 1
+    }]
   });
 };
 
@@ -2057,6 +2014,212 @@ window.addComboToSelection = function(comboId, openDrawer = true) {
   }
   if (window.SocialCheckout && window.SocialCheckout.showToast) {
     window.SocialCheckout.showToast(`✓ Added ${qty} × ${combo.name} to your Order List!`, 'success');
+  }
+};
+
+// ==============================================================================
+// 6.6. 1ML DISCOVERY PACKS & CUSTOM 6x1ML BUILDER
+// ==============================================================================
+function render1mlDiscoveryPacks(packs) {
+  const container = document.getElementById("packs-1ml-grid");
+  if (!container) return;
+  const currency = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.currencySymbol) || "₹";
+
+  container.innerHTML = (packs || []).map(pack => {
+    const scentsHtml = (pack.itemsIncluded || [])
+      .map(s => `<span class="pack-1ml-scent-chip">${s}</span>`)
+      .join("");
+    const savings = (pack.mrp || 699) - (pack.price || 299);
+    const inCart = (window.selectionList || []).some(it => it.comboId === pack.id && it.is1mlPack);
+
+    return `
+      <article class="pack-1ml-card" id="card-${pack.id}">
+        <div class="pack-1ml-img-wrap">
+          <img src="${pack.image}" alt="${pack.name}" loading="lazy" />
+          <span class="pack-1ml-badge">${pack.badge || '6 × 1ml Vials'}</span>
+        </div>
+        <div class="pack-1ml-content">
+          <h3 class="pack-1ml-title">${pack.name}</h3>
+          <div class="pack-1ml-scents">${scentsHtml}</div>
+          <p class="pack-1ml-desc">${pack.description || ''}</p>
+          <div class="pack-1ml-price-row">
+            <div>
+              <span class="pack-1ml-price">${currency}${pack.price}</span>
+              <span class="pack-1ml-mrp">${currency}${pack.mrp}</span>
+            </div>
+            <span class="pack-1ml-save">Save ${currency}${savings}</span>
+          </div>
+          <button type="button" class="btn-add-1ml-pack ${inCart ? 'added' : ''}" data-1ml-id="${pack.id}" onclick="window.add1mlPackToSelection('${pack.id}')">
+            ${inCart ? '✓ Added — Add Another (₹299)' : `+ Add 1ml Pack (${currency}${pack.price})`}
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+window.render1mlDiscoveryPacks = render1mlDiscoveryPacks;
+
+window.add1mlPackToSelection = function(packId, openDrawer = true) {
+  const pack = (window.NURAAN_1ML_PACKS || []).find(p => p.id === packId);
+  if (!pack) return;
+  const existing = window.selectionList.find(item => item.comboId === pack.id && item.is1mlPack);
+  if (existing) {
+    existing.qty = (Number(existing.qty) || 1) + 1;
+  } else {
+    window.selectionList.push({
+      id: `${pack.id}-1ml`,
+      comboId: pack.id,
+      sku: pack.sku,
+      name: pack.name,
+      collection: `${pack.collection} • 1ml Discovery`,
+      size: '6x1ml Discovery Pack',
+      price: pack.price || 299,
+      qty: 1,
+      bottleColor: pack.bottleColor || '#C5A059',
+      is1mlPack: true
+    });
+  }
+  window.updateSelectionUI();
+  if (openDrawer) window.openSelectionDrawer();
+  if (window.SocialCheckout && window.SocialCheckout.showToast) {
+    window.SocialCheckout.showToast(`✓ Added ${pack.name} (₹299) to your Cart!`, 'success');
+  }
+};
+
+const custom1mlState = { selectedAttars: [] };
+
+window.toggleCustom1mlPanel = function() {
+  const panel = document.getElementById("custom-1ml-panel");
+  const btn = document.getElementById("btn-toggle-custom-1ml");
+  if (!panel) return;
+  const isOpen = panel.style.display !== "none";
+  panel.style.display = isOpen ? "none" : "block";
+  if (btn) {
+    btn.setAttribute("aria-expanded", String(!isOpen));
+    btn.innerHTML = isOpen ? "<span>✦ Customize My 6 Scents</span>" : "<span>▲ Hide Custom Builder</span>";
+  }
+};
+
+function initCustom1mlBuilder() {
+  renderCustom1mlSlots();
+  renderCustom1mlPillTray();
+}
+
+function renderCustom1mlSlots() {
+  const container = document.getElementById("custom-1ml-slots");
+  const counterEl = document.getElementById("custom-1ml-counter");
+  const btnEl = document.getElementById("btn-add-custom-1ml");
+  if (!container) return;
+
+  let html = "";
+  for (let i = 0; i < 6; i++) {
+    const item = custom1mlState.selectedAttars[i];
+    if (item) {
+      html += `
+        <div class="custom-1ml-slot filled">
+          <button type="button" class="custom-1ml-slot-remove" onclick="removeAttarFromCustom1ml(${i})" aria-label="Remove ${item.name}">✕</button>
+          <span>${item.name}</span>
+          <span style="font-size:0.65rem;color:#7D8883;font-weight:500;">1ml Vial</span>
+        </div>
+      `;
+    } else {
+      html += `
+        <div class="custom-1ml-slot">
+          <span>Slot ${i + 1}</span>
+          <span style="font-size:0.65rem;">Tap scent below</span>
+        </div>
+      `;
+    }
+  }
+  container.innerHTML = html;
+
+  const count = custom1mlState.selectedAttars.length;
+  if (counterEl) {
+    counterEl.textContent = count === 6 ? "✓ 6 / 6 Scents Ready!" : `${count} / 6 Scents Selected`;
+  }
+  if (btnEl) {
+    btnEl.textContent = count === 6 ? "✓ Add Custom 1ml Pack to Cart (₹299)" : `+ Add Custom 1ml Pack (${count}/6 • ₹299)`;
+  }
+  updateCustom1mlPillStates();
+}
+
+function renderCustom1mlPillTray() {
+  const tray = document.getElementById("custom-1ml-pill-tray");
+  if (!tray) return;
+  const catalog = window.NURAAN_CATALOG || [];
+  tray.innerHTML = catalog.map(p => `
+    <button type="button" class="custom-1ml-pill" data-1ml-pill="${p.id}" onclick="toggleAttarInCustom1ml('${p.id}')">
+      ${p.name}
+    </button>
+  `).join("");
+  updateCustom1mlPillStates();
+}
+
+function updateCustom1mlPillStates() {
+  const selectedIds = custom1mlState.selectedAttars.map(p => p.id);
+  document.querySelectorAll('.custom-1ml-pill').forEach(btn => {
+    const id = btn.getAttribute('data-1ml-pill');
+    btn.classList.toggle('selected', selectedIds.includes(id));
+  });
+}
+
+window.toggleAttarInCustom1ml = function(productId) {
+  const idx = custom1mlState.selectedAttars.findIndex(p => p.id === productId);
+  if (idx > -1) {
+    custom1mlState.selectedAttars.splice(idx, 1);
+    renderCustom1mlSlots();
+    return;
+  }
+  if (custom1mlState.selectedAttars.length >= 6) {
+    if (window.SocialCheckout && window.SocialCheckout.showToast) {
+      window.SocialCheckout.showToast('All 6 vials selected! Remove one or click Add to Cart.', 'error');
+    }
+    return;
+  }
+  const prod = (window.NURAAN_CATALOG || []).find(p => p.id === productId);
+  if (prod) {
+    custom1mlState.selectedAttars.push(prod);
+    renderCustom1mlSlots();
+  }
+};
+
+window.removeAttarFromCustom1ml = function(index) {
+  custom1mlState.selectedAttars.splice(index, 1);
+  renderCustom1mlSlots();
+};
+
+window.clearCustom1mlPack = function() {
+  custom1mlState.selectedAttars = [];
+  renderCustom1mlSlots();
+};
+
+window.addCustom1mlPackToCart = function() {
+  const selected = custom1mlState.selectedAttars || [];
+  if (selected.length < 6) {
+    const rem = 6 - selected.length;
+    if (window.SocialCheckout && window.SocialCheckout.showToast) {
+      window.SocialCheckout.showToast(`Please select ${rem} more scent${rem > 1 ? 's' : ''} for your 6 × 1ml pack (${selected.length}/6).`, 'error');
+    }
+    return;
+  }
+  const namesSummary = selected.map(p => p.name).join(', ');
+  window.selectionList.push({
+    id: `custom-1ml-${Date.now()}`,
+    sku: 'NP-1ML-BESPOKE-6X1',
+    name: 'Custom 1ml Discovery Box (6 × 1ml)',
+    collection: 'Bespoke 1ml Discovery',
+    size: '6x1ml Discovery Pack',
+    customNotes: namesSummary,
+    price: 299,
+    qty: 1,
+    bottleColor: '#C5A059',
+    isCustomBox: true,
+    is1mlPack: true
+  });
+  window.updateSelectionUI();
+  window.openSelectionDrawer();
+  if (window.SocialCheckout && window.SocialCheckout.showToast) {
+    window.SocialCheckout.showToast('✓ Added Custom 6 × 1ml Discovery Pack (₹299) to Cart!', 'success');
   }
 };
 
@@ -2515,9 +2678,8 @@ window.openNotesModal = function(productId, opts) {
       modalSavingsPillEl.style.display = 'inline-flex';
     }
     if (modalSavingsHighlightEl) {
-      const inspName = product.inspiration || 'Designer Retail';
       modalSavingsHighlightEl.innerHTML = `
-        <span><strong>Designer Benchmark (${inspName}):</strong> Retail MRP ~${currency}${product.originalMrp.toLocaleString('en-IN')}.<br>
+        <span><strong>Direct-from-House Pricing:</strong> Regular Retail MRP ${currency}${product.originalMrp.toLocaleString('en-IN')}.<br>
         You pay <strong>${currency}${modalPriceVal.toLocaleString('en-IN')}</strong> (Save <strong>${currency}${savingsAmt.toLocaleString('en-IN')} / ${savingsPct}%</strong>) in 100% pure alcohol-free perfume oil.</span>
       `;
       modalSavingsHighlightEl.style.display = 'block';
@@ -2530,11 +2692,16 @@ window.openNotesModal = function(productId, opts) {
 
   // Analytics: Track product modal view
   trackEvent('view_item', {
-    item_id: product.id,
-    item_name: product.name,
-    item_category: product.category,
-    price: modalPriceVal,
-    currency: 'INR'
+    currency: 'INR',
+    value: Number(modalPriceVal || 0),
+    items: [{
+      item_id: product.id,
+      item_name: product.name,
+      item_category: product.collection || product.category || 'Attar',
+      item_variant: is12ml ? '12ml' : '3ml',
+      price: Number(modalPriceVal || 0),
+      quantity: 1
+    }]
   });
 
   const pricingRow = modal.querySelector(".modal-pricing-row");
@@ -3031,12 +3198,16 @@ window.toggleSelection = function(productId) {
     });
     window.SocialCheckout.showToast(`✓ Added "${product.name} (${currentSize})" to your order list!`, "success");
     trackEvent('add_to_cart', {
-      item_id: product.id,
-      item_name: product.name,
-      item_category: product.category,
-      item_size: currentSize,
-      price: price,
-      currency: 'INR'
+      currency: 'INR',
+      value: Number(price || 0),
+      items: [{
+        item_id: product.id,
+        item_name: product.name,
+        item_category: product.collection || product.category || 'Attar',
+        item_variant: currentSize || '12ml',
+        price: Number(price || 0),
+        quantity: 1
+      }]
     });
   }
 
@@ -3277,6 +3448,43 @@ function updateSelectionUI() {
     }
   }
 
+  // 5B. Update 1ml Discovery Pack Bundle Progress (Buy 3, Get 1 FREE)
+  const pack1mlCard = document.getElementById("drawer-1ml-progress");
+  if (pack1mlCard) {
+    if (summary.n1ml > 0) {
+      pack1mlCard.style.display = "block";
+      const badgeEl = document.getElementById("drawer-1ml-badge");
+      if (badgeEl) badgeEl.textContent = `${summary.n1ml} Pack${summary.n1ml > 1 ? 's' : ''} Added`;
+      const msgEl = document.getElementById("drawer-1ml-msg");
+      if (msgEl) {
+        const rem = 4 - (summary.n1ml % 4);
+        let msg = "";
+        if (summary.n1ml >= 4 && summary.n1ml % 4 === 0) {
+          msg = `<strong>BUY 3, GET 1 FREE UNLOCKED!</strong> ${summary.n1ml} × 1ml Discovery Packs for just <strong>${currency}${summary.payable1ml.toLocaleString('en-IN')}</strong> (Saved ${currency}${summary.disc1mlAmount})!`;
+        } else if (summary.n1ml > 4) {
+          msg = `<strong>Buy 3, Get 1 FREE Applied (-${currency}${summary.disc1mlAmount})!</strong> Add <strong>${rem} more</strong> 1ml Pack${rem > 1 ? 's' : ''} to unlock another FREE pack!`;
+        } else {
+          msg = `Add <strong>${rem} more 1ml Pack${rem > 1 ? 's' : ''}</strong> to unlock <strong>BUY 3, GET 1 FREE (4 Packs / 24 Scents @ ₹897)</strong>!`;
+        }
+        const quick1ml = [
+          { id: 'combo-1ml-french', label: 'French 1ml' },
+          { id: 'combo-1ml-arabic', label: 'Arabic 1ml' },
+          { id: 'combo-1ml-women', label: "Women's 1ml" },
+          { id: 'combo-1ml-oud', label: 'Oud 1ml' }
+        ];
+        const chips = quick1ml.map(p => {
+          const c = window.selectionList
+            .filter(item => item.comboId === p.id && item.is1mlPack)
+            .reduce((s, item) => s + (Number(item.qty) || 1), 0);
+          return `<button type="button" class="btn-drawer-quick-set ${c > 0 ? 'added' : ''}" onclick="window.add1mlPackToSelection('${p.id}')">+ ${p.label} ${c > 0 ? `(${c})` : ''}</button>`;
+        }).join('');
+        msgEl.innerHTML = `<div style="margin-bottom:8px;">${msg}</div><div class="drawer-quick-sets-bar"><span class="quick-sets-label">✦ Quick Add 1ml Packs (₹299):</span><div class="quick-sets-chips">${chips}</div></div>`;
+      }
+    } else {
+      pack1mlCard.style.display = "none";
+    }
+  }
+
   // 6. Update Drawer Items
   const itemsContainer = document.getElementById("drawer-items-list");
   if (itemsContainer) {
@@ -3294,10 +3502,11 @@ function updateSelectionUI() {
       `;
     } else {
       itemsContainer.innerHTML = window.selectionList.map((item, idx) => {
-        const isSet = Boolean(item.isGiftSet || item.isCombo || (item.size && item.size.toLowerCase().includes('set')));
-        const formatLabel = isSet ? '6 × 3ml Precision Coffret' : (item.size === '12ml' ? '12ml Luxury Single' : '3ml Discovery Option');
+        const is1ml = Boolean(item.is1mlPack || (item.size && /1ml/i.test(item.size)));
+        const isSet = !is1ml && Boolean(item.isGiftSet || item.isCombo || (item.size && item.size.toLowerCase().includes('set')));
+        const formatLabel = is1ml ? '6 × 1ml Discovery Pack' : (isSet ? '6 × 3ml Precision Coffret' : (item.size === '12ml' ? '12ml Luxury Single' : '3ml Discovery Option'));
         const qty = Number(item.qty) || 1;
-        const unitPrice = item.price || (isSet ? 999 : 499);
+        const unitPrice = item.price || (is1ml ? 299 : (isSet ? 999 : 499));
         const lineTotal = unitPrice * qty;
         return `
           <div class="drawer-item-card">
@@ -3342,15 +3551,15 @@ function updateSelectionUI() {
   const suggestionEl = document.getElementById("drawer-coupon-suggestion");
   if (suggestionEl) {
     const redeemed = typeof window.hasWelcome100Flag === 'function' && window.hasWelcome100Flag('nuraan_welcome100_redeemed');
-    const hasBundleDiscount = (summary.disc12Amount > 0 || summary.discSetsAmount > 0);
+    const hasBundleDiscount = (summary.disc12Amount > 0 || summary.discSetsAmount > 0 || summary.disc1mlAmount > 0);
     const hasRepeatDiscount = (summary.repeatDiscountAmount > 0);
-    const basePayable = summary.payable12ml + summary.payableSets + (summary.otherItems || []).reduce((s, o) => s + (Number(o.price) || 0) * (Number(o.qty) || 1), 0);
+    const basePayable = summary.payable12ml + summary.payableSets + (summary.payable1ml || 0) + (summary.otherItems || []).reduce((s, o) => s + (Number(o.price) || 0) * (Number(o.qty) || 1), 0);
 
     suggestionEl.classList.remove("eligible", "applied");
     if (count === 0) {
       suggestionEl.style.display = "none";
     } else if (hasBundleDiscount) {
-      const bundleSaved = (summary.disc12Amount || 0) + (summary.discSetsAmount || 0);
+      const bundleSaved = (summary.disc12Amount || 0) + (summary.discSetsAmount || 0) + (summary.disc1mlAmount || 0);
       suggestionEl.style.display = "flex";
       suggestionEl.classList.add("applied");
       suggestionEl.innerHTML = `<span>✓ Best-value <strong>Bundle Savings</strong> applied (-${currency}${bundleSaved.toLocaleString('en-IN')})</span>`;

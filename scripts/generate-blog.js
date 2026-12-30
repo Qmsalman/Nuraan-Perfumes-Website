@@ -244,7 +244,7 @@ function renderHeader() {
       </div>
     </a>
     <nav class="blog-nav" aria-label="Blog Navigation">
-      <a href="/">Storefront</a>
+      <a href="/" class="blog-back-pill">← Back to Storefront</a>
       <a href="/#combos">Gift Sets (₹999)</a>
       <a href="/#custom-builder">Build Your Box</a>
       <a href="/blog/" class="is-active">Journal</a>
@@ -384,6 +384,10 @@ function renderPostPage(post) {
         </div>
       </aside>
       ${faqHtml}
+      <div class="blog-article-backbar">
+        <a href="/blog/" class="btn-outline">← Back to All Guides</a>
+        <a href="/" class="btn-primary">← Back to Nuraan Storefront</a>
+      </div>
     </article>
   </main>
   ${renderFooter()}
