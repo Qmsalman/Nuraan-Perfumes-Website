@@ -5854,7 +5854,80 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.style.display = 'flex';
     if (upiBtn) upiBtn.style.display = 'none';
   }
+  if (rzpCfg.enabled && rzpCfg.apiBaseUrl) {
+    checkPendingRazorpayOrder();
+    window.addEventListener('focus', checkPendingRazorpayOrder);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkPendingRazorpayOrder();
+    });
+  }
 });
+
+function showRazorpaySuccessConfirmation(orderRef, invoiceNo, invoiceUrl, totalAmount, shipping) {
+  if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
+  const cfg = window.NURAAN_CONFIG || {};
+  const refEl = document.getElementById('rzp-success-order-ref');
+  const invEl = document.getElementById('rzp-success-invoice-no');
+  const invLink = document.getElementById('rzp-invoice-link');
+  const waBtn = document.getElementById('rzp-wa-share-btn');
+
+  if (refEl) refEl.textContent = orderRef || '';
+  if (invEl) invEl.textContent = invoiceNo || '';
+  if (invLink && invoiceUrl) invLink.href = invoiceUrl;
+
+  if (waBtn && shipping) {
+    const waPhone = cfg.whatsappNumber || '918591059608';
+    const waMsg = `✦ *ORDER PAID — ${(cfg.brandName || 'Nuraan Perfumes').toUpperCase()}* ✦\n\n• *Order Ref:* ${orderRef}\n• *Invoice No:* ${invoiceNo}\n• *Amount Paid:* ₹${Number(totalAmount || 0).toLocaleString('en-IN')}\n• *Name:* ${shipping.name || ''}\n• *City:* ${shipping.city || ''}, ${shipping.state || ''} (${shipping.pincode || ''})\n\n📄 *Tax Invoice Link:*\n${invoiceUrl || ''}`;
+    waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
+  }
+
+  const successModal = document.getElementById('razorpay-success-modal');
+  if (successModal) {
+    successModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+let _checkingPendingRzp = false;
+async function checkPendingRazorpayOrder() {
+  if (_checkingPendingRzp) return;
+  let pending = null;
+  try {
+    const raw = localStorage.getItem('nuraan_pending_rzp_order');
+    if (!raw) return;
+    pending = JSON.parse(raw);
+  } catch (e) { return; }
+  if (!pending || !pending.orderRef) return;
+  if (Date.now() - (pending.createdAt || 0) > 6 * 60 * 60 * 1000) {
+    try { localStorage.removeItem('nuraan_pending_rzp_order'); } catch (e) {}
+    return;
+  }
+
+  const cfg = window.NURAAN_CONFIG || {};
+  const apiBase = ((cfg.razorpay && cfg.razorpay.apiBaseUrl) || '').replace(/\/$/, '');
+  if (!apiBase) return;
+
+  _checkingPendingRzp = true;
+  try {
+    const res = await fetch(`${apiBase}/api/order-status?ref=${encodeURIComponent(pending.orderRef)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.status === 'paid') {
+      try { localStorage.removeItem('nuraan_pending_rzp_order'); } catch (e) {}
+      if (!pending.logged && typeof window.logOrderToGoogleSheet === 'function') {
+        window.logOrderToGoogleSheet('Website Razorpay', pending.summary, { ...(pending.shipping || {}), paymentMethod: 'prepaid' }, data.orderRef);
+      }
+      if (typeof window.clearSelection === 'function') {
+        window.clearSelection();
+      }
+      showRazorpaySuccessConfirmation(data.orderRef, data.invoiceNo, data.invoiceUrl, pending.totalAmount, pending.shipping);
+    }
+  } catch (_) {
+  } finally {
+    _checkingPendingRzp = false;
+  }
+}
+window.checkPendingRazorpayOrder = checkPendingRazorpayOrder;
 
 window.closeRazorpaySuccessModal = function() {
   const modal = document.getElementById('razorpay-success-modal');
@@ -5863,6 +5936,7 @@ window.closeRazorpaySuccessModal = function() {
 };
 
 window.startRazorpayCheckout = async function() {
+  if (window._rzpCheckoutActive) return;
   if (!window.selectionList || window.selectionList.length === 0) {
     if (window.SocialCheckout) window.SocialCheckout.showToast('Your Cart is empty! Add scents first.', 'error');
     return;
@@ -5922,10 +5996,23 @@ window.startRazorpayCheckout = async function() {
       throw new Error(orderData.error || 'Could not initialize payment.');
     }
 
+    try {
+      localStorage.setItem('nuraan_pending_rzp_order', JSON.stringify({
+        orderRef: orderData.orderRef,
+        razorpayOrderId: orderData.razorpayOrderId,
+        totalAmount,
+        shipping,
+        summary,
+        logged: false,
+        createdAt: Date.now()
+      }));
+    } catch (e) {}
+
     if (typeof window.Razorpay !== 'function') {
       throw new Error('Razorpay checkout failed to load. Please refresh and try again.');
     }
 
+    window._rzpCheckoutActive = true;
     const options = {
       key: orderData.keyId,
       amount: orderData.amount,
@@ -5959,28 +6046,8 @@ window.startRazorpayCheckout = async function() {
             throw new Error(verified.error || 'Payment verification failed.');
           }
 
-          if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
-
-          const refEl = document.getElementById('rzp-success-order-ref');
-          const invEl = document.getElementById('rzp-success-invoice-no');
-          const invLink = document.getElementById('rzp-invoice-link');
-          const waBtn = document.getElementById('rzp-wa-share-btn');
-
-          if (refEl) refEl.textContent = verified.orderRef;
-          if (invEl) invEl.textContent = verified.invoiceNo;
-          if (invLink) invLink.href = verified.invoiceUrl;
-
-          if (waBtn) {
-            const waPhone = cfg.whatsappNumber || '918591059608';
-            const waMsg = `✦ *ORDER PAID — ${(cfg.brandName || 'Nuraan Perfumes').toUpperCase()}* ✦\n\n• *Order Ref:* ${verified.orderRef}\n• *Invoice No:* ${verified.invoiceNo}\n• *Amount Paid:* ₹${totalAmount.toLocaleString('en-IN')}\n• *Name:* ${shipping.name}\n• *City:* ${shipping.city}, ${shipping.state} (${shipping.pincode})\n\n📄 *Tax Invoice Link:*\n${verified.invoiceUrl}`;
-            waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
-          }
-
-          const successModal = document.getElementById('razorpay-success-modal');
-          if (successModal) {
-            successModal.classList.add('active');
-            document.body.style.overflow = 'hidden';
-          }
+          window._rzpCheckoutActive = false;
+          try { localStorage.removeItem('nuraan_pending_rzp_order'); } catch (e) {}
 
           if (typeof window.logOrderToGoogleSheet === 'function') {
             window.logOrderToGoogleSheet('Website Razorpay', summary, { ...shipping, paymentMethod: 'prepaid' }, verified.orderRef);
@@ -5989,17 +6056,31 @@ window.startRazorpayCheckout = async function() {
           if (typeof window.clearSelection === 'function') {
             window.clearSelection();
           }
+
+          showRazorpaySuccessConfirmation(verified.orderRef, verified.invoiceNo, verified.invoiceUrl, totalAmount, shipping);
         } catch (verifyErr) {
           if (window.SocialCheckout) {
             window.SocialCheckout.showToast(verifyErr.message || 'Verification error. Contact support.', 'error');
           }
         }
+      },
+      modal: {
+        ondismiss: function() {
+          window._rzpCheckoutActive = false;
+          checkPendingRazorpayOrder();
+        }
       }
     };
 
     const rzp = new window.Razorpay(options);
+    rzp.on('payment.failed', function(failRes) {
+      window._rzpCheckoutActive = false;
+      const msg = (failRes && failRes.error && failRes.error.description) || 'Payment failed or cancelled.';
+      if (window.SocialCheckout) window.SocialCheckout.showToast(msg, 'error');
+    });
     rzp.open();
   } catch (err) {
+    window._rzpCheckoutActive = false;
     if (window.SocialCheckout) {
       window.SocialCheckout.showToast(err.message || 'Payment error. Please try again.', 'error');
     }
