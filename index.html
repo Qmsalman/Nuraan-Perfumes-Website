@@ -13,8 +13,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nuraan Perfumes: Luxury Alcohol-Free Attars &amp; Perfume Oils India</title>
-  <meta name="description" content="Buy luxury 100% alcohol-free perfume oils &amp; attar roll-ons in India. Long-lasting French &amp; Arabic scents inspired by iconic fragrances. Free nationwide delivery.">
-  <meta name="keywords" content="Nuraan Perfumes, alcohol free perfume oil India, attar roll on 12ml, long lasting attar India, luxury perfume oil, Baccarat Rouge 540 dupe India, Creed Aventus clone oil, pure attar online, non alcoholic perfume India, attar discovery box, oud attar, Kashmiri saffron">
+  <meta name="description" content="Buy luxury 100% alcohol-free perfume oils &amp; attar roll-ons in India. Long-lasting French, Arabic &amp; Oud attar oils crafted for Indian heat. Free nationwide delivery.">
+  <meta name="keywords" content="Nuraan Perfumes, alcohol free perfume oil India, attar roll on 12ml, long lasting attar India, luxury perfume oil, pure attar online, non alcoholic perfume India, attar discovery box, 1ml discovery pack, oud attar, Kashmiri saffron">
   <link rel="canonical" href="https://nuraanperfumes.in/">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -112,7 +112,7 @@
               "@type": "Product",
               "@id": "https://nuraanperfumes.in/#garnet-540",
               "name": "Garnet 540 Pure Perfume Oil • 12ml Roll-On",
-              "description": "A warm, sweet, and glowing alcohol-free perfume oil formulated in the style of BR 540 with Kashmiri saffron, mineral ambergris, and Himalayan cedarwood.",
+              "description": "A warm, sweet, and glowing alcohol-free perfume oil crafted with Kashmiri saffron, spun sugar, mineral ambergris, and Himalayan cedarwood.",
               "image": "https://lh3.googleusercontent.com/d/1BKUDVS--ztGtcUxquXg8RoJfXDJNQz1t=w800-h800-rw",
               "sku": "NP-FR-G540-12ML",
               "brand": { "@type": "Brand", "name": "Nuraan Perfumes" },
@@ -150,7 +150,7 @@
               "@type": "Product",
               "@id": "https://nuraanperfumes.in/#monarch",
               "name": "Monarch Pure Perfume Oil • 12ml Roll-On",
-              "description": "Crisp Italian bergamot, smoky birch, and dry oakmoss formulated in the style of Aventus. A commanding royal fragrance with 14+ hours longevity.",
+              "description": "Crisp Italian bergamot, sunlit pineapple, smoky birch, and dry oakmoss. A commanding woody-fruity oil with 14+ hours longevity.",
               "image": "https://lh3.googleusercontent.com/d/1QJ0AXuvr5XSvDwg-C9Rx35GaA1cBdDxx=w800-h800-rw",
               "sku": "NP-FR-MON-12ML",
               "brand": { "@type": "Brand", "name": "Nuraan Perfumes" },
@@ -463,13 +463,13 @@
 
   <!-- Stylesheets -->
   <link rel="stylesheet" href="styles/typography.css">
-  <link rel="stylesheet" href="styles/main.css?v=4.2">
+  <link rel="stylesheet" href="styles/main.css?v=5.0">
 </head>
 <body>
 
   <!-- 1. PROMOTIONAL ANNOUNCEMENT BAR -->
   <aside class="announcement-bar" id="announcement-bar" aria-label="Announcement">
-    <span id="announcement-text">✦ 100% Pure Alcohol-Free Attars • 1 Free 1ml Tester Vial per 12ml Bottle • 3 Free Vials per Gift Set ✦</span>
+    <span id="announcement-text">✦ NEW: 6 × 1ml Discovery Packs @ ₹299 • Buy 3, Get 1 Free (All 24 Scents @ ₹897) ✦</span>
     <a href="#track" onclick="openTrackingModal(); return false;" class="announcement-track-link">Track Consignment ➔</a>
   </aside>
 
@@ -485,8 +485,9 @@
 
       <!-- Navigation Links (Consistent High-Perfumery Typography) -->
       <nav class="header-nav" aria-label="Main Navigation">
-        <a href="#combos" class="nav-link">Curated Gift Sets</a>
-        <a href="#custom-builder" class="nav-link">Build Your Attar Box</a>
+        <a href="#discovery-sets" class="nav-link" onclick="switchDiscoverySetsTab('1ml')" style="color: #8C6A2E; font-weight: 700;">1ml Trials (₹299)</a>
+        <a href="#discovery-sets" class="nav-link" onclick="switchDiscoverySetsTab('3ml')">Gift Sets (₹999)</a>
+        <a href="#custom-builder" class="nav-link">Custom Box</a>
         <button type="button" class="nav-link" onclick="openScentFinderModal()">Find Your Scent</button>
         <a href="#catalog" class="nav-link">The Collection</a>
         <a href="/blog/" class="nav-link">Journal</a>
@@ -525,7 +526,15 @@
 
     <!-- Navigation Links -->
     <nav class="mobile-nav-links" aria-label="Mobile Sections">
-      <a href="#combos" class="mobile-nav-item" onclick="handleMobileNavClick('#combos')">
+      <a href="#discovery-sets" class="mobile-nav-item" onclick="switchDiscoverySetsTab('1ml'); handleMobileNavClick('#discovery-sets')">
+        <div class="mobile-nav-item-content">
+          <span class="mobile-nav-label">1ml Discovery Packs (₹299)</span>
+          <span class="mobile-nav-desc">Try 6 Scents @ ₹299 • Buy 3, Get 1 Free</span>
+        </div>
+        <span class="mobile-nav-badge">New</span>
+      </a>
+
+      <a href="#discovery-sets" class="mobile-nav-item" onclick="switchDiscoverySetsTab('3ml'); handleMobileNavClick('#discovery-sets')">
         <div class="mobile-nav-item-content">
           <span class="mobile-nav-label">Curated Gift Sets</span>
           <span class="mobile-nav-desc">Handcrafted 6 × 3ml Discovery Coffrets</span>
@@ -617,11 +626,11 @@
               <span>✦ Match Scent to My Skin &amp; Heat</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
             </button>
-            <a href="#combos" class="btn-secondary-outline">
-              <span>Curated Gift Sets</span>
+            <a href="#discovery-sets" onclick="switchDiscoverySetsTab('1ml')" class="btn-secondary-outline" style="border-color: #C5A059; color: #163028; font-weight: 700;">
+              <span>Try 6 Scents @ ₹299 →</span>
             </a>
-            <a href="#custom-builder" class="btn-secondary-outline">
-              <span>Build Your Attar Box</span>
+            <a href="#discovery-sets" onclick="switchDiscoverySetsTab('3ml')" class="btn-secondary-outline">
+              <span>Curated Gift Sets</span>
             </a>
             <a href="#catalog" class="btn-secondary-outline">
               <span>Explore All Scents</span>
@@ -631,7 +640,7 @@
           <div style="margin-top: 14px;">
             <a href="#reviews-section" style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#FFFFFF;border:1px solid #C5A059;color:#163028;font-size:0.8rem;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(22,48,40,0.06);">
               <span style="color:#D97706;">★★★★★</span>
-              <span>5.0 / 5.0 on Google (4 Reviews)</span>
+              <span>5.0 ★ Verified on Google</span>
               <span style="color:#8C6A2E;">▾ Read</span>
             </a>
           </div>
@@ -755,6 +764,77 @@
     </div>
   </section>
 
+  <!-- 3A. VERIFIED REVIEWS SECTION (GOOGLE BUSINESS PROFILE — UP TOP FOR TRUST) -->
+  <section class="reviews-section" id="reviews-section" style="scroll-margin-top: 84px;">
+    <div class="container">
+      <div class="section-header-block" style="text-align: center; margin-bottom: 32px;">
+        <span class="section-kicker">5.0 ★ Rated on Google • Verified Buyers</span>
+        <h2 class="section-title">Verified Customer Experiences</h2>
+        <p class="section-subtitle">
+          Real 5-star reviews from verified Nuraan Perfumes buyers on Google Business Profile.
+        </p>
+        <div style="margin-top: 12px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;">
+          <a href="https://www.google.com/maps/place/Nuraan+Perfumes/data=!4m2!3m1!1s0x3be7c39092405663:0xb15275cbcba777f4" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#FAF6EE;border:1px solid #C5A059;color:#163028;font-size:0.78rem;font-weight:700;text-decoration:none;">
+            <span>★★★★★ 5.0 ★ Verified Buyers on Google</span>
+          </a>
+          <a href="https://g.page/r/CfR3p8vLdVKxEBM/review" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#163028;color:#F7E7C4;font-size:0.78rem;font-weight:700;text-decoration:none;">
+            <span>✎ Leave a Google Review</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="reviews-grid" id="reviews-grid">
+        <div class="review-card">
+          <div>
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">
+              "Great selection to choose and cool packaging too, definitely my go to attar for daily use"
+            </p>
+          </div>
+          <div class="review-footer" style="margin-top: 14px;">
+            <div class="reviewer-info">
+              <span class="reviewer-name">Sohaam Kapoor</span>
+              <span class="reviewer-city">Pune • Google Review</span>
+            </div>
+            <span class="review-product-tag">Custom 6×3ml Box</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">
+              "I had buy.. Al wissam .. Lasting is awesome"
+            </p>
+          </div>
+          <div class="review-footer" style="margin-top: 14px;">
+            <div class="reviewer-info">
+              <span class="reviewer-name">Yusuf Ansari</span>
+              <span class="reviewer-city">Bhiwandi • Google Review</span>
+            </div>
+            <span class="review-product-tag">Shaan (Al-Wisam) 12ml</span>
+          </div>
+        </div>
+
+        <div class="review-card">
+          <div>
+            <div class="review-stars">★★★★★</div>
+            <p class="review-text">
+              "Amazing Fragrences"
+            </p>
+          </div>
+          <div class="review-footer" style="margin-top: 14px;">
+            <div class="reviewer-info">
+              <span class="reviewer-name">Suyash Tyagi</span>
+              <span class="reviewer-city">Ghaziabad • Google Review</span>
+            </div>
+            <span class="review-product-tag">Rumo (12ml)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 3B. OLFACTORY COMPARISON SLIDER (PURE OIL VS ALCOHOL SPRAY) -->
   <section class="compare-section" id="compare-section">
     <div class="container">
@@ -777,7 +857,7 @@
             <ul class="compare-list">
               <li>✕ Often evaporates in 3–4 hours</li>
               <li>✕ Diluted with alcohol &amp; solvents</li>
-              <li>✕ ₹15,000–₹24,000 designer retail</li>
+              <li>✕ High retail markup &amp; middlemen</li>
               <li>✕ High alcohol can dry skin</li>
             </ul>
           </div>
@@ -804,124 +884,180 @@
     </div>
   </section>
 
-  <!-- 4. CURATED GIFT SETS SECTION (Nuraan's Picks) -->
+  <!-- 4. UNIFIED DISCOVERY PACKS (1ML @ ₹299) & GIFT SETS (3ML @ ₹999) -->
+  <div id="discovery-1ml"></div>
   <div id="gift-sets"></div>
-  <section class="combos-section" id="combos">
+  <div id="combos"></div>
+  <section class="discovery-1ml-section" id="discovery-sets" style="scroll-margin-top: 84px;">
     <div class="container">
       <div class="section-header-block">
-        <span class="section-kicker">Nuraan's Picks</span>
-        <h2 class="section-title">Curated Attar Gift Sets</h2>
+        <span class="section-kicker">6-Scent Discovery Wardrobes • 1ml Trial or 3ml Gift Coffret</span>
+        <h2 class="section-title">Discovery Packs &amp; Gift Sets</h2>
         <p class="section-subtitle">
-          Six handcrafted precision roll-on attars (6 × 3ml) presented in our bespoke gift coffrets. 
-          Explore the distinct French, Arabic, Women's, and Oud wardrobes.
+          Start with a low-risk <strong>6 × 1ml Trial Pack (₹299)</strong> or upgrade to our <strong>6 × 3ml Luxury Gift Coffret (₹999)</strong>.
         </p>
-        <div class="free-vial-section-pill">
-          <span>✦</span>
-          <span>Includes <strong>3 Free 1ml Tester Vials</strong> with every Gift Set</span>
+
+        <!-- Unified Format Switcher -->
+        <div class="sets-format-switcher" role="tablist" aria-label="Choose Pack Format">
+          <button type="button" class="sets-tab-btn active" id="sets-tab-1ml" role="tab" aria-selected="true" onclick="switchDiscoverySetsTab('1ml')">
+            <span class="sets-tab-main">1ml Discovery Packs • ₹299</span>
+            <span class="sets-tab-pill">Buy 3, Get 1 Free</span>
+          </button>
+          <button type="button" class="sets-tab-btn" id="sets-tab-3ml" role="tab" aria-selected="false" onclick="switchDiscoverySetsTab('3ml')">
+            <span class="sets-tab-main">3ml Luxury Gift Sets • ₹999</span>
+            <span class="sets-tab-pill gold">6 × 3ml Coffret</span>
+          </button>
         </div>
       </div>
 
-      <!-- High-Impact Mix & Match Multi-Box Banner -->
-      <div class="giftset-mixmatch-banner">
-        <div class="mixmatch-banner-body">
-          <div class="mixmatch-banner-left">
-            <span class="mixmatch-banner-badge">✦ CURATOR'S BUNDLE PRIVILEGE • MIX & MATCH</span>
-            <h3 class="mixmatch-banner-title">Build Your Multi-Set Fragrance Library</h3>
-            <p class="mixmatch-banner-desc">
-              You do <strong>not</strong> need to buy multiples of the same box! Mix and match across <strong>French</strong>, <strong>Arabic</strong>, <strong>Women's</strong>, and <strong>Oud</strong> to experience every mood:
-            </p>
-            <div class="mixmatch-perks-row">
-              <button type="button" class="btn-perk-quickadd" onclick="window.quickAddBundle(2)">
-                <span class="perk-btn-text">✦ Quick Add Any 2 Gift Sets: <strong>₹1,699</strong></span>
-                <span class="perk-tag">30% OFF 2nd Box</span>
-              </button>
-              <button type="button" class="btn-perk-quickadd highlight" onclick="window.quickAddBundle(4)">
-                <span class="perk-btn-text">✦ Quick Add All 4 Gift Sets: <strong>₹2,999</strong></span>
-                <span class="perk-tag gold">BUY 3, GET 1 FREE</span>
+      <!-- Panel 1: 1ml Discovery Packs (₹299) -->
+      <div id="sets-panel-1ml">
+        <div class="discovery-1ml-offer-strip" style="margin-top: 8px;">
+          <span class="discovery-offer-pill">✦ 6 × 1ml in 2ml Leak-Safe Vials (Half-Filled)</span>
+          <span class="discovery-offer-pill highlight">✦ Buy 3, Get 1 FREE — All 24 Scents @ ₹897</span>
+          <span class="discovery-offer-pill">✦ Prepaid UPI Only</span>
+        </div>
+        <div class="packs-1ml-grid" id="packs-1ml-grid">
+          <!-- Rendered via scripts/app.js -->
+        </div>
+      </div>
+
+      <!-- Panel 2: 3ml Luxury Gift Sets (₹999) -->
+      <div id="sets-panel-3ml" style="display: none;">
+        <!-- High-Impact Mix & Match Multi-Box Banner -->
+        <div class="giftset-mixmatch-banner">
+          <div class="mixmatch-banner-body">
+            <div class="mixmatch-banner-left">
+              <span class="mixmatch-banner-badge">✦ CURATOR'S BUNDLE PRIVILEGE • MIX & MATCH</span>
+              <h3 class="mixmatch-banner-title">Build Your Multi-Set Fragrance Library</h3>
+              <p class="mixmatch-banner-desc">
+                You do <strong>not</strong> need to buy multiples of the same box! Mix and match across <strong>French</strong>, <strong>Arabic</strong>, <strong>Women's</strong>, and <strong>Oud</strong>:
+              </p>
+              <div class="mixmatch-perks-row">
+                <button type="button" class="btn-perk-quickadd" onclick="window.quickAddBundle(2)">
+                  <span class="perk-btn-text">✦ Quick Add Any 2 Gift Sets: <strong>₹1,699</strong></span>
+                  <span class="perk-tag">30% OFF 2nd Box</span>
+                </button>
+                <button type="button" class="btn-perk-quickadd highlight" onclick="window.quickAddBundle(4)">
+                  <span class="perk-btn-text">✦ Quick Add All 4 Gift Sets: <strong>₹2,999</strong></span>
+                  <span class="perk-tag gold">BUY 3, GET 1 FREE</span>
+                </button>
+              </div>
+            </div>
+            <div class="mixmatch-banner-right">
+              <button type="button" class="btn-mixmatch-curate" onclick="window.openSelectionDrawer()">
+                <span>Open Mix & Match Cart ➔</span>
               </button>
             </div>
           </div>
-          <div class="mixmatch-banner-right">
-            <button type="button" class="btn-mixmatch-curate" onclick="window.openSelectionDrawer()">
-              <span>Open Mix & Match Cart ➔</span>
-            </button>
+        </div>
+
+        <!-- Moving Discovery Carousel -->
+        <div class="combo-carousel-wrapper" id="combo-carousel-wrapper" aria-label="Curated Gift Sets Carousel">
+          <button type="button" class="carousel-nav-btn prev" id="combo-prev-btn" aria-label="Previous Gift Set" onclick="moveComboCarousel(-1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+
+          <div class="combos-grid combo-carousel-track" id="combos-grid" role="region" aria-live="polite">
+            <!-- Rendered via scripts/app.js -->
           </div>
-        </div>
-      </div>
 
-      <!-- Moving Discovery Carousel -->
-      <div class="combo-carousel-wrapper" id="combo-carousel-wrapper" aria-label="Curated Gift Sets Carousel">
-        <button type="button" class="carousel-nav-btn prev" id="combo-prev-btn" aria-label="Previous Gift Set" onclick="moveComboCarousel(-1)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-
-        <div class="combos-grid combo-carousel-track" id="combos-grid" role="region" aria-live="polite">
-          <!-- Rendered via scripts/app.js -->
+          <button type="button" class="carousel-nav-btn next" id="combo-next-btn" aria-label="Next Gift Set" onclick="moveComboCarousel(1)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
         </div>
 
-        <button type="button" class="carousel-nav-btn next" id="combo-next-btn" aria-label="Next Gift Set" onclick="moveComboCarousel(1)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
+        <!-- Carousel Pagination Dots -->
+        <div class="combo-carousel-dots" id="combo-carousel-dots" role="tablist" aria-label="Gift Set Navigation Dots"></div>
       </div>
-
-      <!-- Carousel Pagination Dots -->
-      <div class="combo-carousel-dots" id="combo-carousel-dots" role="tablist" aria-label="Gift Set Navigation Dots"></div>
     </div>
   </section>
 
-  <!-- 5. BESPOKE "BUILD YOUR ATTAR BOX" SECTION -->
-  <section class="custom-builder-section" id="custom-builder">
+  <!-- 5. UNIFIED & COLLAPSIBLE "BUILD YOUR OWN 6-SCENT BOX" (1ML OR 3ML) -->
+  <section class="custom-builder-section" id="custom-builder" style="scroll-margin-top: 84px;">
     <div class="container">
-      <div class="section-header-block">
-        <span class="section-kicker">Create Your Own Wardrobe</span>
-        <h2 class="section-title">Build Your Attar Box</h2>
-        <p class="section-subtitle">
-          Prefer your own selection? Curate a bespoke gift set of six signature attars (6 × 3ml precision roll-on flacons) for <span id="custom-box-sub-price">₹999</span>. 
-          Pick your favorite fragrances from the tray below.
-        </p>
-      </div>
-
       <div class="builder-container">
-        <!-- Format & Pricing Banner (Fixed 6 × 3ml Coffret) -->
-        <div class="builder-header">
-          <div class="builder-format-badge">
-            <span class="builder-format-tag">✦ 6 × 3ml PRECISION ROLL-ONS</span>
-            <span class="builder-format-pricing">Handcrafted Gift Coffret • <strong id="custom-box-header-price">₹999</strong> <span class="builder-mrp">MRP ₹2,499</span> <span class="builder-save-pill" id="custom-box-header-badge">Save 60%</span></span>
+        <div class="custom-1ml-header" style="margin-bottom: 0; align-items: flex-start;">
+          <div style="flex: 1 1 320px; min-width: 0;">
+            <span class="builder-format-tag" id="custom-box-format-tag">✦ 5TH OPTION • CUSTOM 6-SCENT BOX</span>
+            <h2 class="custom-1ml-title" style="margin-top: 6px;">Build Your Own 6-Scent Attar Box</h2>
+            <p class="custom-1ml-sub" style="max-width: 100%; overflow-wrap: break-word;">
+              Want to handpick your own 6 attars? Choose your vial size below, then tap <strong>Open Scent Picker</strong> to fill your 6 slots.
+            </p>
+            <div style="margin-top: 12px;">
+              <span style="display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8C6A2E; margin-bottom: 6px;">Step 1 — Choose Pack Size:</span>
+              <div class="custom-size-switcher" style="margin-top: 0;" role="group" aria-label="Custom Box Size">
+                <button type="button" class="custom-size-btn active" id="custom-size-btn-1ml" onclick="setCustomBoxSize('1ml')">1ml Trial Pack • ₹299</button>
+                <button type="button" class="custom-size-btn" id="custom-size-btn-3ml" onclick="setCustomBoxSize('3ml')">3ml Gift Coffret • ₹999</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; flex: 0 1 auto;">
+            <span style="font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #8C6A2E;">Step 2 — Open &amp; Pick 6 Scents:</span>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+              <div class="custom-1ml-price-box">
+                <span class="custom-1ml-price" id="custom-box-header-price">₹299</span>
+                <span class="custom-1ml-mrp" id="custom-box-header-mrp">MRP ₹699</span>
+                <span class="builder-save-pill" id="custom-box-header-badge">Save 57%</span>
+              </div>
+              <button type="button" class="btn-primary-brass" id="btn-toggle-custom-box" onclick="toggleCustomBoxPanel()" aria-expanded="false">
+                <span>✦ Open Scent Picker (0/6) ▾</span>
+              </button>
+            </div>
+            <button type="button" class="custom-box-mini-preview" id="custom-box-mini-preview" onclick="toggleCustomBoxPanel()" aria-label="Open 6-scent picker">
+              <span class="mini-slot">+1</span>
+              <span class="mini-slot">+2</span>
+              <span class="mini-slot">+3</span>
+              <span class="mini-slot">+4</span>
+              <span class="mini-slot">+5</span>
+              <span class="mini-slot">+6</span>
+              <span class="mini-preview-label">Tap to fill 6 slots ▾</span>
+            </button>
           </div>
         </div>
 
-        <!-- Step 2: 6 Interactive Slots -->
-        <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); font-weight: 700; display: block; margin-bottom: 12px; text-align: center;">Selected Attars (6 Slots)</span>
-        <div class="slots-grid" id="custom-box-slots">
-          <!-- Populated dynamically by scripts/app.js -->
-        </div>
-
-        <!-- Step 3: Attar Selection Tray -->
-        <div class="builder-tray-wrapper">
-          <div class="builder-tray-header">
-            <span class="tray-title">Step 3: Tap to Add or Remove Attars</span>
-            <span class="tray-count-indicator" id="custom-box-count-indicator">0 of 6 Attars Selected</span>
+        <div id="custom-box-collapsible-body" style="display: none; margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(22, 48, 40, 0.1);">
+          <!-- 1-Tap Presets for Instant Selection -->
+          <div class="custom-box-presets-bar" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px;">
+            <span style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8C6A2E;">Quick 1-Tap Fill:</span>
+            <button type="button" class="custom-size-btn" onclick="applyCustomBoxPreset('bestsellers')">✦ IG Bestsellers</button>
+            <button type="button" class="custom-size-btn" onclick="applyCustomBoxPreset('office')">✦ Office Fresh</button>
+            <button type="button" class="custom-size-btn" onclick="applyCustomBoxPreset('datenight')">✦ Date Night Oud</button>
           </div>
-          <div class="builder-attar-pills" id="custom-box-attar-pills">
+          <!-- Interactive Slots -->
+          <span style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-muted); font-weight: 700; display: block; margin-bottom: 12px; text-align: center;">Selected Attars (6 Slots)</span>
+          <div class="slots-grid" id="custom-box-slots">
             <!-- Populated dynamically by scripts/app.js -->
           </div>
-        </div>
 
-        <!-- Step 4: Actions & Checkout Bar -->
-        <div class="builder-actions-bar">
-          <div class="builder-total-display">
-            <span class="builder-total-label">Total Custom Gift Set Price (<span id="custom-format-notice">6 × 3ml Precision Roll-ons</span>)</span>
-            <span class="builder-total-val" id="custom-box-total">₹999</span>
-            <span style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px;">Includes Luxury Gift Coffret & Free All-India Express Dispatch</span>
+          <!-- Attar Selection Tray -->
+          <div class="builder-tray-wrapper">
+            <div class="builder-tray-header">
+              <span class="tray-title">Tap to Add or Remove Attars</span>
+              <span class="tray-count-indicator" id="custom-box-count-indicator">0 of 6 Attars Selected</span>
+            </div>
+            <div class="builder-attar-pills" id="custom-box-attar-pills">
+              <!-- Populated dynamically by scripts/app.js -->
+            </div>
           </div>
 
-          <div class="builder-cta-group">
-            <button type="button" class="btn-secondary-outline" onclick="clearCustomBox()">
-              <span>↺ Reset Box</span>
-            </button>
-            <button type="button" class="btn-primary-brass btn-add-custom-box" id="btn-add-custom-box-cart" onclick="addCustomBoxToCart()">
-              <span>+ Add Custom Box to Cart (<span id="custom-box-btn-price">₹999</span>)</span>
-            </button>
+          <!-- Actions & Checkout Bar -->
+          <div class="builder-actions-bar">
+            <div class="builder-total-display">
+              <span class="builder-total-label">Total Custom Box Price (<span id="custom-format-notice">6 × 1ml Clip-Cap Vials</span>)</span>
+              <span class="builder-total-val" id="custom-box-total">₹299</span>
+              <span style="font-size: 0.72rem; color: var(--color-text-muted); margin-top: 4px;" id="custom-box-perk-note">Counts toward Buy 3, Get 1 Free (All 24 Scents @ ₹897)</span>
+            </div>
+
+            <div class="builder-cta-group">
+              <button type="button" class="btn-secondary-outline" onclick="clearCustomBox()">
+                <span>↺ Reset Box</span>
+              </button>
+              <button type="button" class="btn-primary-brass btn-add-custom-box" id="btn-add-custom-box-cart" onclick="addCustomBoxToCart()">
+                <span>+ Add Custom Box to Cart (<span id="custom-box-btn-price">₹299</span>)</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1070,7 +1206,7 @@
 
           <!-- Compass Active Filter Bar / Reset -->
           <div class="compass-active-bar" id="compass-active-bar" style="display: none;">
-            <span class="compass-match-count" id="compass-match-count">22 Attars Found</span>
+            <span class="compass-match-count" id="compass-match-count">24 Attars Found</span>
             <button type="button" class="compass-clear-btn" onclick="resetCompassFilters()">Clear Filters ✕</button>
           </div>
         </div>
@@ -1106,77 +1242,6 @@
 
     </div>
   </main>
-
-  <!-- 6B. VERIFIED REVIEWS SECTION (GOOGLE BUSINESS PROFILE) -->
-  <section class="reviews-section" id="reviews-section" style="scroll-margin-top: 84px;">
-    <div class="container">
-      <div class="section-header-block" style="text-align: center; margin-bottom: 32px;">
-        <span class="section-kicker">5.0 ★ Rated on Google • Verified Buyers</span>
-        <h2 class="section-title">Verified Customer Experiences</h2>
-        <p class="section-subtitle">
-          Real 5-star reviews from verified Nuraan Perfumes buyers on Google Business Profile.
-        </p>
-        <div style="margin-top: 12px; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;">
-          <a href="https://www.google.com/maps/place/Nuraan+Perfumes/data=!4m2!3m1!1s0x3be7c39092405663:0xb15275cbcba777f4" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#FAF6EE;border:1px solid #C5A059;color:#163028;font-size:0.78rem;font-weight:700;text-decoration:none;">
-            <span>★★★★★ 5.0 / 5.0 on Google (4 Reviews)</span>
-          </a>
-          <a href="https://g.page/r/CfR3p8vLdVKxEBM/review" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#163028;color:#F7E7C4;font-size:0.78rem;font-weight:700;text-decoration:none;">
-            <span>✎ Leave a Google Review</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="reviews-grid" id="reviews-grid">
-        <div class="review-card">
-          <div>
-            <div class="review-stars">★★★★★</div>
-            <p class="review-text">
-              "Great selection to choose and cool packaging too, definitely my go to attar for daily use"
-            </p>
-          </div>
-          <div class="review-footer" style="margin-top: 14px;">
-            <div class="reviewer-info">
-              <span class="reviewer-name">Sohaam Kapoor</span>
-              <span class="reviewer-city">Pune • Google Review</span>
-            </div>
-            <span class="review-product-tag">Custom 6×3ml Box</span>
-          </div>
-        </div>
-
-        <div class="review-card">
-          <div>
-            <div class="review-stars">★★★★★</div>
-            <p class="review-text">
-              "I had buy.. Al wissam .. Lasting is awesome"
-            </p>
-          </div>
-          <div class="review-footer" style="margin-top: 14px;">
-            <div class="reviewer-info">
-              <span class="reviewer-name">Yusuf Ansari</span>
-              <span class="reviewer-city">Bhiwandi • Google Review</span>
-            </div>
-            <span class="review-product-tag">Shaan (Al-Wisam) 12ml</span>
-          </div>
-        </div>
-
-        <div class="review-card">
-          <div>
-            <div class="review-stars">★★★★★</div>
-            <p class="review-text">
-              "Amazing Fragrences"
-            </p>
-          </div>
-          <div class="review-footer" style="margin-top: 14px;">
-            <div class="reviewer-info">
-              <span class="reviewer-name">Suyash Tyagi</span>
-              <span class="reviewer-city">Ghaziabad • Google Review</span>
-            </div>
-            <span class="review-product-tag">Rumo (12ml)</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <!-- 7. LUXURY BENTO GRID (BRAND PROOFS) -->
   <section class="bento-section" id="bento-proofs">
@@ -1445,7 +1510,7 @@
           <!-- Retail Benchmark & Scent Guidance (Inside Natural Scroll Flow) -->
           <div class="modal-savings-highlight" id="modal-savings-highlight" style="display: none; margin: 18px 0 12px;"></div>
           <div class="modal-legal-disclaimer" style="margin-bottom: 20px;">
-            *Disclaimer: Fragrance references (e.g. BR 540, Aventus, Icon) are used solely for descriptive, comparative scent profile guidance. Nuraan Perfumes is an independent artisanal house with no affiliation, endorsement, or sponsorship from original brand trademark holders.
+            100% Alcohol-Free Artisanal Perfume Oil • Handcrafted in small batches by Nuraan Perfumes for Indian weather and skin chemistry.
           </div>
 
           <!-- Slim, Un-cramped Sticky Action Bar -->
@@ -1516,6 +1581,15 @@
             <span class="giftset-bundle-badge" id="drawer-giftset-badge">Tier Deal</span>
           </div>
           <div class="giftset-bundle-msg" id="drawer-giftset-msg"></div>
+        </div>
+
+        <!-- 1ml Discovery Pack Bundle Tracker -->
+        <div class="giftset-bundle-card" id="drawer-1ml-progress" style="display: none;">
+          <div class="giftset-bundle-header">
+            <span class="giftset-bundle-title">✦ 1ml Discovery Bundle (Buy 3, Get 1 Free)</span>
+            <span class="giftset-bundle-badge" id="drawer-1ml-badge">0 of 4 Packs</span>
+          </div>
+          <div class="giftset-bundle-msg" id="drawer-1ml-msg"></div>
         </div>
 
         <div class="drawer-items-list" id="drawer-items-list">
@@ -1873,7 +1947,7 @@
         <a href="refund-policy.html" style="color: var(--accent-gold-light); text-decoration: none;">Refund &amp; Cancellation Policy</a>
       </nav>
       <div class="footer-legal-notice" style="margin-top: 12px; font-size: 0.68rem; color: #718096; line-height: 1.45; text-align: center;">
-        *Disclaimer: Product inspirations and scent profiles (such as BR 540, Aventus, Icon, etc.) are named solely to convey olfactory similarity and scent families under nominative fair-use principles. Nuraan Perfumes produces independent, artisanal perfume oils and has no commercial affiliation with, or sponsorship from, the original trademark holders. *Longevity &amp; Usage Note: Stated wear times (e.g., Up to 14–16+ Hours) are typical estimates and vary with weather, humidity, body temperature, skin chemistry, and application. 100% Alcohol-Free; for external use only—patch test recommended for sensitive skin.
+        *Purity &amp; Usage Note: All Nuraan Perfumes compositions are original artisanal alcohol-free perfume oils. Stated wear times (e.g., Up to 14–16+ Hours) are typical estimates and vary with weather, humidity, body temperature, skin chemistry, and application. 100% Alcohol-Free; for external use only—patch test recommended for sensitive skin.
       </div>
     </div>
   </footer>
@@ -2338,10 +2412,10 @@
   <!-- Application Scripts -->
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="scripts/qrcode.min.js" defer></script>
-  <script src="scripts/config.js?v=3.9" defer></script>
-  <script src="scripts/catalog-data.js?v=4.2" defer></script>
-  <script src="scripts/social-checkout.js?v=4.1" defer></script>
-  <script src="scripts/app.js?v=4.3" defer></script>
+  <script src="scripts/config.js?v=4.6" defer></script>
+  <script src="scripts/catalog-data.js?v=4.9" defer></script>
+  <script src="scripts/social-checkout.js?v=4.9" defer></script>
+  <script src="scripts/app.js?v=4.9" defer></script>
   <script src="scripts/3d-experience.js?v=3.9" defer></script>
   <script src="scripts/sheets-sync.js?v=4.0" defer></script>
 </body>
