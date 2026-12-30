@@ -10204,10 +10204,11 @@ img {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  min-height: 280px;
-  max-height: 360px;
+  min-height: 320px;
+  max-height: 400px;
   scroll-snap-align: start;
   overflow: hidden;
+  background: #163028;
 }
 
 .promo-slide-bg {
@@ -10216,7 +10217,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: right center;
   display: block;
 }
 
@@ -10225,11 +10226,15 @@ img {
   z-index: 2;
   width: 100%;
   height: 100%;
-  min-height: 280px;
+  min-height: 320px;
   display: flex;
   align-items: center;
-  background: linear-gradient(90deg, rgba(22, 48, 40, 0.94) 0%, rgba(22, 48, 40, 0.78) 48%, rgba(22, 48, 40, 0.25) 100%);
-  padding: 28px 0;
+  padding: 28px 36px 38px;
+  background: linear-gradient(90deg, rgba(22, 48, 40, 0.88) 0%, rgba(22, 48, 40, 0.55) 42%, rgba(22, 48, 40, 0) 68%);
+}
+
+.promo-slide-inner {
+  width: 100%;
 }
 
 .promo-slide-content {
@@ -10331,18 +10336,24 @@ img {
 
 @media (max-width: 640px) {
   .promo-slide {
-    min-height: 240px;
-    max-height: 280px;
+    min-height: 260px;
+    max-height: 310px;
   }
   .promo-slide-overlay {
-    min-height: 240px;
-    padding: 20px 28px;
-    background: linear-gradient(180deg, rgba(22, 48, 40, 0.78) 0%, rgba(22, 48, 40, 0.92) 100%);
+    min-height: 260px;
+    padding: 22px 18px 42px;
+    background: linear-gradient(90deg, rgba(22, 48, 40, 0.92) 0%, rgba(22, 48, 40, 0.72) 55%, rgba(22, 48, 40, 0.28) 100%);
   }
   .promo-nav {
-    width: 28px;
-    height: 28px;
-    font-size: 1.1rem;
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+    top: auto;
+    bottom: 6px;
+    transform: none;
+  }
+  .promo-dots {
+    bottom: 14px;
   }
 }
 

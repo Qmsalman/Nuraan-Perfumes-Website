@@ -75,7 +75,7 @@ const NURAAN_CONFIG = {
   // Razorpay + Cloudflare Worker GST Tax Invoice Integration
   // Set enabled: true and paste your deployed Cloudflare Worker URL once ready
   razorpay: {
-    enabled: false,
+    enabled: true,
     apiBaseUrl: "https://nuraan-checkout-api.nuraanperfumes.workers.dev"
   },
 

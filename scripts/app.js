@@ -3699,6 +3699,8 @@ function updateSelectionUI() {
   const drawerTotal = document.getElementById("drawer-total-amount");
   if (drawerTotal) drawerTotal.textContent = `${currency}${summary.finalPayable.toLocaleString('en-IN')}`;
 
+  const drawerRazorpayBtn = document.getElementById("drawer-razorpay-btn");
+  if (drawerRazorpayBtn) drawerRazorpayBtn.disabled = count === 0;
   const drawerUpiBtn = document.getElementById("drawer-upi-btn");
   if (drawerUpiBtn) drawerUpiBtn.disabled = count === 0;
   const drawerWaBtn = document.getElementById("drawer-wa-btn");
@@ -5252,7 +5254,7 @@ window.logOrderToGoogleSheet = function(source, summary, shipping, orderId) {
     let discountType = 'None';
     if (summary?.welcome100Amount > 0) discountType = 'WELCOME100';
     else if (summary?.repeatDiscountAmount > 0) discountType = `Repeat (${summary.repeatDiscountPct || 15}%)`;
-    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) > 0) discountType = 'Bundle Tier';
+    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) + (summary?.disc1mlAmount || 0) > 0) discountType = 'Bundle Tier';
 
     const payload = {
       orderId: orderId || ('NP-' + String(Math.floor(1003 + Math.random() * 900))),
@@ -5300,7 +5302,7 @@ window.logUpiAttemptToSheet = function(summary, shipping, orderId) {
     let discountType = 'None';
     if (summary?.welcome100Amount > 0) discountType = 'WELCOME100';
     else if (summary?.repeatDiscountAmount > 0) discountType = `Repeat (${summary.repeatDiscountPct || 15}%)`;
-    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) > 0) discountType = 'Bundle Tier';
+    else if ((summary?.disc12Amount || 0) + (summary?.discSetsAmount || 0) + (summary?.disc1mlAmount || 0) > 0) discountType = 'Bundle Tier';
 
     const payload = {
       type: 'upi_attempt',
@@ -5847,8 +5849,10 @@ window.addEventListener('resize', () => {
 document.addEventListener('DOMContentLoaded', () => {
   const rzpCfg = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.razorpay) || {};
   const btn = document.getElementById('drawer-razorpay-btn');
+  const upiBtn = document.getElementById('drawer-upi-btn');
   if (btn && rzpCfg.enabled && rzpCfg.apiBaseUrl) {
     btn.style.display = 'flex';
+    if (upiBtn) upiBtn.style.display = 'none';
   }
 });
 
@@ -5976,6 +5980,10 @@ window.startRazorpayCheckout = async function() {
           if (successModal) {
             successModal.classList.add('active');
             document.body.style.overflow = 'hidden';
+          }
+
+          if (typeof window.logOrderToGoogleSheet === 'function') {
+            window.logOrderToGoogleSheet('Website Razorpay', summary, { ...shipping, paymentMethod: 'prepaid' }, verified.orderRef);
           }
 
           if (typeof window.clearSelection === 'function') {
