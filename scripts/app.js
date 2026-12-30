@@ -5863,11 +5863,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-function showRazorpaySuccessConfirmation(orderRef, invoiceNo, invoiceUrl, totalAmount, shipping) {
+function showRazorpaySuccessConfirmation(orderRef, invoiceNo, invoiceUrl, totalAmount, shipping, items) {
   if (typeof window.closeSelectionDrawer === 'function') window.closeSelectionDrawer();
   const cfg = window.NURAAN_CONFIG || {};
   const refEl = document.getElementById('rzp-success-order-ref');
   const invEl = document.getElementById('rzp-success-invoice-no');
+  const detailsEl = document.getElementById('rzp-success-order-details');
   const invLink = document.getElementById('rzp-invoice-link');
   const waBtn = document.getElementById('rzp-wa-share-btn');
 
@@ -5875,9 +5876,25 @@ function showRazorpaySuccessConfirmation(orderRef, invoiceNo, invoiceUrl, totalA
   if (invEl) invEl.textContent = invoiceNo || '';
   if (invLink && invoiceUrl) invLink.href = invoiceUrl;
 
+  const itemList = Array.isArray(items) ? items : [];
+  if (detailsEl) {
+    const itemsHtml = itemList.length
+      ? itemList.map(i => `<div>• <strong>${i.qty || 1}× ${i.name}</strong> (${i.size || ''})${i.customNotes ? `<br><span style="color:#64748B;font-size:0.72rem;">Scents: ${i.customNotes}</span>` : ''}</div>`).join('')
+      : '<div>• Order items confirmed</div>';
+    const addrText = shipping
+      ? [shipping.address || shipping.shippingAddress, shipping.city, shipping.state, shipping.pincode].filter(Boolean).join(', ')
+      : '';
+    detailsEl.innerHTML = `
+      <div style="margin-bottom:6px;"><strong>Amount Paid:</strong> ₹${Number(totalAmount || 0).toLocaleString('en-IN')} <span style="color:#059669;font-weight:700;">(Paid via Razorpay)</span></div>
+      <div style="margin-bottom:6px;"><strong>Items:</strong>${itemsHtml}</div>
+      ${addrText ? `<div><strong>Deliver To:</strong> ${shipping.name || ''} — ${addrText}</div>` : ''}
+    `;
+  }
+
   if (waBtn && shipping) {
     const waPhone = cfg.whatsappNumber || '918591059608';
-    const waMsg = `✦ *ORDER PAID — ${(cfg.brandName || 'Nuraan Perfumes').toUpperCase()}* ✦\n\n• *Order Ref:* ${orderRef}\n• *Invoice No:* ${invoiceNo}\n• *Amount Paid:* ₹${Number(totalAmount || 0).toLocaleString('en-IN')}\n• *Name:* ${shipping.name || ''}\n• *City:* ${shipping.city || ''}, ${shipping.state || ''} (${shipping.pincode || ''})\n\n📄 *Tax Invoice Link:*\n${invoiceUrl || ''}`;
+    const itemLines = itemList.map(i => `• ${i.qty || 1}× ${i.name} (${i.size || ''})${i.customNotes ? ' [' + i.customNotes + ']' : ''}`).join('\n');
+    const waMsg = `✦ *ORDER PAID — ${(cfg.brandName || 'Nuraan Perfumes').toUpperCase()}* ✦\n\n• *Order Ref:* ${orderRef}\n• *Invoice No:* ${invoiceNo}\n• *Amount Paid:* ₹${Number(totalAmount || 0).toLocaleString('en-IN')}\n${itemLines ? `\n*Items:*\n${itemLines}\n` : ''}\n• *Name:* ${shipping.name || ''}\n• *City:* ${shipping.city || ''}, ${shipping.state || ''} (${shipping.pincode || ''})\n\n📄 *Tax Invoice Link:*\n${invoiceUrl || ''}`;
     waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`;
   }
 
@@ -5920,7 +5937,14 @@ async function checkPendingRazorpayOrder() {
       if (typeof window.clearSelection === 'function') {
         window.clearSelection();
       }
-      showRazorpaySuccessConfirmation(data.orderRef, data.invoiceNo, data.invoiceUrl, pending.totalAmount, pending.shipping);
+      showRazorpaySuccessConfirmation(
+        data.orderRef,
+        data.invoiceNo,
+        data.invoiceUrl,
+        data.totalAmount || pending.totalAmount,
+        pending.shipping || { name: data.customerName, address: data.shippingAddress, city: data.city, state: data.state, pincode: data.pincode },
+        data.items && data.items.length ? data.items : pending.items
+      );
     }
   } catch (_) {
   } finally {
@@ -6002,6 +6026,7 @@ window.startRazorpayCheckout = async function() {
         razorpayOrderId: orderData.razorpayOrderId,
         totalAmount,
         shipping,
+        items: enrichedItems,
         summary,
         logged: false,
         createdAt: Date.now()
@@ -6057,7 +6082,7 @@ window.startRazorpayCheckout = async function() {
             window.clearSelection();
           }
 
-          showRazorpaySuccessConfirmation(verified.orderRef, verified.invoiceNo, verified.invoiceUrl, totalAmount, shipping);
+          showRazorpaySuccessConfirmation(verified.orderRef, verified.invoiceNo, verified.invoiceUrl, totalAmount, shipping, enrichedItems);
         } catch (verifyErr) {
           if (window.SocialCheckout) {
             window.SocialCheckout.showToast(verifyErr.message || 'Verification error. Contact support.', 'error');
