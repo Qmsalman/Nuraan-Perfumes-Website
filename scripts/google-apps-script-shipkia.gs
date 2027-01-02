@@ -201,7 +201,11 @@ function doPost(e) {
     }
 
     let orderId = String(data.orderId || '').trim();
-    if (!orderId || existingIds[orderId.toUpperCase()]) {
+    if (orderId && existingIds[orderId.toUpperCase()]) {
+      // Idempotent deduplication: if both Cloudflare Worker & browser send the same paid orderId, skip duplicate row
+      return jsonResponse({ status: 'ok', duplicate: true, orderId: orderId });
+    }
+    if (!orderId) {
       orderId = 'NP-' + (maxNum + 1);
     }
     data.orderId = orderId;
@@ -285,10 +289,20 @@ function doPost(e) {
     }
 
     // Cols W–Y: Payment Status, Payment Mode, Fulfillment Status
-    sheet.getRange(targetRow, 23, 1, 3).setValues([['Pending', 'UPI', 'Processing']]);
+    const isPaidOnline = data.paymentStatus === 'Paid' || /razorpay/i.test(String(data.source || ''));
+    const payStatus = isPaidOnline ? 'Paid' : 'Pending';
+    const payMode = data.paymentMode || (isPaidOnline ? 'Razorpay' : 'UPI');
+    sheet.getRange(targetRow, 23, 1, 3).setValues([[payStatus, payMode, 'Processing']]);
 
-    // Col AB (28): Customer WhatsApp
-    sheet.getRange(targetRow, 28).setValue(data.phone || '');
+    // Col AB (28): Customer WhatsApp (normalize 10-digit Indian mobile to 91XXXXXXXXXX so Col AG wa.me/ link always opens)
+    const rawPhoneDigits = String(data.phone || '').replace(/\D/g, '');
+    const waPhone = rawPhoneDigits.length === 10 ? ('91' + rawPhoneDigits) : (rawPhoneDigits || data.phone || '');
+    sheet.getRange(targetRow, 28).setValue(waPhone);
+
+    // Col AJ (36): Tax Invoice URL (if provided by Razorpay Worker)
+    if (data.invoiceUrl) {
+      sheet.getRange(targetRow, TRACKER_COL_INVOICE_PDF).setValue(String(data.invoiceUrl));
+    }
 
     // Col AK (37): Pincode
     if (data.pincode) {
@@ -577,13 +591,18 @@ function refreshSelectedRowQuotes() {
 function computeParcelSpecs(items) {
   let qty12ml = 0;
   let qtyGiftSet = 0;
+  let qty1mlPack = 0;
   let otherQty = 0;
 
   items.forEach(item => {
     const qty = Number(item.qty) || 1;
     const size = String(item.size || '').toLowerCase();
-    const isSet = Boolean(item.isGiftSet) || size.includes('set') || size.includes('box') || size.includes('coffret');
-    if (isSet) {
+    const name = String(item.name || '').toLowerCase();
+    const is1ml = size.includes('1ml') || name.includes('1ml');
+    const isSet = !is1ml && (Boolean(item.isGiftSet) || size.includes('set') || size.includes('box') || size.includes('coffret'));
+    if (is1ml) {
+      qty1mlPack += qty;
+    } else if (isSet) {
       qtyGiftSet += qty;
     } else if (size.includes('12ml') || !size) {
       qty12ml += qty;
@@ -592,18 +611,21 @@ function computeParcelSpecs(items) {
     }
   });
 
-  const deadWeight = (qty12ml * 92) + (qtyGiftSet * 294) + (otherQty * 92);
+  const deadWeight = (qty12ml * 92) + (qtyGiftSet * 294) + (qty1mlPack * 120) + (otherQty * 92);
 
-  if (qtyGiftSet === 0 && qty12ml <= 1 && otherQty === 0) {
+  if (qtyGiftSet === 0 && qty1mlPack === 0 && qty12ml <= 1 && otherQty === 0) {
     return { length: 9, breadth: 7, height: 4, deadWeight: Math.max(deadWeight, 92) };
   }
-  if (qtyGiftSet === 1 && qty12ml === 0 && otherQty === 0) {
+  if (qty1mlPack >= 1 && qtyGiftSet === 0 && qty12ml === 0 && otherQty === 0) {
+    return { length: 12, breadth: 10, height: Math.max(3, qty1mlPack * 3), deadWeight: Math.max(deadWeight, 120) };
+  }
+  if (qtyGiftSet === 1 && qty1mlPack === 0 && qty12ml === 0 && otherQty === 0) {
     return { length: 17, breadth: 15, height: 4, deadWeight: 294 };
   }
 
-  const baseL = qtyGiftSet > 0 ? 17 : 9;
-  const baseB = qtyGiftSet > 0 ? 15 : Math.min(15, 7 * Math.max(1, Math.min(2, qty12ml + otherQty)));
-  const totalHeight = Math.ceil((qtyGiftSet * 3.5) + (Math.ceil((qty12ml + otherQty) / 2) * 4));
+  const baseL = qtyGiftSet > 0 ? 17 : (qty1mlPack > 0 ? 12 : 9);
+  const baseB = qtyGiftSet > 0 ? 15 : (qty1mlPack > 0 ? 10 : Math.min(15, 7 * Math.max(1, Math.min(2, qty12ml + otherQty))));
+  const totalHeight = Math.ceil((qtyGiftSet * 3.5) + (qty1mlPack * 3) + (Math.ceil((qty12ml + otherQty) / 2) * 4));
 
   return {
     length: baseL,
