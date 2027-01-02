@@ -99,8 +99,8 @@ const NURAAN_CONFIG = {
 
   // Meta Pixel (Facebook / Instagram Ads Conversion Tracking)
   metaPixel: {
-    enabled: false,
-    pixelId: "" // Paste your 15-16 digit Meta Pixel ID from Meta Events Manager
+    enabled: true,
+    pixelId: "1970003564382410"
   },
 
   // Microsoft Clarity (Free Heatmaps & Session Recordings) & Microsoft UET (Bing Ads Pixel)
