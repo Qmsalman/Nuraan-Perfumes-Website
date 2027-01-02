@@ -5,14 +5,74 @@
  * ==============================================================================
  */
 
+function initTrackingPixels() {
+  try {
+    const cfg = window.NURAAN_CONFIG || {};
+    const mp = cfg.metaPixel;
+    if (mp && mp.enabled && mp.pixelId && !window.fbq) {
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      window.fbq('init', String(mp.pixelId).trim());
+      window.fbq('track', 'PageView');
+    }
+
+    const ms = cfg.microsoftTracking;
+    if (ms && ms.clarityEnabled && ms.clarityProjectId && !window.clarity) {
+      (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", String(ms.clarityProjectId).trim());
+    }
+
+    if (ms && ms.uetEnabled && ms.uetTagId && !window.uetq) {
+      (function(w,d,t,r,u){var f,n,i;w[u]=w[u]||[],f=function(){var o={ti:String(ms.uetTagId).trim(),enableAutoSpaTracking:true};o.q=w[u],w[u]=new UET(o),w[u].push("pageLoad")},n=d.createElement(t),n.src=r,n.async=1,n.onload=n.onreadystatechange=function(){var s=this.readyState;s&&s!=="loaded"&&s!=="complete"||(f(),n.onload=n.onreadystatechange=null)},i=d.getElementsByTagName(t)[0],i.parentNode.insertBefore(n,i)})(window,document,"script","https://bat.bing.com/bat.js","uetq");
+    }
+  } catch (err) {
+    // Pixels should never break UI
+  }
+}
+
 /**
- * Track user interactions with Google Analytics 4
+ * Track user interactions with Google Analytics 4, Meta Pixel & Microsoft UET
  */
 function trackEvent(eventName, params = {}) {
   try {
     if (typeof window.gtag === 'function') {
       window.gtag('event', eventName, params);
       console.log(`[Nuraan Analytics] GA4 event: ${eventName}`, params);
+    }
+
+    if (typeof window.fbq === 'function') {
+      const val = Number(params.value || params.price || 0) || undefined;
+      const metaMap = {
+        view_item: 'ViewContent',
+        add_to_cart: 'AddToCart',
+        begin_checkout: 'InitiateCheckout',
+        purchase: 'Purchase',
+        generate_lead: 'Lead',
+        quiz_whatsapp_lead: 'Lead'
+      };
+      const stdEvent = metaMap[eventName];
+      if (stdEvent) {
+        const fbParams = { currency: 'INR' };
+        if (val) fbParams.value = val;
+        if (params.item_name || params.name) fbParams.content_name = params.item_name || params.name;
+        if (params.num_items) fbParams.num_items = params.num_items;
+        window.fbq('track', stdEvent, fbParams);
+      } else {
+        window.fbq('trackCustom', eventName, params);
+      }
+    }
+
+    if (Array.isArray(window.uetq) || (window.uetq && typeof window.uetq.push === 'function')) {
+      window.uetq.push('event', eventName, {
+        revenue_value: Number(params.value || params.price || 0) || undefined,
+        currency: 'INR'
+      });
     }
   } catch (err) {
     // Analytics should never break UI
@@ -32,6 +92,7 @@ function buildGa4Items(items = []) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initTrackingPixels();
   initApp();
 });
 
@@ -48,6 +109,7 @@ function initApp() {
   initCustom1mlBuilder();
   initReviewsCarousel();
   initPromoHeroCarousel();
+  initBottleShelf();
   setupFilterTabs();
   setupCompassFilters();
   setupSearch();
@@ -1565,6 +1627,12 @@ function renderCustomBoxSlots() {
 
   slotsContainer.innerHTML = html;
 
+  const count = customBoxState.selectedAttars.length;
+  const progressEl = document.getElementById("custom-box-progress-bar");
+  if (progressEl) {
+    progressEl.style.width = `${Math.round((count / 6) * 100)}%`;
+  }
+
   // Counter indicator
   const indicator = document.getElementById("custom-box-count-indicator");
   if (indicator) {
@@ -2383,6 +2451,90 @@ window.movePromoCarousel = function(dir) {
   goToPromoSlide(promoCarouselIdx + dir);
 };
 
+// Dynamic Hero Scent Mood Switcher (@synctrix.in)
+window.setHeroScentTheme = function(scentKey) {
+  const map = {
+    garnet: { glow: 'rgba(155, 27, 48, 0.14)', html: '<span>✦ <strong>Garnet 540:</strong> Saffron • Spun Sugar • Solar Ambergris • 12–16h Wear</span>' },
+    bayan: { glow: 'rgba(197, 139, 39, 0.16)', html: '<span>✦ <strong>Bayan:</strong> Honeyed Amber • Sandalwood • Smoked Oud • 18–24h+ Wear</span>' },
+    wazir: { glow: 'rgba(31, 122, 140, 0.14)', html: '<span>✦ <strong>Wazir:</strong> Watermelon Mist • Sea Salt • White Musk • 8–12h Fresh</span>' },
+    garden: { glow: 'rgba(200, 125, 135, 0.15)', html: '<span>✦ <strong>Garden Bloom:</strong> Rangoon Creeper • Jasmine • Tuberose • 10–14h Floral</span>' },
+    blacknight: { glow: 'rgba(45, 36, 39, 0.16)', html: '<span>✦ <strong>Black Night:</strong> Roasted Espresso • Vanilla • Pink Pepper • 12–16h Evening</span>' }
+  };
+  const entry = map[scentKey] || map.garnet;
+  const heroEl = document.getElementById('hero');
+  if (heroEl) heroEl.style.setProperty('--hero-scent-glow', entry.glow);
+  const bar = document.getElementById('hero-scent-note-bar');
+  if (bar) bar.innerHTML = entry.html;
+  document.querySelectorAll('.scent-swatch-pill').forEach(p => {
+    p.classList.toggle('active', p.getAttribute('data-scent') === scentKey);
+  });
+};
+
+// Pulse-Point Application Guide (@fragscience)
+window.selectPulsePoint = function(pointKey, btn) {
+  const tips = {
+    neck: '<strong>Sides of Neck:</strong> Warmest airflow zone — 1 light roll each side creates a natural 8–16h scent aura without overwhelming.',
+    ears: '<strong>Behind Ears:</strong> Thin skin + gentle body heat projects soft floral &amp; saffron notes whenever you turn your head.',
+    wrists: '<strong>Inner Wrists:</strong> Roll 1 gentle swipe and air-dry — <em>never rub wrists together</em> so top notes stay crisp.',
+    collar: '<strong>Shirt Collar / Cuff:</strong> Best for heavy sweat or outdoor heat — fabric locks pure attar oil for 24+ hours.'
+  };
+  document.querySelectorAll('.pulse-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const box = document.getElementById('pulse-tip-box');
+  if (box) box.innerHTML = tips[pointKey] || tips.neck;
+};
+
+// Bestseller Spotlight Shelf (Real 12ml Bottle Photos, Zero Tilt Gimmick)
+const SHELF_PHOTOS = {
+  'garnet-540': 'assets/images/single-garnet-540-new.jpg',
+  'bayan': 'assets/images/single-bayan.png',
+  'wazir': 'assets/images/single-wazir.png',
+  'wood-glare': 'assets/images/single-wood-glare.jpg',
+  'pink-pepper': 'assets/images/single-pink-pepper.jpg'
+};
+const SHELF_IDS = ['garnet-540', 'bayan', 'wazir', 'wood-glare', 'pink-pepper'];
+
+function initBottleShelf() {
+  const row = document.getElementById('shelf-bottles-row');
+  if (!row) return;
+  const catalog = window.NURAAN_CATALOG || [];
+  const bottles = SHELF_IDS.map(id => catalog.find(p => p.id === id)).filter(Boolean);
+  if (!bottles.length) return;
+  row.innerHTML = bottles.map((b, idx) => `
+    <button type="button" class="shelf-bottle-btn ${idx === 0 ? 'active' : ''}" data-shelf-id="${b.id}" onclick="inspectShelfBottle('${b.id}')">
+      <img src="${SHELF_PHOTOS[b.id] || b.image}" alt="${b.name} 12ml" class="shelf-bottle-thumb" loading="lazy" />
+      <span style="font-size:0.78rem;font-weight:700;">${b.name}</span>
+      <span style="font-size:0.68rem;color:#E8C984;">₹${b.price12ml}</span>
+    </button>
+  `).join('');
+  inspectShelfBottle(bottles[0].id);
+}
+
+window.inspectShelfBottle = function(id) {
+  const catalog = window.NURAAN_CATALOG || [];
+  const p = catalog.find(x => x.id === id);
+  const inspector = document.getElementById('shelf-inspector');
+  if (!p || !inspector) return;
+  document.querySelectorAll('.shelf-bottle-btn').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-shelf-id') === id);
+  });
+  const topN = (p.notes && p.notes.top || []).slice(0, 2).join(', ');
+  const heartN = (p.notes && p.notes.heart || []).slice(0, 2).join(', ');
+  const baseN = (p.notes && p.notes.base || []).slice(0, 2).join(', ');
+  inspector.innerHTML = `
+    <div style="flex:1 1 260px;">
+      <div style="font-size:0.95rem;font-weight:800;color:#FFFFFF;">${p.name} <span style="font-size:0.74rem;color:#E8C984;font-weight:600;">• 12ml Crown-Cap Roll-On • ${p.longevityLabel || '8+ Hr Wear'}</span></div>
+      <div style="font-size:0.76rem;color:rgba(250,247,242,0.86);margin-top:4px;">
+        <strong>Top:</strong> ${topN} &nbsp;|&nbsp; <strong>Heart:</strong> ${heartN} &nbsp;|&nbsp; <strong>Base:</strong> ${baseN}
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn-primary-brass" style="padding:8px 16px;font-size:0.78rem;" onclick="toggleSelection('${p.id}')">+ Add 12ml (₹${p.price12ml})</button>
+      <a href="#discovery-sets" onclick="switchDiscoverySetsTab('1ml')" style="font-size:0.74rem;color:#E8C984;text-decoration:underline;">Or Try in ₹299 1ml Pack</a>
+    </div>
+  `;
+};
+
 function setupFilterTabs() {
   const buttons = document.querySelectorAll(".filter-btn");
   buttons.forEach(btn => {
@@ -2547,11 +2699,37 @@ function applyFilters(query = "") {
   }
 
   if (expandWrapper) {
-    expandWrapper.innerHTML = "";
+    const allCount = (typeof catalogData !== 'undefined' && Array.isArray(catalogData)) ? catalogData.length : 24;
+    expandWrapper.innerHTML = `
+      <button type="button" class="btn-primary-brass" onclick="exploreAllAttarsFromFilter()" style="padding: 14px 34px; font-size: 0.92rem; background: #163028; color: #FAF7F2; border: 1px solid #C5A059; box-shadow: 0 8px 24px rgba(22, 48, 40, 0.22); border-radius: 30px; cursor: pointer;">
+        <span>Explore All Attars (${allCount} Scents)</span>
+        <span style="margin-left: 6px;">▾</span>
+      </button>
+    `;
   }
   renderCatalog(filtered);
 }
 window.applyFilters = applyFilters;
+
+window.exploreAllAttarsFromFilter = function() {
+  currentCategory = "all";
+  currentOccasion = "all";
+  currentSeason = "all";
+  searchQuery = "";
+  const searchInput = document.getElementById("catalog-search");
+  if (searchInput) searchInput.value = "";
+  document.querySelectorAll(".filter-btn").forEach(b => {
+    b.classList.toggle("active", b.getAttribute("data-category") === "all");
+  });
+  document.querySelectorAll(".compass-pill").forEach(p => {
+    const val = p.getAttribute("data-occasion") || p.getAttribute("data-season");
+    p.classList.toggle("active", val === "all");
+  });
+  showAllAttarsInHighlights = true;
+  applyFilters();
+  const grid = document.getElementById("fragrance-grid");
+  if (grid) grid.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 window.resetFilters = function() {
   currentCategory = "all";
@@ -2894,13 +3072,14 @@ window.closeNotesModal = function() {
  * Seamlessly scrolls to the item, opens its notes inspection modal, and tracks event.
  */
 function handleDeepLink() {
-  const hash = window.location.hash ? window.location.hash.replace('#', '').trim() : '';
+  const scentParam = new URLSearchParams(window.location.search).get('scent');
+  const hash = (scentParam || (window.location.hash ? window.location.hash.replace('#', '') : '')).trim();
   if (!hash) return;
 
   const hashLower = hash.toLowerCase();
 
   // Skip standard UI section hashes
-  if (['combos', 'custom-builder', 'catalog', 'guide', 'hero', 'footer', 'track'].includes(hashLower)) {
+  if (['combos', 'custom-builder', 'catalog', 'guide', 'hero', 'footer', 'track', 'discovery-sets', 'budget-bento'].includes(hashLower)) {
     return;
   }
 
@@ -2908,6 +3087,10 @@ function handleDeepLink() {
   const targetProduct = catalog.find(p => p.id === hash || p.id.toLowerCase() === hashLower);
 
   if (targetProduct) {
+    if (!showAllAttarsInHighlights) {
+      showAllAttarsInHighlights = true;
+      applyFilters();
+    }
     setTimeout(() => {
       const card = document.getElementById('card-' + targetProduct.id);
       if (card) {
@@ -4101,8 +4284,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // 14. MULTI-SELECT SIGNATURE SCENT FINDER & FAQ ACCORDION CONTROLLERS
 // ==============================================================================
 const siteQuizState = {
-  step1: ['sweet', 'fresh'],
-  step2: ['office', 'dates'],
+  step1: [],
+  step2: [],
   step3: 'long',
   sweat: 'moderate',
   skin: 'balanced'
@@ -4155,6 +4338,18 @@ window.selectSiteQuizSkin = function(elem, val) {
 };
 
 window.goToSiteQuizStep = function(stepNum) {
+  if (stepNum === 2 && (!siteQuizState.step1 || siteQuizState.step1.length === 0)) {
+    if (typeof window.showToast === 'function') {
+      window.showToast('Please select at least 1 option to continue.', 'error');
+    }
+    return;
+  }
+  if (stepNum === 3 && (!siteQuizState.step2 || siteQuizState.step2.length === 0)) {
+    if (typeof window.showToast === 'function') {
+      window.showToast('Please select at least 1 occasion to continue.', 'error');
+    }
+    return;
+  }
   document.querySelectorAll('#scent-finder-modal .quiz-step-pane').forEach(p => p.style.display = 'none');
   const res = document.getElementById('siteQuizResult');
   if (res) res.classList.remove('active');
@@ -4163,6 +4358,16 @@ window.goToSiteQuizStep = function(stepNum) {
   const pct = (stepNum / 3) * 100;
   const bar = document.getElementById('siteQuizProgress');
   if (bar) bar.style.width = `${pct}%`;
+};
+
+window.jumpToBudgetScents = function(cat) {
+  const targetCat = cat || 'all';
+  const btn = document.querySelector(`[data-category="${targetCat}"]`);
+  if (btn) btn.click();
+  const grid = document.getElementById('fragrance-grid');
+  if (grid) {
+    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 window.showSiteQuizResult = function() {
@@ -4315,6 +4520,18 @@ window.showSiteQuizResult = function() {
         </div>
       </div>
 
+      <!-- Quiz -> WhatsApp Lead Capture Card (@phanik.ig) -->
+      <div class="quiz-wa-capture-card" style="grid-column: 1 / -1; margin-top: 12px; padding: 14px; border-radius: 12px; background: #163028; color: #FAF7F2; border: 1px solid #C5A059;">
+        <div style="font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: #E8C984; text-transform: uppercase;">✦ Save Your Scent Match</div>
+        <div style="font-size: 0.88rem; font-weight: 700; margin: 4px 0 8px;">Send my matched scents + ₹299 Discovery Pack link on WhatsApp</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <input type="text" id="quiz-lead-name" placeholder="Your Name" style="flex: 1 1 120px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.8rem;" />
+          <input type="tel" id="quiz-lead-wa" placeholder="10-digit WhatsApp No." style="flex: 1 1 150px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); font-size: 0.8rem;" />
+          <button type="button" onclick="submitQuizWhatsappLead('${topBottle.name}', '${secondBottle.name}')" style="padding: 8px 14px; border-radius: 8px; background: #C5A059; color: #14171E; font-weight: 800; font-size: 0.78rem; border: none; cursor: pointer;">Send on WhatsApp →</button>
+        </div>
+        <div id="quiz-lead-status" style="font-size: 0.74rem; color: #A7F3D0; margin-top: 6px; display: none;"></div>
+      </div>
+
       <!-- Bottom Quiz Recommendations Action Bar -->
       <div class="rec-footer-checkout-bar" style="grid-column: 1 / -1; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(197, 160, 89, 0.3); display: flex; flex-direction: column; gap: 10px;">
         <button type="button" class="btn-primary-brass" onclick="closeScentFinderModal(); openSelectionDrawer();" style="width: 100%; padding: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px;">
@@ -4337,6 +4554,40 @@ window.resetSiteQuiz = function() {
   const res = document.getElementById('siteQuizResult');
   if (res) res.classList.remove('active');
   goToSiteQuizStep(1);
+};
+
+window.submitQuizWhatsappLead = function(topName, secondName) {
+  const nameEl = document.getElementById('quiz-lead-name');
+  const waEl = document.getElementById('quiz-lead-wa');
+  const statusEl = document.getElementById('quiz-lead-status');
+  const name = (nameEl && nameEl.value || '').trim();
+  const phone = (waEl && waEl.value || '').replace(/\D/g, '');
+  if (phone.length < 10) {
+    if (window.SocialCheckout) window.SocialCheckout.showToast('Please enter a valid 10-digit WhatsApp number.', 'error');
+    return;
+  }
+  const webhookUrl = window.NURAAN_CONFIG?.googleSheet?.orderWebhookUrl;
+  if (webhookUrl) {
+    fetch(webhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'quiz_lead',
+        customerName: name || 'Quiz Visitor',
+        phone,
+        matchedScents: `${topName}, ${secondName}`,
+        date: new Date().toISOString().slice(0, 10)
+      })
+    }).catch(() => {});
+  }
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = `✓ Saved! Opening WhatsApp with your match (${topName} & ${secondName})...`;
+  }
+  const waNum = (window.NURAAN_CONFIG && window.NURAAN_CONFIG.whatsappNumber) || '918591059608';
+  const msg = `Hi Nuraan Perfumes! My Body-Chemistry Quiz matched me with *${topName}* & *${secondName}*. Please send me the ₹299 Discovery Pack link! (${name || 'Guest'})`;
+  window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
 };
 
 // FAQ Accordion Toggle
