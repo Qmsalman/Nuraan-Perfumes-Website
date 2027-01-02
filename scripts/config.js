@@ -97,6 +97,20 @@ const NURAAN_CONFIG = {
     measurementId: "GTM-PWWT7P7W"
   },
 
+  // Meta Pixel (Facebook / Instagram Ads Conversion Tracking)
+  metaPixel: {
+    enabled: false,
+    pixelId: "" // Paste your 15-16 digit Meta Pixel ID from Meta Events Manager
+  },
+
+  // Microsoft Clarity (Free Heatmaps & Session Recordings) & Microsoft UET (Bing Ads Pixel)
+  microsoftTracking: {
+    clarityEnabled: false,
+    clarityProjectId: "", // Paste your Project ID from clarity.microsoft.com
+    uetEnabled: false,
+    uetTagId: "" // Paste your Microsoft Advertising UET Tag ID (if running Bing/Microsoft Ads)
+  },
+
   // Business Hours / Response Time
   responseTime: "Replies typically within 15–30 minutes on WhatsApp"
 };
