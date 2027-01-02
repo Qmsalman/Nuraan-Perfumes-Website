@@ -7190,9 +7190,61 @@ img {
   .bento-col-2 {
     grid-column: span 1;
   }
-  .quiz-options-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  #scent-finder-modal .modal-window {
+    max-height: 92dvh;
+    padding: 16px 14px 10px !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
+  #scent-finder-modal .quiz-card {
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 2px;
+  }
+  #scent-finder-modal .quiz-step-title {
+    font-size: 1.04rem;
+    margin-bottom: 4px;
+  }
+  #scent-finder-modal .quiz-step-desc {
+    font-size: 0.75rem;
+    margin-bottom: 10px;
+  }
+  #scent-finder-modal .quiz-options-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #scent-finder-modal .quiz-option-btn {
+    padding: 10px 34px 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #scent-finder-modal .quiz-option-btn .luxury-icon-wrap {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  #scent-finder-modal .quiz-option-name {
+    font-size: 0.82rem;
+    padding-right: 0;
+  }
+  #scent-finder-modal .quiz-option-sub {
+    font-size: 0.69rem;
+    margin-top: 2px;
+  }
+  #scent-finder-modal .quiz-actions {
+    position: sticky;
+    bottom: 0;
+    background: #FAF7F2;
+    padding: 10px 0 4px;
+    margin-top: 10px;
+    border-top: 1px solid rgba(22, 48, 40, 0.08);
+    z-index: 4;
+  }
+}
   .compare-container {
     height: 440px;
   }
@@ -10354,6 +10406,354 @@ img {
   }
   .promo-dots {
     bottom: 14px;
+  }
+}
+
+/* Trust Marquee (@shiv.remastered) */
+.trust-marquee {
+  background: #FAF7F2;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.25);
+  overflow: hidden;
+  padding: 9px 0;
+}
+
+.trust-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 32px;
+  animation: nuraanMarquee 24s linear infinite;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #163028;
+  letter-spacing: 0.04em;
+}
+
+.trust-marquee:hover .trust-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes nuraanMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Dynamic Hero Scent Swatches (@synctrix.in) */
+.hero-section {
+  background-image: radial-gradient(circle at 80% 30%, var(--hero-scent-glow, rgba(155, 27, 48, 0.08)), transparent 55%);
+  transition: background-image 0.4s ease;
+}
+
+.hero-scent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.swatch-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5C6863;
+  margin-right: 4px;
+}
+
+.scent-swatch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 48, 40, 0.16);
+  background: #FFFFFF;
+  color: #163028;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.scent-swatch-pill::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--swatch-dot, #C5A059);
+}
+
+.scent-swatch-pill.active {
+  background: #163028;
+  color: #FAF7F2;
+  border-color: #163028;
+}
+
+.hero-scent-note-bar {
+  margin-top: 8px;
+  font-size: 0.76rem;
+  color: #36453F;
+  background: rgba(255, 255, 255, 0.75);
+  border-left: 2px solid #C5A059;
+  padding: 6px 10px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+/* Scent Physics & Pulse-Point Strip (@fragscience) */
+.scent-physics-panel {
+  margin-top: 28px;
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 48, 40, 0.12);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(22, 48, 40, 0.05);
+}
+
+.scent-physics-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(22, 48, 40, 0.14);
+}
+
+.physics-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.physics-num {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #8C6A2E;
+  background: #FAF7F2;
+  border: 1px solid rgba(197, 160, 89, 0.5);
+  border-radius: 8px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.physics-step strong {
+  display: block;
+  font-size: 0.86rem;
+  color: #163028;
+  margin-bottom: 3px;
+}
+
+.physics-step p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: #5C6863;
+  line-height: 1.4;
+}
+
+.pulse-point-bar {
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pulse-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #163028;
+}
+
+.pulse-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pulse-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(22, 48, 40, 0.18);
+  background: #FAF7F2;
+  color: #163028;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pulse-chip.active {
+  background: #163028;
+  color: #FAF7F2;
+  border-color: #163028;
+}
+
+.pulse-tip-box {
+  width: 100%;
+  font-size: 0.8rem;
+  color: #163028;
+  background: #FAF7F2;
+  border-left: 3px solid #C5A059;
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+
+/* Budget Bento + Interactive 5-Bottle Shelf (@scentzivo & @atheerdesign.qa) */
+.budget-bento-section {
+  padding: 48px 0 24px;
+  background: #FAF7F2;
+}
+
+.budget-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.budget-tile {
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 48, 40, 0.12);
+  border-radius: 14px;
+  padding: 16px;
+  text-decoration: none;
+  color: #163028;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.budget-tile:hover {
+  transform: translateY(-2px);
+  border-color: #C5A059;
+}
+
+.budget-tile.highlight {
+  background: #163028;
+  color: #FAF7F2;
+  border-color: #C5A059;
+}
+
+.budget-tag {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8C6A2E;
+}
+
+.budget-tile.highlight .budget-tag {
+  color: #E8C984;
+}
+
+.budget-price {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.budget-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.budget-desc {
+  font-size: 0.74rem;
+  opacity: 0.82;
+  line-height: 1.35;
+}
+
+.bottle-shelf-card {
+  margin-top: 24px;
+  background: #163028;
+  color: #FAF7F2;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  border-radius: 18px;
+  padding: 22px;
+}
+
+.shelf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.shelf-title {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.35rem;
+  color: #FFFFFF;
+  margin: 0;
+}
+
+.shelf-hint {
+  font-size: 0.74rem;
+  color: #E8C984;
+}
+
+.shelf-bottles-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.shelf-bottle-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  border-radius: 12px;
+  padding: 12px 8px;
+  color: #FAF7F2;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.25s ease, border-color 0.2s ease, background 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.shelf-bottle-btn:hover {
+  transform: translateY(-2px);
+  border-color: #C5A059;
+}
+
+.shelf-bottle-btn.active {
+  background: rgba(197, 160, 89, 0.18);
+  border-color: #C5A059;
+}
+
+.shelf-bottle-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(197, 160, 89, 0.4);
+  background: #FAF7F2;
+  display: block;
+}
+
+.shelf-inspector {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(250, 247, 242, 0.08);
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .scent-physics-steps {
+    grid-template-columns: 1fr;
+  }
+  .budget-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelf-bottles-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
